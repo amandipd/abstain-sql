@@ -1,0 +1,9 @@
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
+
+# Regenerable data and run outputs (plan step 0.1)
+data/instances/
+data/external/
+runs/
