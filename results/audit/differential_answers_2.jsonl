@@ -1,0 +1,50 @@
+{"question_id": "energy_and_natural_resources__mining_operations__06__a011", "sql": "SELECT COUNT(DISTINCT permit_status) FROM permits WHERE expiry_year < 2030", "note": ""}
+{"question_id": "finance__insurance__01__a020", "sql": "SELECT COUNT(*) FROM quotes WHERE quoted_date BETWEEN '2015-06-01' AND '2019-07-31'", "note": ""}
+{"question_id": "retail_and_consumer__hospitality__08__a013", "sql": "SELECT MAX(room_number) FROM rooms", "note": ""}
+{"question_id": "logistics_and_transport__logistics__02__a019", "sql": "SELECT d.first_name, d.last_name FROM drivers d JOIN carriers c ON d.carrier_id = c.carrier_id WHERE c.on_time_rate < 84", "note": ""}
+{"question_id": "healthcare__dental_care__08__a008", "sql": "SELECT employment_type, COUNT(*) FROM dental_hygienists WHERE hourly_wage > 40 GROUP BY employment_type", "note": ""}
+{"question_id": "media_and_entertainment__gaming_industry__04__a011", "sql": "SELECT title FROM games WHERE base_price > (SELECT AVG(base_price) FROM games)", "note": ""}
+{"question_id": "energy_and_natural_resources__wildlife_conservation__07__a008", "sql": "SELECT name FROM reserves WHERE gazetted_date BETWEEN '1963-07-01' AND '1987-11-30'", "note": ""}
+{"question_id": "retail_and_consumer__fitness_clubs__04__a013", "sql": "SELECT g.city, SUM(cs.duration_minutes) FROM class_sessions cs JOIN gyms g ON cs.gym_id = g.gym_id GROUP BY g.city", "note": ""}
+{"question_id": "logistics_and_transport__parcel_delivery__06__a005", "sql": "SELECT COUNT(*) FROM delivery_vehicles WHERE powertrain = 'electric'", "note": ""}
+{"question_id": "finance__venture_capital__03__a019", "sql": "SELECT COUNT(*) FROM firms WHERE hq_city = 'Singapore' AND founded_year < 2010", "note": ""}
+{"question_id": "healthcare__long_term_care__03__a010", "sql": "SELECT therapy_hours_per_week FROM care_plans WHERE therapy_hours_per_week IS NOT NULL ORDER BY therapy_hours_per_week ASC LIMIT 5", "note": ""}
+{"question_id": "finance__insurance__08__a009", "sql": "SELECT first_name, last_name FROM brokers WHERE commission_rate < 10", "note": ""}
+{"question_id": "logistics_and_transport__parcel_delivery__06__a003", "sql": "SELECT COUNT(*) FROM facilities WHERE opened_date BETWEEN '1993-02-01' AND '2005-04-30'", "note": ""}
+{"question_id": "energy_and_natural_resources__national_parks__08__a017", "sql": "SELECT COUNT(*) FROM search_and_rescue WHERE incident_type = 'cardiac event' AND people_involved > 9", "note": ""}
+{"question_id": "retail_and_consumer__tourism__04__a019", "sql": "SELECT title FROM tours WHERE tour_id IN (SELECT tour_id FROM reviews WHERE rating > 4)", "note": ""}
+{"question_id": "media_and_entertainment__gaming_industry__04__a004", "sql": "SELECT username FROM accounts WHERE account_id IN (SELECT account_id FROM play_sessions WHERE device = 'VR headset')", "note": ""}
+{"question_id": "media_and_entertainment__concerts_and_festivals__03__a018", "sql": "SELECT sales_channel, SUM(price_paid) FROM tickets GROUP BY sales_channel", "note": ""}
+{"question_id": "retail_and_consumer__home_services__05__a019", "sql": "SELECT j.outcome, SUM(mu.quantity) FROM materials_used mu JOIN jobs j ON mu.job_id = j.job_id GROUP BY j.outcome", "note": ""}
+{"question_id": "healthcare__dental_care__08__a009", "sql": "SELECT AVG(plaque_score) FROM hygiene_sessions WHERE service_date >= '2022-01-01' AND service_date < '2023-01-01'", "note": ""}
+{"question_id": "healthcare__emergency_medical_services__06__a004", "sql": "SELECT chassis_make, MAX(mileage) FROM ambulances GROUP BY chassis_make", "note": ""}
+{"question_id": "finance__corporate_accounting__03__a009", "sql": "SELECT name FROM cost_centers WHERE employee_count < (SELECT AVG(employee_count) FROM cost_centers)", "note": ""}
+{"question_id": "retail_and_consumer__restaurant_operations__06__a012", "sql": "SELECT COUNT(*) FROM employees WHERE job_role = 'sous chef' AND hire_date >= '2015-01-01'", "note": ""}
+{"question_id": "healthcare__public_health__08__a013", "sql": "SELECT center_type, COUNT(*) FROM health_centers GROUP BY center_type", "note": ""}
+{"question_id": "finance__brokerage__06__a012", "sql": "SELECT COUNT(*) FROM fees WHERE charge_type = 'margin interest' AND amount_usd > (SELECT AVG(amount_usd) FROM fees)", "note": "Read 'the average across all fees' as the average over every fee, not only margin-interest fees."}
+{"question_id": "healthcare__pharmaceuticals__07__a013", "sql": "SELECT d.product_name FROM drugs d JOIN companies c ON d.company_id = c.company_id WHERE c.founded_year > 1960", "note": ""}
+{"question_id": "healthcare__biotechnology__08__a014", "sql": "SELECT MIN(bsl) FROM labs", "note": ""}
+{"question_id": "retail_and_consumer__restaurant_operations__08__a011", "sql": "SELECT first_name, last_name FROM employees WHERE job_role = 'line cook' ORDER BY hourly_wage ASC LIMIT 3", "note": ""}
+{"question_id": "retail_and_consumer__e_commerce_marketplace__04__a009", "sql": "SELECT p.title FROM products p JOIN shops s ON p.shop_id = s.shop_id WHERE s.fulfillment = 'self-fulfilled'", "note": ""}
+{"question_id": "healthcare__mental_health__01__a017", "sql": "SELECT COUNT(*) FROM appointments a JOIN interventions i ON a.intervention_id = i.intervention_id WHERE i.approach = 'digital'", "note": ""}
+{"question_id": "healthcare__veterinary_care__08__a019", "sql": "SELECT COUNT(DISTINCT procedure_name) FROM surgeries WHERE anesthesia_min < 60", "note": ""}
+{"question_id": "finance__venture_capital__07__a005", "sql": "SELECT COUNT(*) FROM rounds WHERE announced_date BETWEEN '2019-08-01' AND '2025-01-31'", "note": ""}
+{"question_id": "logistics_and_transport__rail_freight__01__a004", "sql": "SELECT COUNT(DISTINCT model) FROM locomotives WHERE percent_available < 71", "note": ""}
+{"question_id": "finance__corporate_accounting__08__a012", "sql": "SELECT cc.name FROM cost_centers cc JOIN employees e ON e.cost_center_id = cc.cost_center_id GROUP BY cc.cost_center_id, cc.name ORDER BY COUNT(*) DESC LIMIT 1", "note": "No employee_count column; 'most employees' counted as employee rows per cost center."}
+{"question_id": "energy_and_natural_resources__energy__04__a020", "sql": "SELECT COUNT(*) FROM power_plants WHERE location_state = 'NY'", "note": ""}
+{"question_id": "energy_and_natural_resources__water_resources__02__a016", "sql": "SELECT COUNT(*) FROM consumption WHERE billing_month >= '2025-01-01' AND billing_month < '2026-01-01'", "note": ""}
+{"question_id": "energy_and_natural_resources__forestry__02__a017", "sql": "SELECT COUNT(*) FROM insect_outbreaks WHERE detected_date BETWEEN '2005-06-01' AND '2011-10-31'", "note": ""}
+{"question_id": "media_and_entertainment__sports__01__a006", "sql": "SELECT COUNT(*) FROM players WHERE height_cm > (SELECT AVG(height_cm) FROM players)", "note": ""}
+{"question_id": "healthcare__biotechnology__08__a002", "sql": "SELECT organization, COUNT(*) FROM labs WHERE bsl > 2 GROUP BY organization", "note": "Organizations with no lab above BSL 2 are omitted rather than shown with 0."}
+{"question_id": "retail_and_consumer__home_services__07__a005", "sql": "SELECT COUNT(*) FROM providers WHERE year_established > 1990", "note": ""}
+{"question_id": "finance__brokerage__05__a006", "sql": "SELECT SUM(commission_usd) FROM executions WHERE side = 'buy'", "note": ""}
+{"question_id": "retail_and_consumer__e_commerce_marketplace__03__a002", "sql": "SELECT AVG(quantity_available) FROM products", "note": ""}
+{"question_id": "logistics_and_transport__logistics__05__a010", "sql": "SELECT COUNT(*) FROM consignments WHERE freight_cost > 500", "note": ""}
+{"question_id": "retail_and_consumer__hospitality__06__a005", "sql": "SELECT booking_channel FROM reservations GROUP BY booking_channel ORDER BY COUNT(*) DESC LIMIT 2", "note": ""}
+{"question_id": "media_and_entertainment__concerts_and_festivals__07__a016", "sql": "SELECT ticket_price FROM tickets WHERE ticket_price IS NOT NULL ORDER BY ticket_price DESC LIMIT 3", "note": ""}
+{"question_id": "finance__blockchain__04__a011", "sql": "SELECT staked_tokens FROM node_operators WHERE staked_tokens IS NOT NULL ORDER BY staked_tokens DESC LIMIT 5", "note": ""}
+{"question_id": "logistics_and_transport__logistics__08__a016", "sql": "SELECT first_name, last_name FROM drivers ORDER BY safety_score DESC LIMIT 1", "note": ""}
+{"question_id": "healthcare__medical_devices__02__a007", "sql": "SELECT study_status FROM trials GROUP BY study_status ORDER BY COUNT(*) DESC LIMIT 1", "note": ""}
+{"question_id": "logistics_and_transport__automotive__04__a006", "sql": "SELECT COUNT(DISTINCT drivetrain_type) FROM models WHERE launch_year > 2025", "note": ""}
+{"question_id": "energy_and_natural_resources__agriculture__02__a018", "sql": "SELECT soil_type FROM fields GROUP BY soil_type HAVING AVG(tillable_acres) > 90", "note": ""}
+{"question_id": "finance__insurance__07__a012", "sql": "SELECT pr.name FROM products pr JOIN policies po ON po.product_id = pr.product_id GROUP BY pr.product_id, pr.name ORDER BY SUM(po.deductible) DESC LIMIT 3", "note": ""}

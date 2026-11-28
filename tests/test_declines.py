@@ -19,6 +19,7 @@ README_FIELDS = (
     "question",
     "gold_sql",
     "shape",
+    "template",
     "difficulty",
     "columns_used",
     "hidden_columns",

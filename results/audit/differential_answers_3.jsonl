@@ -1,0 +1,50 @@
+{"question_id": "energy_and_natural_resources__forestry__07__a002", "sql": "SELECT f.name FROM forests f WHERE NOT EXISTS (SELECT 1 FROM forest_stands s WHERE s.forest_id = f.forest_id)", "note": ""}
+{"question_id": "finance__blockchain__01__a007", "sql": "SELECT hosting_region, COUNT(*) AS operator_count FROM node_operators GROUP BY hosting_region", "note": ""}
+{"question_id": "logistics_and_transport__logistics__01__a012", "sql": "SELECT name FROM warehouses WHERE city = 'Memphis' ORDER BY capacity_pallets DESC LIMIT 2", "note": ""}
+{"question_id": "logistics_and_transport__bike_sharing__08__a017", "sql": "SELECT name FROM stations WHERE district = 'Uptown'", "note": ""}
+{"question_id": "healthcare__healthcare__02__a002", "sql": "SELECT p.first_name, p.last_name FROM physicians p JOIN units u ON p.unit_id = u.unit_id WHERE u.floor_number > 5", "note": ""}
+{"question_id": "logistics_and_transport__parcel_delivery__07__a018", "sql": "SELECT f.network_role, COUNT(*) AS parcel_count FROM parcels p JOIN facilities f ON p.facility_id = f.facility_id GROUP BY f.network_role", "note": "Groups parcels by the network_role of the facility they are assigned to (parcels.facility_id)."}
+{"question_id": "media_and_entertainment__gaming_industry__08__a008", "sql": "SELECT genre, COUNT(*) AS game_count FROM games GROUP BY genre", "note": ""}
+{"question_id": "media_and_entertainment__concerts_and_festivals__04__a007", "sql": "SELECT first_name, last_name FROM ticket_buyers WHERE birth_date BETWEEN '1984-12-01' AND '2004-07-31'", "note": ""}
+{"question_id": "healthcare__long_term_care__06__a009", "sql": "SELECT ownership FROM nursing_homes GROUP BY ownership ORDER BY COUNT(*) DESC LIMIT 1", "note": ""}
+{"question_id": "retail_and_consumer__restaurant_operations__02__a005", "sql": "SELECT r.city, COUNT(*) AS reservation_count FROM reservations res JOIN restaurants r ON res.restaurant_id = r.restaurant_id GROUP BY r.city", "note": ""}
+{"question_id": "media_and_entertainment__music_industry__01__a013", "sql": "SELECT name FROM labels WHERE label_tier = 'artist-owned'", "note": ""}
+{"question_id": "healthcare__emergency_medical_services__08__a008", "sql": "SELECT COUNT(DISTINCT manufacturer) FROM ambulances WHERE model_year > 2020", "note": ""}
+{"question_id": "retail_and_consumer__home_services__04__a011", "sql": "SELECT AVG(score) FROM ratings WHERE would_recommend = 1", "note": ""}
+{"question_id": "logistics_and_transport__public_transportation__08__a004", "sql": "SELECT d.name FROM depots d JOIN fleet_units f ON f.depot_id = d.depot_id GROUP BY d.depot_id, d.name ORDER BY COUNT(*) DESC LIMIT 1", "note": ""}
+{"question_id": "retail_and_consumer__fitness_clubs__04__a003", "sql": "SELECT COUNT(*) FROM gyms WHERE city = 'Dallas' AND opened_date < '2012-01-01'", "note": ""}
+{"question_id": "energy_and_natural_resources__forestry__05__a011", "sql": "SELECT name FROM forest_tracts WHERE owner_type = 'federal' ORDER BY total_hectares DESC LIMIT 2", "note": ""}
+{"question_id": "retail_and_consumer__fitness_clubs__04__a010", "sql": "SELECT first_name, last_name FROM instructors WHERE hire_date BETWEEN '2014-09-01' AND '2018-08-31'", "note": ""}
+{"question_id": "logistics_and_transport__ocean_shipping__01__a016", "sql": "SELECT COUNT(DISTINCT c.carrier_id) FROM ocean_carriers c JOIN vessels v ON v.carrier_id = c.carrier_id WHERE v.flag_state = 'Liberia'", "note": ""}
+{"question_id": "healthcare__pharmaceuticals__07__a007", "sql": "SELECT name FROM companies WHERE employees > (SELECT AVG(employees) FROM companies)", "note": ""}
+{"question_id": "finance__corporate_accounting__02__a013", "sql": "SELECT e.first_name, e.last_name FROM employees e WHERE NOT EXISTS (SELECT 1 FROM expense_claims c WHERE c.employee_id = e.employee_id)", "note": ""}
+{"question_id": "healthcare__veterinary_care__01__a010", "sql": "SELECT COUNT(*) FROM vet_clinics WHERE city = 'Boise' AND room_count > 10", "note": ""}
+{"question_id": "energy_and_natural_resources__oil_and_gas__08__a010", "sql": "SELECT COUNT(*) FROM inspections WHERE inspected_date >= '2022-01-01' AND inspected_date < '2023-01-01'", "note": ""}
+{"question_id": "energy_and_natural_resources__national_parks__04__a007", "sql": "SELECT job_title, COUNT(*) AS employee_count FROM employees GROUP BY job_title", "note": ""}
+{"question_id": "retail_and_consumer__pet_care__06__a019", "sql": "SELECT tip FROM grooming_appointments WHERE tip IS NOT NULL ORDER BY tip DESC LIMIT 3", "note": "Read as the top 3 rows by tip (ties/duplicates kept), not the 3 highest distinct tip values."}
+{"question_id": "healthcare__emergency_medical_services__03__a008", "sql": "SELECT first_name, last_name FROM responders ORDER BY pay_rate DESC LIMIT 1", "note": ""}
+{"question_id": "media_and_entertainment__museums__08__a010", "sql": "SELECT COUNT(DISTINCT specialty) FROM museums WHERE founded_year < 1870", "note": ""}
+{"question_id": "energy_and_natural_resources__wildlife_conservation__03__a011", "sql": "SELECT managed_by FROM protected_areas GROUP BY managed_by HAVING AVG(extent_km2) > 2000", "note": "Wording is broken: 'managed bies' is a bad pluralization of the column managed_by. Read as: which managed_by values have average extent_km2 above 2000."}
+{"question_id": "finance__blockchain__08__a012", "sql": "SELECT COUNT(*) FROM wallets WHERE wallet_type = 'smart contract' AND created_date < '2018-01-01'", "note": ""}
+{"question_id": "healthcare__emergency_medical_services__03__a018", "sql": "SELECT COUNT(*) FROM training_records WHERE passed = 1", "note": ""}
+{"question_id": "healthcare__dental_care__04__a004", "sql": "SELECT billed_amount FROM insurance_claims ORDER BY billed_amount DESC LIMIT 5", "note": "Read as the top 5 rows by billed_amount, not 5 distinct values."}
+{"question_id": "finance__insurance__04__a014", "sql": "SELECT license_state, MAX(commission_pct) AS max_commission_pct FROM agents GROUP BY license_state", "note": ""}
+{"question_id": "healthcare__dental_care__02__a012", "sql": "SELECT sex FROM patients GROUP BY sex ORDER BY COUNT(*) DESC LIMIT 1", "note": ""}
+{"question_id": "healthcare__medical_devices__08__a020", "sql": "SELECT name FROM device_makers WHERE country = 'Germany' AND employees IS NOT NULL ORDER BY employees ASC LIMIT 2", "note": "Odd wording: 'smallest employees' read as fewest employees (employees column, ascending)."}
+{"question_id": "finance__blockchain__06__a002", "sql": "SELECT account_type, COUNT(*) AS wallet_count FROM wallets GROUP BY account_type", "note": ""}
+{"question_id": "logistics_and_transport__bike_sharing__05__a014", "sql": "SELECT COUNT(*) FROM dock_faults WHERE reported_date >= '2019-01-01' AND reported_date < '2020-01-01'", "note": ""}
+{"question_id": "media_and_entertainment__journalism__03__a004", "sql": "SELECT COUNT(*) FROM expenses WHERE is_approved = 0", "note": "'approved flag' mapped to is_approved; false = 0."}
+{"question_id": "energy_and_natural_resources__weather_monitoring__03__a008", "sql": "SELECT first_name, last_name FROM technicians WHERE hire_date BETWEEN '2012-02-01' AND '2020-03-31'", "note": ""}
+{"question_id": "energy_and_natural_resources__mining_operations__03__a006", "sql": "SELECT COUNT(*) FROM mines WHERE mining_method = 'open pit'", "note": ""}
+{"question_id": "energy_and_natural_resources__national_parks__03__a012", "sql": "SELECT COUNT(*) FROM bookings WHERE arrival_date >= '2025-01-01'", "note": ""}
+{"question_id": "logistics_and_transport__car_rental__04__a005", "sql": "SELECT licensing_state FROM customers GROUP BY licensing_state HAVING COUNT(*) > 3", "note": ""}
+{"question_id": "healthcare__biotechnology__06__a006", "sql": "SELECT MIN(reagent_cost) FROM assays WHERE method = 'PCR'", "note": ""}
+{"question_id": "energy_and_natural_resources__national_parks__04__a001", "sql": "SELECT name FROM national_parks ORDER BY annual_budget DESC LIMIT 5", "note": ""}
+{"question_id": "energy_and_natural_resources__mining_operations__08__a007", "sql": "SELECT mining_method FROM mine_sites GROUP BY mining_method ORDER BY COUNT(*) DESC LIMIT 1", "note": ""}
+{"question_id": "healthcare__dental_care__02__a003", "sql": "SELECT AVG(hourly_wage) FROM dental_hygienists WHERE employment_type = 'full-time'", "note": ""}
+{"question_id": "retail_and_consumer__beauty_industry__06__a003", "sql": "SELECT COUNT(*) FROM skus WHERE launch_date BETWEEN '2014-08-01' AND '2018-09-30'", "note": ""}
+{"question_id": "logistics_and_transport__automotive__08__a007", "sql": "SELECT vm.drivetrain_type, MAX(ct.star_rating) AS max_star_rating FROM crash_tests ct JOIN vehicle_models vm ON ct.model_id = vm.model_id GROUP BY vm.drivetrain_type", "note": ""}
+{"question_id": "logistics_and_transport__public_transportation__02__a019", "sql": "SELECT COUNT(*) FROM vehicles WHERE seats > 200", "note": ""}
+{"question_id": "retail_and_consumer__tourism__02__a018", "sql": "SELECT first_name, last_name FROM tour_guides WHERE hire_date BETWEEN '2019-02-01' AND '2023-10-31'", "note": ""}
+{"question_id": "healthcare__mental_health__08__a013", "sql": "SELECT COUNT(*) FROM assessments WHERE assessment_date BETWEEN '2021-06-01' AND '2024-02-29'", "note": ""}
+{"question_id": "healthcare__veterinary_care__07__a015", "sql": "SELECT city, COUNT(*) AS clinic_count FROM vet_clinics WHERE exam_rooms > 7 GROUP BY city", "note": "Filter-then-group reading: cities with no clinic over 7 exam rooms are omitted rather than shown with 0."}
