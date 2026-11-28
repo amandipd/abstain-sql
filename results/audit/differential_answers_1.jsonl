@@ -1,0 +1,50 @@
+{"question_id": "energy_and_natural_resources__weather_monitoring__05__a016", "sql": "SELECT AVG(sf.hours_down) FROM sensor_faults sf JOIN instruments i ON sf.instrument_id = i.instrument_id WHERE i.measures = 'relative humidity'", "note": ""}
+{"question_id": "media_and_entertainment__gaming_industry__01__a018", "sql": "SELECT MAX(list_price) FROM store_items", "note": ""}
+{"question_id": "energy_and_natural_resources__aquaculture__06__a019", "sql": "SELECT name FROM farm_sites WHERE country = 'Ireland'", "note": ""}
+{"question_id": "media_and_entertainment__concerts_and_festivals__04__a016", "sql": "SELECT MAX(max_capacity) FROM venues WHERE city = 'London'", "note": ""}
+{"question_id": "energy_and_natural_resources__oil_and_gas__06__a003", "sql": "SELECT COUNT(*) FROM pipelines WHERE product = 'NGLs' AND throughput_capacity < 80000", "note": ""}
+{"question_id": "healthcare__medical_devices__01__a006", "sql": "SELECT COUNT(DISTINCT outcome) FROM regulatory_submissions WHERE fee_paid < 6000", "note": ""}
+{"question_id": "media_and_entertainment__esports__05__a018", "sql": "SELECT name FROM teams WHERE annual_budget = (SELECT MAX(annual_budget) FROM teams)", "note": "Ties kept via = MAX; no tie in copy_1."}
+{"question_id": "retail_and_consumer__restaurant_operations__07__a002", "sql": "SELECT name FROM locations WHERE seating_capacity < (SELECT AVG(seating_capacity) FROM locations)", "note": ""}
+{"question_id": "healthcare__public_health__07__a006", "sql": "SELECT COUNT(*) FROM case_reports cr JOIN districts d ON cr.district_id = d.district_id WHERE cr.case_count > 300 AND d.land_area_km2 < 3000", "note": ""}
+{"question_id": "logistics_and_transport__car_rental__04__a002", "sql": "SELECT AVG(parking_spaces) FROM branches WHERE sales_region = 'Midwest'", "note": ""}
+{"question_id": "media_and_entertainment__entertainment_industry__01__a012", "sql": "SELECT COUNT(*) FROM filming_locations WHERE shoot_city = 'Sydney' AND tax_incentive_rate > 0.1", "note": ""}
+{"question_id": "logistics_and_transport__logistics__02__a018", "sql": "SELECT destination, COUNT(*) FROM delivery_routes WHERE planned_stops > 30 GROUP BY destination", "note": "Destinations with zero qualifying routes are omitted rather than shown with 0."}
+{"question_id": "logistics_and_transport__automotive__02__a011", "sql": "SELECT COUNT(*) FROM safety_tests WHERE testing_body = 'IIHS'", "note": ""}
+{"question_id": "logistics_and_transport__parcel_delivery__01__a003", "sql": "SELECT COUNT(*) FROM parcel_lockers WHERE installed_date < '2018-01-01'", "note": ""}
+{"question_id": "media_and_entertainment__journalism__01__a011", "sql": "SELECT COUNT(*) FROM subscribers s JOIN news_outlets o ON s.outlet_id = o.outlet_id WHERE o.founded_year > 1940", "note": ""}
+{"question_id": "energy_and_natural_resources__energy__02__a004", "sql": "SELECT COUNT(*) FROM power_purchase_agreements WHERE buyer_type = 'manufacturer' AND start_date >= '2013-01-01'", "note": ""}
+{"question_id": "healthcare__pharmaceuticals__03__a006", "sql": "SELECT MAX(r.amount_usd) FROM rd_expenses r JOIN manufacturers m ON r.manufacturer_id = m.manufacturer_id WHERE m.employee_count < 1000", "note": ""}
+{"question_id": "healthcare__medical_devices__04__a011", "sql": "SELECT name FROM device_makers WHERE maker_id NOT IN (SELECT maker_id FROM facility_audits WHERE maker_id IS NOT NULL)", "note": ""}
+{"question_id": "finance__venture_capital__01__a005", "sql": "SELECT distribution_type FROM fund_distributions GROUP BY distribution_type HAVING COUNT(*) > 20", "note": ""}
+{"question_id": "logistics_and_transport__ride_hailing__06__a001", "sql": "SELECT AVG(rate_per_km) FROM markets", "note": "Odd wording 'rate per (km)'; read as the rate_per_km column."}
+{"question_id": "retail_and_consumer__fashion_retail__06__a005", "sql": "SELECT size, COUNT(*) FROM skus WHERE stock_quantity > 400 GROUP BY size", "note": "Sizes with zero qualifying SKUs are omitted rather than shown with 0."}
+{"question_id": "media_and_entertainment__journalism__04__a013", "sql": "SELECT COUNT(*) FROM articles WHERE word_count > (SELECT AVG(word_count) FROM articles)", "note": ""}
+{"question_id": "healthcare__mental_health__06__a016", "sql": "SELECT first_name, last_name FROM patients WHERE first_visit_date BETWEEN '2023-04-01' AND '2025-12-31'", "note": ""}
+{"question_id": "energy_and_natural_resources__water_resources__03__a004", "sql": "SELECT SUM(c.megaliters_used) FROM consumption c JOIN districts d ON c.district_id = d.district_id JOIN water_utilities u ON d.utility_id = u.utility_id WHERE u.customers_served > 300000", "note": ""}
+{"question_id": "energy_and_natural_resources__oil_and_gas__04__a006", "sql": "SELECT COUNT(*) FROM basins WHERE terrain = 'shallow offshore' AND discovery_year > (SELECT AVG(discovery_year) FROM basins)", "note": ""}
+{"question_id": "finance__brokerage__02__a011", "sql": "SELECT rating, MAX(target_price) FROM analyst_ratings GROUP BY rating", "note": ""}
+{"question_id": "media_and_entertainment__journalism__05__a002", "sql": "SELECT mistake_type FROM errata GROUP BY mistake_type HAVING COUNT(*) > 20", "note": ""}
+{"question_id": "energy_and_natural_resources__weather_monitoring__05__a001", "sql": "SELECT name FROM weather_stations WHERE station_type = 'mesonet'", "note": ""}
+{"question_id": "media_and_entertainment__music_industry__02__a012", "sql": "SELECT COUNT(DISTINCT origin_country) FROM performers WHERE monthly_listeners > 30000000", "note": ""}
+{"question_id": "logistics_and_transport__rail_freight__03__a013", "sql": "SELECT model, COUNT(*) FROM engines GROUP BY model", "note": ""}
+{"question_id": "finance__corporate_accounting__05__a013", "sql": "SELECT COUNT(*) FROM line_items WHERE debit_or_credit = 'credit' AND amount > (SELECT AVG(amount) FROM line_items)", "note": ""}
+{"question_id": "retail_and_consumer__pet_care__03__a015", "sql": "SELECT COUNT(*) FROM grooming_appointments WHERE scheduled_date >= '2023-01-01' AND scheduled_date < '2024-01-01'", "note": ""}
+{"question_id": "energy_and_natural_resources__agriculture__01__a015", "sql": "SELECT COUNT(*) FROM farmhands f JOIN farm_operations o ON f.operation_id = o.operation_id WHERE o.state = 'CA'", "note": ""}
+{"question_id": "logistics_and_transport__rail_freight__05__a003", "sql": "SELECT COUNT(*) FROM engines WHERE miles_since_overhaul > 900", "note": ""}
+{"question_id": "media_and_entertainment__esports__07__a006", "sql": "SELECT gamer_tag FROM pro_players WHERE pro_player_id NOT IN (SELECT pro_player_id FROM stat_lines WHERE pro_player_id IS NOT NULL)", "note": ""}
+{"question_id": "energy_and_natural_resources__aquaculture__03__a013", "sql": "SELECT name FROM farm_sites WHERE country = 'Iceland'", "note": ""}
+{"question_id": "media_and_entertainment__concerts_and_festivals__02__a018", "sql": "SELECT COUNT(*) FROM shows WHERE start_date < '2019-01-01'", "note": ""}
+{"question_id": "energy_and_natural_resources__oil_and_gas__03__a012", "sql": "SELECT hq_country, COUNT(*) FROM operators GROUP BY hq_country", "note": ""}
+{"question_id": "healthcare__pharmaceuticals__06__a016", "sql": "SELECT COUNT(DISTINCT formulation) FROM drugs WHERE price < 10", "note": ""}
+{"question_id": "healthcare__medical_devices__08__a001", "sql": "SELECT COUNT(*) FROM field_actions WHERE hazard_class = 'Class II' AND affected_units > 20000", "note": ""}
+{"question_id": "healthcare__healthcare__04__a013", "sql": "SELECT specialty FROM doctors GROUP BY specialty HAVING COUNT(*) > 20", "note": ""}
+{"question_id": "healthcare__biotechnology__01__a012", "sql": "SELECT platform, AVG(quality_score) FROM sequencing_jobs GROUP BY platform", "note": ""}
+{"question_id": "logistics_and_transport__logistics__06__a005", "sql": "SELECT name FROM distribution_centers WHERE capacity_pallets = (SELECT MIN(capacity_pallets) FROM distribution_centers)", "note": "Ties kept via = MIN; no tie in copy_1."}
+{"question_id": "finance__finance__01__a015", "sql": "SELECT employment_status FROM borrowers GROUP BY employment_status ORDER BY COUNT(*) DESC LIMIT 1", "note": ""}
+{"question_id": "healthcare__pharmaceuticals__05__a016", "sql": "SELECT SUM(enrolled_count) FROM study_sites", "note": ""}
+{"question_id": "media_and_entertainment__esports__05__a017", "sql": "SELECT job_title FROM coaching_staff GROUP BY job_title ORDER BY COUNT(*) DESC LIMIT 3", "note": ""}
+{"question_id": "media_and_entertainment__book_publishing__07__a008", "sql": "SELECT size_class FROM publishing_houses GROUP BY size_class HAVING COUNT(*) > 5", "note": ""}
+{"question_id": "logistics_and_transport__rail_freight__02__a009", "sql": "SELECT y.yard_name FROM yards y JOIN rail_carriers c ON y.carrier_id = c.carrier_id WHERE c.employee_count > 1000", "note": ""}
+{"question_id": "finance__financial_services__01__a018", "sql": "SELECT network FROM payment_cards GROUP BY network ORDER BY COUNT(*) DESC LIMIT 1", "note": ""}
+{"question_id": "media_and_entertainment__entertainment_industry__07__a009", "sql": "SELECT genre FROM productions GROUP BY genre ORDER BY COUNT(*) DESC LIMIT 1", "note": ""}

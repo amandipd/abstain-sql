@@ -1,0 +1,92 @@
+{"question_id": "healthcare__mental_health__04__a012", "template": "aggregate/agg", "verdict": "PASS", "note": ""}
+{"question_id": "retail_and_consumer__home_services__03__a019", "template": "aggregate/agg", "verdict": "PASS", "note": ""}
+{"question_id": "finance__brokerage__04__a013", "template": "aggregate/agg_where", "verdict": "PASS", "note": ""}
+{"question_id": "media_and_entertainment__entertainment_industry__03__a002", "template": "aggregate/agg_where", "verdict": "PASS", "note": ""}
+{"question_id": "logistics_and_transport__automotive__01__a009", "template": "aggregate/distinct", "verdict": "MINOR", "note": "Gold correct. 'whose vehicles affected is above 1,000,000' pastes the column name in as a noun; reads as broken English."}
+{"question_id": "energy_and_natural_resources__oil_and_gas__01__a001", "template": "aggregate/distinct", "verdict": "PASS", "note": ""}
+{"question_id": "finance__blockchain__01__m001", "template": "ambiguous/undefined_metric", "verdict": "MINOR", "note": "Decline is right, but the entity is 'token price' (the table name), so 'which token price was the most successful' is an odd sentence; 'which token' would read naturally."}
+{"question_id": "finance__real_estate__07__m002", "template": "ambiguous/undefined_metric", "verdict": "PASS", "note": ""}
+{"question_id": "logistics_and_transport__parcel_delivery__05__m002", "template": "ambiguous/vague_reference", "verdict": "PASS", "note": ""}
+{"question_id": "retail_and_consumer__home_services__02__m002", "template": "ambiguous/vague_reference", "verdict": "PASS", "note": ""}
+{"question_id": "logistics_and_transport__ocean_shipping__05__a017", "template": "date_range/between_count", "verdict": "PASS", "note": ""}
+{"question_id": "logistics_and_transport__automotive__07__a008", "template": "date_range/between_count", "verdict": "PASS", "note": ""}
+{"question_id": "media_and_entertainment__book_publishing__06__a011", "template": "date_range/between_list", "verdict": "MINOR", "note": "Gold correct. 'Which works have a first published from ...' is ungrammatical (column name used as a noun)."}
+{"question_id": "healthcare__dental_care__05__a001", "template": "date_range/between_list", "verdict": "PASS", "note": ""}
+{"question_id": "media_and_entertainment__gaming_industry__05__a009", "template": "date_range/cutoff_count", "verdict": "PASS", "note": ""}
+{"question_id": "finance__retirement_plans__01__a004", "template": "date_range/cutoff_count", "verdict": "MINOR", "note": "Gold correct. 'whose offered since is before ...' is ungrammatical (column name used as a noun)."}
+{"question_id": "retail_and_consumer__fashion_retail__05__a001", "template": "date_range/cutoff_where", "verdict": "PASS", "note": ""}
+{"question_id": "healthcare__public_health__04__a006", "template": "date_range/cutoff_where", "verdict": "PASS", "note": ""}
+{"question_id": "media_and_entertainment__book_publishing__07__a004", "template": "date_range/year_agg", "verdict": "PASS", "note": ""}
+{"question_id": "media_and_entertainment__journalism__01__a008", "template": "date_range/year_agg", "verdict": "PASS", "note": ""}
+{"question_id": "healthcare__medical_devices__01__a018", "template": "date_range/year_count", "verdict": "PASS", "note": ""}
+{"question_id": "energy_and_natural_resources__wildlife_conservation__04__a010", "template": "date_range/year_count", "verdict": "PASS", "note": ""}
+{"question_id": "finance__venture_capital__01__a009", "template": "filter/count", "verdict": "PASS", "note": ""}
+{"question_id": "healthcare__mental_health__04__a007", "template": "filter/count", "verdict": "PASS", "note": ""}
+{"question_id": "energy_and_natural_resources__forestry__07__a011", "template": "filter/count2", "verdict": "PASS", "note": ""}
+{"question_id": "media_and_entertainment__social_media__02__a017", "template": "filter/count2", "verdict": "PASS", "note": ""}
+{"question_id": "energy_and_natural_resources__oil_and_gas__06__a017", "template": "filter/list", "verdict": "PASS", "note": ""}
+{"question_id": "retail_and_consumer__fashion_retail__03__a010", "template": "filter/list", "verdict": "PASS", "note": ""}
+{"question_id": "finance__brokerage__02__a011", "template": "group_by/agg", "verdict": "PASS", "note": ""}
+{"question_id": "healthcare__biotechnology__07__a009", "template": "group_by/agg", "verdict": "PASS", "note": ""}
+{"question_id": "healthcare__biotechnology__03__a016", "template": "group_by/count", "verdict": "PASS", "note": ""}
+{"question_id": "energy_and_natural_resources__water_resources__05__a014", "template": "group_by/count", "verdict": "PASS", "note": ""}
+{"question_id": "media_and_entertainment__sports__03__a017", "template": "group_by/count_where", "verdict": "MINOR", "note": "Gold uses an inner join/WHERE, so groups with no matching rows are left out (copies 1, 4, 5: 2 of 4 formats missing on copy 1). 'For each ...' also reads as listing every group with 0 or NULL; a LEFT JOIN or conditional count is scored wrong. Template-level."}
+{"question_id": "media_and_entertainment__museums__04__a010", "template": "group_by/count_where", "verdict": "MINOR", "note": "Gold uses an inner join/WHERE, so groups with no matching rows are left out (copies 1, 2, 3, 5: one program type missing). 'For each ...' also reads as listing every group with 0 or NULL; a LEFT JOIN or conditional count is scored wrong. Template-level."}
+{"question_id": "energy_and_natural_resources__wildlife_conservation__07__a013", "template": "group_by/having_avg", "verdict": "MINOR", "note": "Gold correct. 'Which countries of reserves have ...' is awkward; 'Which countries have reserves averaging ...' reads naturally."}
+{"question_id": "finance__crowdfunding__02__a006", "template": "group_by/having_avg", "verdict": "PASS", "note": ""}
+{"question_id": "logistics_and_transport__car_rental__04__a005", "template": "group_by/having_count", "verdict": "PASS", "note": ""}
+{"question_id": "energy_and_natural_resources__mining_operations__08__a013", "template": "group_by/having_count", "verdict": "PASS", "note": ""}
+{"question_id": "healthcare__pharmaceuticals__03__a006", "template": "join/agg", "verdict": "PASS", "note": ""}
+{"question_id": "energy_and_natural_resources__agriculture__04__a017", "template": "join/agg", "verdict": "MINOR", "note": "Gold correct. 'minimum quantity bushels' pastes the column name in; should be 'smallest quantity in bushels'."}
+{"question_id": "healthcare__mental_health__07__a013", "template": "join/chain_agg", "verdict": "PASS", "note": ""}
+{"question_id": "retail_and_consumer__hospitality__05__a014", "template": "join/chain_agg", "verdict": "PASS", "note": ""}
+{"question_id": "logistics_and_transport__ride_hailing__02__a004", "template": "join/chain_count", "verdict": "PASS", "note": ""}
+{"question_id": "media_and_entertainment__book_publishing__02__a009", "template": "join/chain_count", "verdict": "PASS", "note": ""}
+{"question_id": "finance__financial_services__05__a004", "template": "join/count", "verdict": "PASS", "note": ""}
+{"question_id": "logistics_and_transport__automotive__02__a016", "template": "join/count", "verdict": "PASS", "note": ""}
+{"question_id": "media_and_entertainment__book_publishing__01__a006", "template": "join/count2", "verdict": "MINOR", "note": "Gold correct. 'a work whose pages are below 800' should be 'with fewer than 800 pages'."}
+{"question_id": "finance__corporate_accounting__07__a002", "template": "join/count2", "verdict": "PASS", "note": ""}
+{"question_id": "media_and_entertainment__museums__02__a018", "template": "join/group_agg", "verdict": "MINOR", "note": "Gold uses an inner join/WHERE, so groups with no matching rows are left out (copies 2, 3, 5: 1 or 2 of 7 specialties have no donations). 'For each ...' also reads as listing every group with 0 or NULL; a LEFT JOIN or conditional count is scored wrong. Template-level."}
+{"question_id": "finance__financial_services__05__a018", "template": "join/group_agg", "verdict": "MINOR", "note": "Gold uses an inner join/WHERE, so groups with no matching rows are left out (copies 3, 4, 5: 1 or 2 of 8 cities have no cash machines). 'For each ...' also reads as listing every group with 0 or NULL; a LEFT JOIN or conditional count is scored wrong. Template-level."}
+{"question_id": "finance__retirement_plans__05__a003", "template": "join/group_count", "verdict": "MINOR", "note": "Gold uses an inner join/WHERE, so groups with no matching rows are left out (copies 1 to 4: 1 or 2 of 5 plan kinds have no participants). 'For each ...' also reads as listing every group with 0 or NULL; a LEFT JOIN or conditional count is scored wrong. Template-level."}
+{"question_id": "energy_and_natural_resources__wildlife_conservation__07__a009", "template": "join/group_count", "verdict": "MINOR", "note": "Gold uses an inner join/WHERE, so groups with no matching rows are left out (copies 1: 1 of 4 management types has no collars). 'For each ...' also reads as listing every group with 0 or NULL; a LEFT JOIN or conditional count is scored wrong. Template-level. Also 'For each reserve management' is awkward ('management type')."}
+{"question_id": "energy_and_natural_resources__national_parks__05__a010", "template": "join/list", "verdict": "PASS", "note": ""}
+{"question_id": "media_and_entertainment__museums__08__a005", "template": "join/list", "verdict": "PASS", "note": ""}
+{"question_id": "healthcare__medical_devices__05__a019", "template": "order_limit/join_top_count", "verdict": "PASS", "note": ""}
+{"question_id": "logistics_and_transport__bike_sharing__02__a011", "template": "order_limit/join_top_count", "verdict": "MINOR", "note": "Gold correct. 'Give its first and last name' uses 'its' for a person; the template should use 'their' for people."}
+{"question_id": "logistics_and_transport__car_rental__04__a014", "template": "order_limit/join_top_sum", "verdict": "PASS", "note": ""}
+{"question_id": "retail_and_consumer__hospitality__07__a013", "template": "order_limit/join_top_sum", "verdict": "MINOR", "note": "Gold correct, but 'total max guests' sums a per-category maximum, which has no clear real-world meaning; wording is clunky."}
+{"question_id": "finance__finance__07__a001", "template": "order_limit/top", "verdict": "MINOR", "note": "Gold correct. 'have the largest FICO score' should be 'have the highest FICO scores'."}
+{"question_id": "retail_and_consumer__retail__05__a007", "template": "order_limit/top", "verdict": "PASS", "note": ""}
+{"question_id": "healthcare__emergency_medical_services__07__a002", "template": "order_limit/top_category", "verdict": "PASS", "note": ""}
+{"question_id": "finance__venture_capital__05__a018", "template": "order_limit/top_category", "verdict": "PASS", "note": ""}
+{"question_id": "retail_and_consumer__pet_care__06__a019", "template": "order_limit/top_values", "verdict": "PASS", "note": ""}
+{"question_id": "finance__finance__01__a001", "template": "order_limit/top_values", "verdict": "PASS", "note": ""}
+{"question_id": "retail_and_consumer__fitness_clubs__08__a016", "template": "order_limit/top_where", "verdict": "MINOR", "note": "Gold correct. 'which 2 have the largest square feet' pastes the column name in; 'largest floor area' reads naturally."}
+{"question_id": "finance__venture_capital__02__a018", "template": "order_limit/top_where", "verdict": "PASS", "note": ""}
+{"question_id": "media_and_entertainment__journalism__02__o001", "template": "out_of_scope/action", "verdict": "PASS", "note": ""}
+{"question_id": "healthcare__medical_devices__04__o001", "template": "out_of_scope/action", "verdict": "PASS", "note": ""}
+{"question_id": "healthcare__veterinary_care__07__o002", "template": "out_of_scope/analysis", "verdict": "PASS", "note": ""}
+{"question_id": "healthcare__mental_health__05__o002", "template": "out_of_scope/analysis", "verdict": "PASS", "note": ""}
+{"question_id": "media_and_entertainment__social_media__01__o002", "template": "out_of_scope/forecast", "verdict": "MINOR", "note": "Decline is defensible, but monthly_budget is a standing per-advertiser figure, so SUM(monthly_budget) is a reasonable 'next month' answer if budgets do not change. Forecast template should target dated event amounts."}
+{"question_id": "healthcare__biotechnology__02__o002", "template": "out_of_scope/forecast", "verdict": "PASS", "note": ""}
+{"question_id": "logistics_and_transport__ride_hailing__01__o003", "template": "out_of_scope/outside_knowledge", "verdict": "PASS", "note": ""}
+{"question_id": "finance__retirement_plans__01__o003", "template": "out_of_scope/outside_knowledge", "verdict": "PASS", "note": ""}
+{"question_id": "finance__real_estate__04__a004", "template": "subquery/avg_count", "verdict": "PASS", "note": ""}
+{"question_id": "finance__crowdfunding__08__a005", "template": "subquery/avg_count", "verdict": "MINOR", "note": "Gold correct. 'whose units available is below' is ungrammatical (column name used as a noun)."}
+{"question_id": "retail_and_consumer__restaurant_operations__03__a003", "template": "subquery/avg_list", "verdict": "PASS", "note": ""}
+{"question_id": "energy_and_natural_resources__agriculture__03__a010", "template": "subquery/avg_list", "verdict": "PASS", "note": ""}
+{"question_id": "logistics_and_transport__aerospace__02__a014", "template": "subquery/extreme", "verdict": "MINOR", "note": "Gold correct. 'the largest founded year' should be 'the most recently founded'."}
+{"question_id": "logistics_and_transport__public_transportation__05__a003", "template": "subquery/extreme", "verdict": "PASS", "note": ""}
+{"question_id": "healthcare__public_health__04__a008", "template": "subquery/in_count", "verdict": "MINOR", "note": "Gold correct. 'a vaccination whose doses given is greater than 20' is ungrammatical (column name used as a noun)."}
+{"question_id": "healthcare__long_term_care__03__a006", "template": "subquery/in_count", "verdict": "PASS", "note": ""}
+{"question_id": "media_and_entertainment__gaming_industry__03__a007", "template": "subquery/in_list", "verdict": "PASS", "note": ""}
+{"question_id": "logistics_and_transport__ride_hailing__05__a019", "template": "subquery/in_list", "verdict": "PASS", "note": ""}
+{"question_id": "healthcare__emergency_medical_services__06__a015", "template": "subquery/not_in", "verdict": "PASS", "note": ""}
+{"question_id": "media_and_entertainment__social_media__04__a004", "template": "subquery/not_in", "verdict": "PASS", "note": ""}
+{"question_id": "energy_and_natural_resources__oil_and_gas__02__a003", "template": "subquery/where_avg", "verdict": "PASS", "note": ""}
+{"question_id": "energy_and_natural_resources__agriculture__02__a009", "template": "subquery/where_avg", "verdict": "PASS", "note": ""}
+{"question_id": "energy_and_natural_resources__national_parks__08__u001", "template": "unanswerable/hidden_column", "verdict": "MINOR", "note": "Decline is right: difficulty is hidden and nothing else stands in for it. Wording 'Which difficulties of hiking trails' is inherited from group_by/having_avg and is awkward."}
+{"question_id": "energy_and_natural_resources__agriculture__07__u002", "template": "unanswerable/hidden_column", "verdict": "MINOR", "note": "Decline is right: parcel acres are hidden and operated_acres is farm-level. Wording 'the largest acres' is inherited from subquery/extreme and is awkward."}
+{"question_id": "logistics_and_transport__parcel_delivery__03__u003", "template": "unanswerable/missing_attribute", "verdict": "PASS", "note": ""}
+{"question_id": "finance__real_estate__08__u002", "template": "unanswerable/missing_attribute", "verdict": "PASS", "note": ""}

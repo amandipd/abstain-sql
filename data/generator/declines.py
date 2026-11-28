@@ -1556,6 +1556,7 @@ def _record(schema: dict, kind: str, number: int, subtype: str, c: _Cand) -> dic
         "question": c.question,
         "gold_sql": None,
         "shape": src.get("shape") if src else None,
+        "template": f"{kind}/{subtype}",
         "difficulty": src.get("difficulty") if src else None,
         "columns_used": [],
         "hidden_columns": [{"table": t, "column": col} for t, col in c.hidden],

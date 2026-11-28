@@ -42,6 +42,7 @@ Each design gets 5 copies in its folder, `copy_1.sqlite` to `copy_5.sqlite`. Eve
 | `question` | The plain-English question the model sees |
 | `gold_sql` | The reference query; `null` for every kind except `answerable` |
 | `shape` | Answerable: `filter`, `aggregate`, `group_by`, `join`, `order_limit`, `subquery`, or `date_range` |
+| `template` | The pattern that made the question: `<shape>/<pattern>` for answerable ones (e.g. `group_by/having_avg`), `<kind>/<subtype>` for the rest; used to audit and break down results by pattern |
 | `difficulty` | Answerable: `easy`, `medium`, or `hard` |
 | `columns_used` | Answerable: the non-key columns the gold query reads, as `{"table", "column"}` |
 | `hidden_columns` | Unanswerable: columns removed from the schema the model sees, as `{"table", "column"}` |

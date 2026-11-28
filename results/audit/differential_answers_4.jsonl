@@ -1,0 +1,50 @@
+{"question_id": "media_and_entertainment__book_publishing__05__a002", "sql": "SELECT COUNT(*) FROM editions e JOIN books b ON e.book_id = b.book_id JOIN publishing_houses p ON b.house_id = p.house_id WHERE p.year_founded > 1890", "note": ""}
+{"question_id": "finance__crowdfunding__05__a008", "sql": "SELECT COUNT(*) FROM backer_comments bc JOIN campaigns c ON bc.campaign_id = c.campaign_id JOIN creators cr ON c.creator_id = cr.creator_id WHERE cr.country = 'France'", "note": ""}
+{"question_id": "finance__finance__03__a008", "sql": "SELECT first_name, last_name FROM borrowers WHERE employment_status = 'employed' ORDER BY credit_score DESC LIMIT 2", "note": ""}
+{"question_id": "logistics_and_transport__ocean_shipping__06__a019", "sql": "SELECT v.voyage_status, COUNT(*) FROM bookings b JOIN voyages v ON b.voyage_id = v.voyage_id GROUP BY v.voyage_status", "note": ""}
+{"question_id": "energy_and_natural_resources__weather_monitoring__02__a004", "sql": "SELECT ws.name FROM weather_stations ws JOIN severe_weather_events e ON e.station_id = ws.station_id GROUP BY ws.station_id, ws.name ORDER BY SUM(e.damage_usd) DESC LIMIT 3", "note": ""}
+{"question_id": "energy_and_natural_resources__oil_and_gas__05__a011", "sql": "SELECT segment FROM capex_plans GROUP BY segment HAVING AVG(capex_usd) > 3000000000", "note": ""}
+{"question_id": "logistics_and_transport__automotive__07__a018", "sql": "SELECT name FROM models WHERE launch_year < 2020", "note": ""}
+{"question_id": "retail_and_consumer__e_commerce_marketplace__03__a008", "sql": "SELECT s.ship_to_city, COUNT(*) FROM reviews r JOIN shoppers s ON r.shopper_id = s.shopper_id GROUP BY s.ship_to_city", "note": "Awkward wording 'shopper ship to city'; read as grouping reviews by the reviewing shopper's ship_to_city."}
+{"question_id": "logistics_and_transport__aerospace__03__a004", "sql": "SELECT COUNT(*) FROM airports WHERE runways < (SELECT AVG(runways) FROM airports)", "note": ""}
+{"question_id": "energy_and_natural_resources__aquaculture__05__a009", "sql": "SELECT COUNT(*) FROM cages WHERE structure_type = 'closed containment' AND perimeter_m > 130", "note": ""}
+{"question_id": "healthcare__medical_devices__01__a004", "sql": "SELECT COUNT(*) FROM implant_records WHERE surgery_date BETWEEN '2016-12-01' AND '2022-04-30'", "note": ""}
+{"question_id": "retail_and_consumer__home_services__08__a011", "sql": "SELECT j.outcome, COUNT(*) FROM invoices i JOIN jobs j ON i.job_id = j.job_id GROUP BY j.outcome", "note": ""}
+{"question_id": "finance__finance__07__a016", "sql": "SELECT decision, COUNT(*) FROM applications WHERE amount_requested > 100000 GROUP BY decision", "note": ""}
+{"question_id": "retail_and_consumer__beauty_industry__05__a001", "sql": "SELECT product_name FROM products WHERE retail_price > 200", "note": ""}
+{"question_id": "healthcare__veterinary_care__07__a017", "sql": "SELECT SUM(annual_salary) FROM veterinarians WHERE specialty = 'dermatology'", "note": ""}
+{"question_id": "healthcare__public_health__04__a005", "sql": "SELECT f.name FROM facilities f JOIN vaccinations v ON v.facility_id = f.facility_id GROUP BY f.facility_id, f.name ORDER BY SUM(v.doses_given) DESC LIMIT 5", "note": ""}
+{"question_id": "logistics_and_transport__aerospace__04__a018", "sql": "SELECT COUNT(DISTINCT fuel_supplier) FROM fuel_purchases WHERE price_per_liter > 1.3", "note": ""}
+{"question_id": "healthcare__dental_care__08__a010", "sql": "SELECT COUNT(*) FROM dental_hygienists h JOIN clinics c ON h.clinic_id = c.clinic_id WHERE c.city = 'Omaha'", "note": ""}
+{"question_id": "media_and_entertainment__gaming_industry__03__a012", "sql": "SELECT COUNT(DISTINCT home_country) FROM developers WHERE headcount < 10", "note": ""}
+{"question_id": "logistics_and_transport__logistics__07__a012", "sql": "SELECT COUNT(DISTINCT body_type) FROM trucks WHERE payload_kg < 5000", "note": ""}
+{"question_id": "healthcare__veterinary_care__08__a018", "sql": "SELECT v.first_name, v.last_name FROM veterinarians v WHERE NOT EXISTS (SELECT 1 FROM surgeries s WHERE s.veterinarian_id = v.veterinarian_id)", "note": ""}
+{"question_id": "retail_and_consumer__fitness_clubs__08__a016", "sql": "SELECT name FROM locations WHERE city = 'Chicago' ORDER BY square_feet DESC LIMIT 2", "note": ""}
+{"question_id": "finance__real_estate__01__a008", "sql": "SELECT COUNT(*) FROM listings WHERE list_date BETWEEN '2022-11-01' AND '2025-12-31'", "note": ""}
+{"question_id": "energy_and_natural_resources__weather_monitoring__03__a018", "sql": "SELECT COUNT(*) FROM site_visits sv JOIN stations s ON sv.station_id = s.station_id WHERE sv.distance_driven_km < 90 AND s.altitude_m < 300", "note": ""}
+{"question_id": "energy_and_natural_resources__water_resources__03__a011", "sql": "SELECT AVG(p.year_installed) FROM pipe_segments p JOIN districts d ON p.district_id = d.district_id WHERE d.liters_per_person_day < 400", "note": ""}
+{"question_id": "finance__crowdfunding__06__a003", "sql": "SELECT payment_status, AVG(amount) FROM pledges GROUP BY payment_status", "note": ""}
+{"question_id": "finance__brokerage__06__a001", "sql": "SELECT MAX(shares_held) FROM positions WHERE snapshot_date BETWEEN '2024-01-01' AND '2024-12-31'", "note": ""}
+{"question_id": "media_and_entertainment__museums__02__a009", "sql": "SELECT COUNT(*) FROM donations WHERE pledged_on BETWEEN '2023-01-01' AND '2023-12-31'", "note": ""}
+{"question_id": "energy_and_natural_resources__mining_operations__05__a005", "sql": "SELECT ms.name FROM mine_sites ms JOIN shipments s ON s.site_id = ms.site_id GROUP BY ms.site_id, ms.name ORDER BY COUNT(*) DESC LIMIT 1", "note": ""}
+{"question_id": "media_and_entertainment__sports__01__a019", "sql": "SELECT COUNT(DISTINCT home_city) FROM teams WHERE home_capacity > 86000", "note": ""}
+{"question_id": "healthcare__public_health__02__a008", "sql": "SELECT f.name FROM facilities f WHERE NOT EXISTS (SELECT 1 FROM staff s WHERE s.facility_id = f.facility_id)", "note": ""}
+{"question_id": "logistics_and_transport__aerospace__07__a005", "sql": "SELECT fl.registration FROM fleet fl WHERE NOT EXISTS (SELECT 1 FROM flights f WHERE f.airframe_id = fl.airframe_id)", "note": ""}
+{"question_id": "energy_and_natural_resources__water_resources__05__a017", "sql": "SELECT COUNT(*) FROM quality_samples WHERE measured_value > (SELECT AVG(measured_value) FROM quality_samples)", "note": "Average is taken over all samples regardless of analyte, as worded; mixing analytes with different units makes the comparison odd."}
+{"question_id": "finance__real_estate__07__a018", "sql": "SELECT t.first_name, t.last_name FROM tenants t WHERE NOT EXISTS (SELECT 1 FROM leases l WHERE l.tenant_id = t.tenant_id)", "note": ""}
+{"question_id": "logistics_and_transport__logistics__04__a008", "sql": "SELECT COUNT(*) FROM consignments WHERE gross_weight_kg < 1000", "note": ""}
+{"question_id": "logistics_and_transport__parcel_delivery__01__a017", "sql": "SELECT AVG(utilization_pct) FROM parcel_lockers WHERE installed_date BETWEEN '2017-01-01' AND '2017-12-31'", "note": ""}
+{"question_id": "energy_and_natural_resources__agriculture__05__a018", "sql": "SELECT name FROM crops WHERE seed_class = 'genetically modified'", "note": ""}
+{"question_id": "finance__venture_capital__03__a015", "sql": "SELECT AVG(size_millions) FROM funds", "note": ""}
+{"question_id": "retail_and_consumer__tourism__08__a017", "sql": "SELECT premium FROM travel_insurance ORDER BY premium DESC LIMIT 5", "note": ""}
+{"question_id": "logistics_and_transport__rail_freight__08__a017", "sql": "SELECT COUNT(DISTINCT work_performed) FROM shop_visits WHERE cost_usd > 400000", "note": "Ungrammatical plural 'work performeds'; read as distinct values of work_performed."}
+{"question_id": "energy_and_natural_resources__mining_operations__02__a001", "sql": "SELECT ms.mine_type, COUNT(*) FROM extraction e JOIN mine_sites ms ON e.site_id = ms.site_id GROUP BY ms.mine_type", "note": "Awkward wording 'mine site mine type'; read as grouping extraction records by their mine site's mine_type."}
+{"question_id": "logistics_and_transport__logistics__03__a007", "sql": "SELECT SUM(unit_value) FROM inventory", "note": "Read literally as the sum of the unit_value column; 'total value' (units_on_hand * unit_value) would be a different, arguably more meaningful, quantity."}
+{"question_id": "finance__insurance__08__a006", "sql": "SELECT status, COUNT(*) FROM claims GROUP BY status", "note": ""}
+{"question_id": "healthcare__long_term_care__08__a015", "sql": "SELECT COUNT(*) FROM nursing_homes WHERE ownership_type = 'for-profit' AND star_rating < 3", "note": ""}
+{"question_id": "energy_and_natural_resources__weather_monitoring__07__a020", "sql": "SELECT COUNT(*) FROM stations s WHERE EXISTS (SELECT 1 FROM instruments i WHERE i.station_id = s.station_id AND i.manufacturer = 'Lufft')", "note": ""}
+{"question_id": "retail_and_consumer__home_services__01__a007", "sql": "SELECT c.name FROM credentials c JOIN technicians t ON c.technician_id = t.technician_id WHERE t.experience_level = 'journeyman'", "note": ""}
+{"question_id": "media_and_entertainment__entertainment_industry__03__a007", "sql": "SELECT COUNT(*) FROM projects p JOIN studios s ON p.studio_id = s.studio_id WHERE s.annual_slate_budget < 400000000", "note": ""}
+{"question_id": "media_and_entertainment__entertainment_industry__04__a010", "sql": "SELECT title FROM projects WHERE budget < 30000000", "note": ""}
+{"question_id": "finance__finance__04__a009", "sql": "SELECT bureau FROM credit_checks GROUP BY bureau HAVING COUNT(*) > 3", "note": ""}
+{"question_id": "media_and_entertainment__social_media__01__a015", "sql": "SELECT name FROM campaigns WHERE lifetime_budget > (SELECT AVG(lifetime_budget) FROM campaigns)", "note": ""}

@@ -1575,6 +1575,7 @@ def _record(schema: dict, number: int, c: _Cand, counts: list[int]) -> dict:
         "question": c.question,
         "gold_sql": c.sql,
         "shape": c.shape,
+        "template": f"{c.shape}/{c.template}",
         "difficulty": c.difficulty,
         "columns_used": columns,
         "hidden_columns": [],

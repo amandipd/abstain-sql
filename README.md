@@ -99,6 +99,7 @@ abstain-sql/
       declines.py            # unanswerable, ambiguous, and out-of-scope questions (step 1.5)
       build.py               # one command for all of Phase 1, plus the 70/30 mix (step 1.6)
       prompt.py              # what the model sees: schema, question, answer format (step 1.7)
+      audit.py               # prepares and scores the answer audit
       README.md              # the pipeline, and the exact format of copies and question records
     splits/                  # empty: train / dev / calibration / test manifests (Phase 3)
     external/                # gitignored: BIRD dev and TrustSQL, rebuilt by the script above
@@ -134,6 +135,8 @@ abstain-sql/
     models.md                # the 3 models: architecture, vocabulary, license, thinking switch
     external_data.md         # BIRD and TrustSQL breakdown, gold-query runs, checker rules
     external_check.json      # the raw numbers behind external_data.md, from check_external.py
+    answer_audit.md          # do questions and gold answers match? 200 of 200 blind, 0 of 92 wrong
+    audit/                   # the audit's inputs, the blind writers' SQL, and the verdicts
     spend.md                 # every dollar against the $30-50 budget; caps
     decisions.md             # open decisions D1-D8, plus choices already settled
   runs/                      # gitignored: checkpoints and logs (Phase 5 on)
