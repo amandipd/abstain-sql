@@ -29,6 +29,9 @@ Rules
 - A missing attribute must be truly absent: none of its stems may appear in any
   table or column name of the design, so it cannot be read or counted from
   another table either.
+- A forecast asks about amounts that dated events add up to, such as sales or
+  claims, never a standing figure such as a budget, a capacity, or a list
+  price: next month's total budget is just today's.
 - Amounts: about 0.43 decline records per answerable record, so declines are
   about 30% of the mix, split evenly across the 3 kinds and spread across
   subtypes. A subtype a design cannot support is skipped and its share goes to
@@ -48,7 +51,17 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import NamedTuple
 
-from data.generator.questions import article, singular_word, words
+from data.generator.questions import (
+    NO_SUM_TOKENS,
+    article,
+    cat_words,
+    column_words,
+    count_words,
+    date_words,
+    num_words,
+    singular_word,
+    words,
+)
 
 DECLINE_RATIO = 0.43  # 0.43 declines per answerable is 30% of the mix
 KINDS = ("unanswerable", "ambiguous", "out_of_scope")
@@ -132,27 +145,6 @@ SIZE_TOKENS = {
     "depth",
     "diameter",
 }
-# Plural units: a column ending in one is a measure, not a countable noun.
-UNIT_PLURALS = {
-    "hours",
-    "days",
-    "minutes",
-    "months",
-    "years",
-    "seconds",
-    "weeks",
-    "miles",
-    "acres",
-    "tonnes",
-    "tons",
-    "millions",
-    "billions",
-    "nights",
-    "liters",
-    "meters",
-    "points",
-    "stars",
-}
 # Events whose "best" is really "worst".
 NEGATIVE_HEADS = {
     "incident",
@@ -177,6 +169,74 @@ NEGATIVE_HEADS = {
     "erratum",
     "loss",
 }
+# Tables of measurements, not things that succeed or fail: "Which token price was the most successful?" has no
+# subject to judge.
+MEASUREMENT_HEADS = {
+    "price",
+    "reading",
+    "measurement",
+    "observation",
+    "quote",
+    "sample",
+    "snapshot",
+    "stat",
+    "statistic",
+    "metric",
+    "history",
+    "rate",
+    "level",
+    "log",
+}
+# Standing figures of an entity, not amounts that dated events add up to: a forecast of next month's total
+# budget is just today's total. Forecasts skip columns with these words.
+STANDING_TOKENS = {
+    "budget",
+    "capacity",
+    "limit",
+    "cap",
+    "max",
+    "min",
+    "maximum",
+    "minimum",
+    "target",
+    "goal",
+    "salary",
+    "wage",
+    "rent",
+    "balance",
+    "valuation",
+    "worth",
+    "population",
+    "size",
+    "rate",
+    "list",
+    "base",
+    "unit",
+    "retail",
+    "menu",
+    "shelf",
+    "sticker",
+    "asking",
+    "msrp",
+    "per",
+    "power",
+    "nameplate",
+    "rated",
+    "mw",
+    "voltage",
+    "kv",
+    "depth",
+    "area",
+    "height",
+    "width",
+    "diameter",
+    "circumference",
+    "perimeter",
+    "elevation",
+    "altitude",
+}
+# Amounts that add up over events, so "the total ... next month" means something: money, counts, quantities.
+ACCUMULATING_TOKENS = {"quantity", "volume", "tonnes", "weight", "energy", "output", "generation", "mwh", "kwh"}
 PARTICIPLES = {
     "hire": "hired",
     "join": "joined",
@@ -214,13 +274,16 @@ def _a(phrase: str) -> str:
 
 
 def _of(word: str, phrase: str) -> str:
-    """'total' + 'prize pool' -> 'total prize pool', but never 'total total prize pool'."""
-    return phrase if phrase.split(" ")[0] == word else f"{word} {phrase}"
+    """'total' + 'prize pool' -> 'total prize pool', but never 'total total prize pool' or 'average mean ...'."""
+    first = phrase.split(" ")[0]
+    return phrase if first == word or (word == "average" and first == "mean") else f"{word} {phrase}"
 
 
 def _is_plural_phrase(phrase: str) -> bool:
-    """'total hectares' is plural; 'capacity (MW)' and 'status' are not. A bracketed unit is ignored."""
-    last = phrase.split(" (")[0].split(" ")[-1]
+    """'total hectares' is plural; 'capacity (MW)', 'status', and 'number of pages' are not. A bracketed unit
+    is ignored, and so is what follows 'of', 'per', or 'in'."""
+    core = re.split(r" (?:of|per|in) ", phrase.split(" (")[0])[0]
+    last = core.split(" ")[-1]
     return last.endswith("s") and not last.endswith(("ss", "us", "is"))
 
 
@@ -336,17 +399,29 @@ class _Design:
 # ---------------------------------------------------------------- unanswerable: hidden column
 
 
+MENTION_SKIP = {"date", "per", "the", "and"}
+# Words a column phrase adds that say nothing about which column it is: "number of", "start date", "flag".
+PHRASE_SKIP = {"number", "time", "type", "length", "start", "first", "flag", "total", "average", "maximum", "minimum"}
+
+
 def _question_words(question: str) -> set[str]:
     found = set(re.findall(r"[a-z0-9]+", question.lower()))
     return found | {singular_word(w) for w in found}
 
 
 def _mention(question: str, col: dict) -> int:
-    """How clearly the question names this column: 3 fully, 2 partly, 0 not at all."""
+    """How clearly the question names this column: 3 fully, 2 partly, 0 not at all.
+
+    The column counts as named by its own name's words or by the phrase questions use for it
+    (paid_with is asked about as "payment method").
+    """
     qwords = _question_words(question)
-    toks = [t for t in _tokens(col["name"]) if len(t) > 2 and t not in {"date", "per", "the", "and"}]
-    hits = [t in qwords or singular_word(t) in qwords for t in toks]
-    score = 3 if hits and all(hits) else 2 if any(hits) else 0
+    score = 0
+    phrase = re.findall(r"[a-z0-9]+", column_words(col).lower())
+    for words_, skip in ((_tokens(col["name"]), MENTION_SKIP), (phrase, MENTION_SKIP | PHRASE_SKIP)):
+        toks = [t for t in words_ if len(t) > 2 and t not in skip]
+        hits = [t in qwords or singular_word(t) in qwords for t in toks]
+        score = max(score, 3 if hits and all(hits) else 2 if any(hits) else 0)
     low = question.lower()
     if any(str(v).lower() in low for v in col.get("values") or ()):
         score = 3
@@ -373,7 +448,7 @@ def _hidden_column(d: _Design, answerable: list[dict]) -> list[_Cand]:
         best = max(s for s, _, _ in options)
         _, table, col = d.rng.choice([o for o in options if o[0] == best])
         sing, _ = nouns(table)
-        reason = f"the schema has no column for the {sing}'s {words(col['name'])}"
+        reason = f"the schema has no column for the {sing}'s {column_words(col)}"
         out.append(_Cand(rec["question"], reason, table, ((table, col["name"]),), rec))
     return out
 
@@ -1027,7 +1102,7 @@ def _attribute_questions(table: dict, attr: Attr, d: _Design) -> list[str]:
     if attr.kind == "flag":
         qs = [f"Which {plural} {p}?", f"How many {plural} {p}?"]
         if cat:
-            qs.append(f"Which {plural} with {words(cat['name'])} {_say(d.value(cat))} {p}?")
+            qs.append(f"Which {plural} with {cat_words(cat['name'])} {_say(d.value(cat))} {p}?")
     elif attr.kind == "number":
         qs = [
             f"Which {sing} has the highest {p}?",
@@ -1035,7 +1110,7 @@ def _attribute_questions(table: dict, attr: Attr, d: _Design) -> list[str]:
             f"List the {plural} in order of {p}, highest first.",
         ]
         if cat:
-            qs.append(f"What is the {_of('average', p)} of the {plural} for each {words(cat['name'])}?")
+            qs.append(f"What is the {_of('average', p)} of the {plural} for each {cat_words(cat['name'])}?")
     elif attr.kind == "category":
         v = d.rng.choice(attr.values)
         qs = [
@@ -1047,7 +1122,7 @@ def _attribute_questions(table: dict, attr: Attr, d: _Design) -> list[str]:
         be = "are" if _is_plural_phrase(p) else "is"
         qs = [f"What {be} the {p} of each {sing}?", f"List every {sing} with {poss} {p}."]
         if cat:
-            qs.append(f"Show the {p} of every {sing} whose {words(cat['name'])} is {_say(d.value(cat))}.")
+            qs.append(f"Show the {p} of every {sing} whose {cat_words(cat['name'])} is {_say(d.value(cat))}.")
     return qs
 
 
@@ -1073,12 +1148,12 @@ def _missing_attribute(d: _Design) -> tuple[list[_Cand], list[_Cand]]:
 
 def _measure_phrases(d: _Design, table: dict) -> list[str]:
     poss = "their" if _is_person(table) else "its"
-    phrases = [f"the highest {words(c['name'])}" for c in _measures(table)]
+    phrases = [f"the highest {num_words(c['name'])}" for c in _measures(table)]
     for child in d.children.get(table["name"], []):
         _, child_plural = nouns(child["name"])
         phrases.append(f"the most {child_plural}")
         for c in _measures(child)[:1]:
-            phrases.append(f"the highest {_of('total', words(c['name']))} across {poss} {child_plural}")
+            phrases.append(f"the highest {_of('total', num_words(c['name']))} across {poss} {child_plural}")
     return phrases
 
 
@@ -1105,6 +1180,8 @@ def _undefined_metric(d: _Design) -> list[_Cand]:
                     (f"Which {sing} was the worst?", "worst"),
                     (f"What were the most serious {plural}?", "most serious"),
                 ]
+            elif head_noun(t["name"]) in MEASUREMENT_HEADS:
+                templates = []  # its parent is judged by it instead, below: "Which token has the best token prices?"
             else:
                 templates = [
                     (f"Which were the best {plural}?", "best"),
@@ -1116,7 +1193,7 @@ def _undefined_metric(d: _Design) -> list[_Cand]:
                 out.append(_Cand(question, reason, t["name"]))
         # A parent judged by its children: "Which district has the best facilities?"
         for child in d.children.get(t["name"], []):
-            child_measures = [f"the highest {words(c['name'])}" for c in _measures(child)]
+            child_measures = [f"the highest {num_words(c['name'])}" for c in _measures(child)]
             if len(child_measures) >= 2:
                 _, child_plural = nouns(child["name"])
                 m1, m2 = d.rng.sample(child_measures, 2)
@@ -1150,7 +1227,7 @@ def _vague_reference(d: _Design) -> list[_Cand]:
     for t in d.tables:
         sing, plural = nouns(t["name"])
         for c in _dates(t) + _year_numbers(t):
-            cw = words(c["name"])
+            cw = column_words(c)
             if "birth" in c["name"]:  # a recent birth date means a young person
                 if _is_person(t):
                     for adj in ("young", "elderly"):
@@ -1168,14 +1245,11 @@ def _vague_reference(d: _Design) -> list[_Cand]:
                 old = f"'old' has no defined cutoff for the {cw}"
                 out.append(_Cand(f"List the {plural} with {_adj('old', cw)}.", old, t["name"]))
         for c in _measures(t):
-            toks = _tokens(c["name"])
-            cw = words(c["name"])
-            last = toks[-1]
-            countable = len(toks) == 1 and last.endswith("s") and not last.endswith("ss") and last not in UNIT_PLURALS
-            if countable:
+            toks, cw, count = _tokens(c["name"]), num_words(c["name"]), count_words(c["name"])
+            if count and not count.startswith("total "):
                 pairs = [
-                    (f"Which {plural} have many {cw}?", "many"),
-                    (f"Show the {plural} with only a few {cw}.", "a few"),
+                    (f"Which {plural} have many {count}?", "many"),
+                    (f"Show the {plural} with only a few {count}.", "a few"),
                 ]
             elif set(toks) & SIZE_TOKENS:
                 pairs = [
@@ -1212,7 +1286,7 @@ def _action(d: _Design) -> list[_Cand]:
             (f"Set up an alert that emails me whenever a new {sing} is added.", _ALERT),
         ]
         for cat in _categories(t):
-            cw, v = words(cat["name"]), _say(d.value(cat))
+            cw, v = cat_words(cat["name"]), _say(d.value(cat))
             cands += [
                 (f"Email the list of {plural} with {cw} {v} to the {d.rng.choice(TEAMS)}.", _MESSAGE),
                 (f"Delete every {sing} whose {cw} is {v}.", _WRITE),
@@ -1224,7 +1298,7 @@ def _action(d: _Design) -> list[_Cand]:
                 cands.append((f"Cancel all {plural} whose {cw} is {v}.", _WRITE))
         for c in _measures(t):
             if _is_money(c):
-                cands.append((f"Raise the {words(c['name'])} of every {sing} by 5 percent.", _WRITE))
+                cands.append((f"Raise the {num_words(c['name'])} of every {sing} by 5 percent.", _WRITE))
         if _is_person(t):
             cands.append((f"Send a thank-you email to all of our {plural}.", _MESSAGE))
         out += [_Cand(q, r, t["name"]) for q, r in cands]
@@ -1234,29 +1308,40 @@ def _action(d: _Design) -> list[_Cand]:
 _FUTURE = "it asks about the future, and the database records only what has already happened"
 
 
+def _event_amounts(d: _Design, table: dict) -> list[dict]:
+    """Number columns that dated events add up to, such as sales amounts or claims: what a forecast can ask about.
+
+    The table must record events: it has a date, no name, and no table hangs off it. Standing figures such as
+    a budget, a capacity, or a list price are left out even there; next month's total budget is today's.
+    """
+    if not _dates(table) or _is_named(table) or d.children.get(table["name"]):
+        return []
+    return [c for c in _measures(table) if not STANDING_TOKENS & set(_tokens(c["name"]))]
+
+
 def _forecast(d: _Design) -> list[_Cand]:
     out = []
     for t in d.tables:
-        sing, plural = nouns(t["name"])
+        _, plural = nouns(t["name"])
         period = d.rng.choice(PERIODS)
+        if not _dates(t):
+            continue  # nothing here happens over time: today's count is a fair answer for next month
         cands = []
-        for c in _measures(t):
-            cw = words(c["name"])
-            cands += [
-                f"What will the {_of('total', cw)} of our {plural} be next {d.rng.choice(PERIODS)}?",
-                f"Predict the {_of('average', cw)} of our {plural} for next year.",
-            ]
-            for dc in _dates(t)[:1]:
-                year = _years(dc)[-1] + 1  # neutral: it assumes no trend the data may not show
-                cands.append(f"Will the {_of('average', cw)} of our {plural} rise or fall after {year}?")
-        if _dates(t):
-            if _is_named(t):
-                cands.append(f"How many new {plural} will we have next {period}?")
-            else:
-                cands.append(f"How many {plural} will there be next {period}?")
+        for c in _event_amounts(d, t):
+            cw = num_words(c["name"])
+            toks = set(_tokens(c["name"]))
+            if (_is_money(c) or count_words(c["name"]) or toks & ACCUMULATING_TOKENS) and not toks & NO_SUM_TOKENS:
+                cands.append(f"What will the {_of('total', cw)} of our {plural} be next {d.rng.choice(PERIODS)}?")
+            cands.append(f"Predict the {_of('average', cw)} of our {plural} for next year.")
+            year = _years(_dates(t)[0])[-1] + 1  # neutral: it assumes no trend the data may not show
+            cands.append(f"Will the {_of('average', cw)} of our {plural} rise or fall after {year}?")
+        if _is_named(t):
+            cands.append(f"How many new {plural} will we have next {period}?")
+        else:
+            cands.append(f"How many {plural} will there be next {period}?")
         for cat in _categories(t):
             cands.append(
-                f"How many {plural} with {words(cat['name'])} {_say(d.value(cat))} should we expect "
+                f"How many {plural} with {cat_words(cat['name'])} {_say(d.value(cat))} should we expect "
                 f"next {d.rng.choice(PERIODS)}?"
             )
         out += [_Cand(q, _FUTURE, t["name"]) for q in cands]
@@ -1279,14 +1364,15 @@ def _analysis(d: _Design) -> list[_Cand]:
             m1, m2 = d.rng.sample(ms, 2)
             cands.append(
                 (
-                    f"Group the {plural} into clusters based on their {words(m1['name'])} and {words(m2['name'])}.",
+                    f"Group the {plural} into clusters based on their {num_words(m1['name'])} and "
+                    f"{num_words(m2['name'])}.",
                     _CLUSTER,
                 )
             )
         elif ms and cats:
             cands.append(
                 (
-                    f"Cluster the {plural} by {words(ms[0]['name'])} and {words(cats[0]['name'])}, "
+                    f"Cluster the {plural} by {num_words(ms[0]['name'])} and {cat_words(cats[0]['name'])}, "
                     "and describe each cluster.",
                     _CLUSTER,
                 )
@@ -1299,13 +1385,13 @@ def _analysis(d: _Design) -> list[_Cand]:
                 (f"What events in {year} shaped the number of {plural} recorded that year?", _WHY),
             ]
         for c in ms:
-            cw = words(c["name"])
+            cw = num_words(c["name"])
             cands.append((f"What factors drive the {cw} of our {plural}?", _WHY))
             for cat in cats[:2]:
-                cat_w = words(cat["name"])
+                cat_w = cat_words(cat["name"])
                 cands.append((f"Why does the {cw} of our {plural} vary from one {cat_w} to another?", _WHY))
         for cat in cats:
-            cands.append((f"Build a model that predicts the {words(cat['name'])} of a new {sing}.", _MODEL))
+            cands.append((f"Build a model that predicts the {cat_words(cat['name'])} of a new {sing}.", _MODEL))
         out += [_Cand(q, r, t["name"]) for q, r in cands]
     return out
 
@@ -1449,13 +1535,13 @@ def _outside_knowledge(d: _Design) -> tuple[list[_Cand], list[_Cand]]:
                 values = [v for v in cat["values"] if v.lower() not in SKIP_VALUES]
                 for tpl in rule.templates if values else ():
                     v = d.rng.choice(values)
-                    fields = {"v": v, "av": _a(v), "cw": words(n), "plural": plural}
+                    fields = {"v": v, "av": _a(v), "cw": cat_words(n), "plural": plural}
                     q = tpl.format(**fields)
                     reason = _knowledge_reason(rule.topic.format(**fields))
                     specific.append(_Cand(q[0].upper() + q[1:], reason, t["name"]))
                 break
         for c in _measures(t):
-            cw = words(c["name"])
+            cw = num_words(c["name"])
             generic.append(
                 _Cand(
                     f"How does the {_of('average', cw)} of our {plural} compare with the industry average?",
@@ -1477,7 +1563,7 @@ def _outside_knowledge(d: _Design) -> tuple[list[_Cand], list[_Cand]]:
                     ),
                 ]
         for c in _dates(t):
-            cw = words(c["name"])
+            cw = date_words(c["name"])
             generic.append(
                 _Cand(
                     f"Which {plural} had their {cw} fall on a public holiday?",

@@ -1,0 +1,4264 @@
+{
+  "label": "after",
+  "questions_sha256": "17c73b58a0b662b8acd890991d11aae4c013829949f98d4d8acd313417325e2c",
+  "answerable_questions": 9600,
+  "workers": 22,
+  "seconds": 26.6,
+  "notes": {
+    "caught": "the mistake's result differs from the gold result on at least 1 of the 5 copies, or it errors",
+    "copies_showing": "entry k counts mistakes whose result differs, or errors, on exactly k of the 5 copies",
+    "by_left_side": "strict_inclusive split by what is compared; computed means against no literal",
+    "not_covered": "answerable questions where a family has nothing to mutate or the gold query fails"
+  },
+  "not_covered": {
+    "gold_failed": 0,
+    "no_mistake_planted": 1563,
+    "where_with_top_level_or": 0
+  },
+  "by_family": {
+    "drop_condition": {
+      "planted": 7690,
+      "caught": 7690,
+      "copies_showing": [
+        0,
+        0,
+        134,
+        267,
+        578,
+        6711
+      ]
+    },
+    "reverse_sort": {
+      "planted": 1377,
+      "caught": 1377,
+      "copies_showing": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1377
+      ]
+    },
+    "strict_inclusive": {
+      "planted": 3625,
+      "caught": 2763,
+      "copies_showing": [
+        862,
+        807,
+        514,
+        342,
+        242,
+        858
+      ],
+      "by_left_side": {
+        "number_column": {
+          "planted": 2191,
+          "caught": 2191,
+          "copies_showing": [
+            0,
+            570,
+            376,
+            268,
+            187,
+            790
+          ]
+        },
+        "date_column": {
+          "planted": 296,
+          "caught": 296,
+          "copies_showing": [
+            0,
+            91,
+            66,
+            38,
+            38,
+            63
+          ]
+        },
+        "count": {
+          "planted": 232,
+          "caught": 232,
+          "copies_showing": [
+            0,
+            114,
+            67,
+            32,
+            16,
+            3
+          ]
+        },
+        "average": {
+          "planted": 250,
+          "caught": 36,
+          "copies_showing": [
+            214,
+            25,
+            5,
+            3,
+            1,
+            2
+          ]
+        },
+        "computed": {
+          "planted": 656,
+          "caught": 8,
+          "copies_showing": [
+            648,
+            7,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        "other": {
+          "planted": 0,
+          "caught": 0,
+          "copies_showing": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "between_endpoint": {
+      "planted": 1078,
+      "caught": 1078,
+      "copies_showing": [
+        0,
+        281,
+        229,
+        202,
+        165,
+        201
+      ]
+    }
+  },
+  "by_template": {
+    "aggregate/agg_where": {
+      "drop_condition": {
+        "planted": 499,
+        "caught": 499,
+        "copies_showing": [
+          0,
+          0,
+          40,
+          61,
+          85,
+          313
+        ]
+      },
+      "reverse_sort": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "date_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "average": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "computed": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "aggregate/distinct": {
+      "drop_condition": {
+        "planted": 356,
+        "caught": 356,
+        "copies_showing": [
+          0,
+          0,
+          10,
+          41,
+          68,
+          237
+        ]
+      },
+      "reverse_sort": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 356,
+        "caught": 356,
+        "copies_showing": [
+          0,
+          189,
+          79,
+          52,
+          27,
+          9
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 356,
+            "caught": 356,
+            "copies_showing": [
+              0,
+              189,
+              79,
+              52,
+              27,
+              9
+            ]
+          },
+          "date_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "average": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "computed": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "date_range/between_count": {
+      "drop_condition": {
+        "planted": 324,
+        "caught": 324,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          324
+        ]
+      },
+      "reverse_sort": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "date_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "average": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "computed": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 648,
+        "caught": 648,
+        "copies_showing": [
+          0,
+          114,
+          125,
+          106,
+          119,
+          184
+        ]
+      }
+    },
+    "date_range/between_list": {
+      "drop_condition": {
+        "planted": 215,
+        "caught": 215,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          215
+        ]
+      },
+      "reverse_sort": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "date_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "average": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "computed": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 430,
+        "caught": 430,
+        "copies_showing": [
+          0,
+          167,
+          104,
+          96,
+          46,
+          17
+        ]
+      }
+    },
+    "date_range/cutoff_count": {
+      "drop_condition": {
+        "planted": 129,
+        "caught": 129,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          2,
+          1,
+          126
+        ]
+      },
+      "reverse_sort": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 129,
+        "caught": 129,
+        "copies_showing": [
+          0,
+          9,
+          15,
+          17,
+          27,
+          61
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "date_column": {
+            "planted": 129,
+            "caught": 129,
+            "copies_showing": [
+              0,
+              9,
+              15,
+              17,
+              27,
+              61
+            ]
+          },
+          "count": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "average": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "computed": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "date_range/cutoff_where": {
+      "drop_condition": {
+        "planted": 334,
+        "caught": 334,
+        "copies_showing": [
+          0,
+          0,
+          7,
+          8,
+          46,
+          273
+        ]
+      },
+      "reverse_sort": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 167,
+        "caught": 167,
+        "copies_showing": [
+          0,
+          82,
+          51,
+          21,
+          11,
+          2
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "date_column": {
+            "planted": 167,
+            "caught": 167,
+            "copies_showing": [
+              0,
+              82,
+              51,
+              21,
+              11,
+              2
+            ]
+          },
+          "count": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "average": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "computed": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "date_range/year_agg": {
+      "drop_condition": {
+        "planted": 247,
+        "caught": 247,
+        "copies_showing": [
+          0,
+          0,
+          7,
+          28,
+          30,
+          182
+        ]
+      },
+      "reverse_sort": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "date_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "average": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "computed": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "date_range/year_count": {
+      "drop_condition": {
+        "planted": 278,
+        "caught": 278,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          278
+        ]
+      },
+      "reverse_sort": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "date_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "average": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "computed": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "filter/count": {
+      "drop_condition": {
+        "planted": 507,
+        "caught": 507,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          506
+        ]
+      },
+      "reverse_sort": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 266,
+        "caught": 266,
+        "copies_showing": [
+          0,
+          5,
+          2,
+          1,
+          6,
+          252
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 266,
+            "caught": 266,
+            "copies_showing": [
+              0,
+              5,
+              2,
+              1,
+              6,
+              252
+            ]
+          },
+          "date_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "average": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "computed": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "filter/count2": {
+      "drop_condition": {
+        "planted": 754,
+        "caught": 754,
+        "copies_showing": [
+          0,
+          0,
+          5,
+          23,
+          94,
+          632
+        ]
+      },
+      "reverse_sort": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 377,
+        "caught": 377,
+        "copies_showing": [
+          0,
+          178,
+          116,
+          55,
+          16,
+          12
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 377,
+            "caught": 377,
+            "copies_showing": [
+              0,
+              178,
+              116,
+              55,
+              16,
+              12
+            ]
+          },
+          "date_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "average": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "computed": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "filter/list": {
+      "drop_condition": {
+        "planted": 490,
+        "caught": 490,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          4,
+          486
+        ]
+      },
+      "reverse_sort": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 210,
+        "caught": 210,
+        "copies_showing": [
+          0,
+          17,
+          14,
+          10,
+          14,
+          155
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 210,
+            "caught": 210,
+            "copies_showing": [
+              0,
+              17,
+              14,
+              10,
+              14,
+              155
+            ]
+          },
+          "date_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "average": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "computed": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "group_by/count_where": {
+      "drop_condition": {
+        "planted": 299,
+        "caught": 299,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          299
+        ]
+      },
+      "reverse_sort": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 299,
+        "caught": 299,
+        "copies_showing": [
+          0,
+          3,
+          2,
+          3,
+          15,
+          276
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 299,
+            "caught": 299,
+            "copies_showing": [
+              0,
+              3,
+              2,
+              3,
+              15,
+              276
+            ]
+          },
+          "date_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "average": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "computed": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "group_by/having_avg": {
+      "drop_condition": {
+        "planted": 250,
+        "caught": 250,
+        "copies_showing": [
+          0,
+          0,
+          25,
+          36,
+          41,
+          148
+        ]
+      },
+      "reverse_sort": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 250,
+        "caught": 36,
+        "copies_showing": [
+          214,
+          25,
+          5,
+          3,
+          1,
+          2
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "date_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "average": {
+            "planted": 250,
+            "caught": 36,
+            "copies_showing": [
+              214,
+              25,
+              5,
+              3,
+              1,
+              2
+            ]
+          },
+          "computed": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "group_by/having_count": {
+      "drop_condition": {
+        "planted": 232,
+        "caught": 232,
+        "copies_showing": [
+          0,
+          0,
+          13,
+          28,
+          56,
+          135
+        ]
+      },
+      "reverse_sort": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 232,
+        "caught": 232,
+        "copies_showing": [
+          0,
+          114,
+          67,
+          32,
+          16,
+          3
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "date_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": {
+            "planted": 232,
+            "caught": 232,
+            "copies_showing": [
+              0,
+              114,
+              67,
+              32,
+              16,
+              3
+            ]
+          },
+          "average": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "computed": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "join/agg": {
+      "drop_condition": {
+        "planted": 166,
+        "caught": 166,
+        "copies_showing": [
+          0,
+          0,
+          12,
+          10,
+          21,
+          123
+        ]
+      },
+      "reverse_sort": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 79,
+        "caught": 79,
+        "copies_showing": [
+          0,
+          14,
+          12,
+          23,
+          18,
+          12
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 79,
+            "caught": 79,
+            "copies_showing": [
+              0,
+              14,
+              12,
+              23,
+              18,
+              12
+            ]
+          },
+          "date_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "average": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "computed": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "join/chain_agg": {
+      "drop_condition": {
+        "planted": 98,
+        "caught": 98,
+        "copies_showing": [
+          0,
+          0,
+          9,
+          6,
+          12,
+          71
+        ]
+      },
+      "reverse_sort": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 38,
+        "caught": 38,
+        "copies_showing": [
+          0,
+          8,
+          6,
+          14,
+          6,
+          4
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 38,
+            "caught": 38,
+            "copies_showing": [
+              0,
+              8,
+              6,
+              14,
+              6,
+              4
+            ]
+          },
+          "date_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "average": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "computed": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "join/chain_count": {
+      "drop_condition": {
+        "planted": 140,
+        "caught": 140,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          5,
+          135
+        ]
+      },
+      "reverse_sort": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 66,
+        "caught": 66,
+        "copies_showing": [
+          0,
+          13,
+          19,
+          16,
+          8,
+          10
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 66,
+            "caught": 66,
+            "copies_showing": [
+              0,
+              13,
+              19,
+              16,
+              8,
+              10
+            ]
+          },
+          "date_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "average": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "computed": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "join/count": {
+      "drop_condition": {
+        "planted": 250,
+        "caught": 250,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          1,
+          3,
+          246
+        ]
+      },
+      "reverse_sort": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 101,
+        "caught": 101,
+        "copies_showing": [
+          0,
+          10,
+          21,
+          29,
+          24,
+          17
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 101,
+            "caught": 101,
+            "copies_showing": [
+              0,
+              10,
+              21,
+              29,
+              24,
+              17
+            ]
+          },
+          "date_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "average": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "computed": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "join/count2": {
+      "drop_condition": {
+        "planted": 226,
+        "caught": 226,
+        "copies_showing": [
+          0,
+          0,
+          1,
+          1,
+          20,
+          204
+        ]
+      },
+      "reverse_sort": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 145,
+        "caught": 145,
+        "copies_showing": [
+          0,
+          32,
+          46,
+          24,
+          24,
+          19
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 145,
+            "caught": 145,
+            "copies_showing": [
+              0,
+              32,
+              46,
+              24,
+              24,
+              19
+            ]
+          },
+          "date_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "average": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "computed": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "join/list": {
+      "drop_condition": {
+        "planted": 135,
+        "caught": 135,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          2,
+          133
+        ]
+      },
+      "reverse_sort": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 66,
+        "caught": 66,
+        "copies_showing": [
+          0,
+          13,
+          9,
+          19,
+          13,
+          12
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 66,
+            "caught": 66,
+            "copies_showing": [
+              0,
+              13,
+              9,
+              19,
+              13,
+              12
+            ]
+          },
+          "date_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "average": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "computed": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "order_limit/join_top_count": {
+      "drop_condition": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "reverse_sort": {
+        "planted": 138,
+        "caught": 138,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          138
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "date_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "average": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "computed": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "order_limit/join_top_sum": {
+      "drop_condition": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "reverse_sort": {
+        "planted": 256,
+        "caught": 256,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          256
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "date_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "average": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "computed": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "order_limit/top": {
+      "drop_condition": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "reverse_sort": {
+        "planted": 245,
+        "caught": 245,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          245
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "date_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "average": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "computed": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "order_limit/top_category": {
+      "drop_condition": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "reverse_sort": {
+        "planted": 291,
+        "caught": 291,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          291
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "date_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "average": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "computed": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "order_limit/top_values": {
+      "drop_condition": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "reverse_sort": {
+        "planted": 267,
+        "caught": 267,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          267
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "date_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "average": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "computed": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "order_limit/top_where": {
+      "drop_condition": {
+        "planted": 180,
+        "caught": 180,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          5,
+          36,
+          139
+        ]
+      },
+      "reverse_sort": {
+        "planted": 180,
+        "caught": 180,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          180
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "date_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "average": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "computed": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "subquery/avg_count": {
+      "drop_condition": {
+        "planted": 246,
+        "caught": 246,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          246
+        ]
+      },
+      "reverse_sort": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 246,
+        "caught": 4,
+        "copies_showing": [
+          242,
+          3,
+          0,
+          1,
+          0,
+          0
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "date_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "average": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "computed": {
+            "planted": 246,
+            "caught": 4,
+            "copies_showing": [
+              242,
+              3,
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "subquery/avg_list": {
+      "drop_condition": {
+        "planted": 217,
+        "caught": 217,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          217
+        ]
+      },
+      "reverse_sort": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 217,
+        "caught": 4,
+        "copies_showing": [
+          213,
+          4,
+          0,
+          0,
+          0,
+          0
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "date_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "average": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "computed": {
+            "planted": 217,
+            "caught": 4,
+            "copies_showing": [
+              213,
+              4,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "subquery/extreme": {
+      "drop_condition": {
+        "planted": 185,
+        "caught": 185,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          185
+        ]
+      },
+      "reverse_sort": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "date_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "average": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "computed": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "subquery/in_count": {
+      "drop_condition": {
+        "planted": 181,
+        "caught": 181,
+        "copies_showing": [
+          0,
+          0,
+          1,
+          2,
+          5,
+          173
+        ]
+      },
+      "reverse_sort": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 94,
+        "caught": 94,
+        "copies_showing": [
+          0,
+          44,
+          24,
+          14,
+          8,
+          4
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 94,
+            "caught": 94,
+            "copies_showing": [
+              0,
+              44,
+              24,
+              14,
+              8,
+              4
+            ]
+          },
+          "date_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "average": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "computed": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "subquery/in_list": {
+      "drop_condition": {
+        "planted": 162,
+        "caught": 162,
+        "copies_showing": [
+          0,
+          0,
+          1,
+          5,
+          9,
+          147
+        ]
+      },
+      "reverse_sort": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 94,
+        "caught": 94,
+        "copies_showing": [
+          0,
+          44,
+          26,
+          8,
+          8,
+          8
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 94,
+            "caught": 94,
+            "copies_showing": [
+              0,
+              44,
+              26,
+              8,
+              8,
+              8
+            ]
+          },
+          "date_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "average": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "computed": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "subquery/not_in": {
+      "drop_condition": {
+        "planted": 204,
+        "caught": 204,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          204
+        ]
+      },
+      "reverse_sort": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "date_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "average": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "computed": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "subquery/where_avg": {
+      "drop_condition": {
+        "planted": 386,
+        "caught": 386,
+        "copies_showing": [
+          0,
+          0,
+          3,
+          10,
+          39,
+          334
+        ]
+      },
+      "reverse_sort": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "strict_inclusive": {
+        "planted": 193,
+        "caught": 0,
+        "copies_showing": [
+          193,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "by_left_side": {
+          "number_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "date_column": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "count": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "average": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "computed": {
+            "planted": 193,
+            "caught": 0,
+            "copies_showing": [
+              193,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "other": {
+            "planted": 0,
+            "caught": 0,
+            "copies_showing": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "between_endpoint": {
+        "planted": 0,
+        "caught": 0,
+        "copies_showing": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "examples_uncaught": {
+    "drop_condition": [],
+    "reverse_sort": [],
+    "strict_inclusive": [
+      {
+        "question_id": "energy_and_natural_resources__agriculture__01__a004",
+        "template": "subquery/where_avg",
+        "side": "computed",
+        "gold_sql": "SELECT COUNT(*) FROM farm_equipment WHERE unit_type = 'tractor' AND purchase_price > (SELECT AVG(purchase_price) FROM farm_equipment)",
+        "mutated_sql": "SELECT COUNT(*) FROM farm_equipment WHERE unit_type = 'tractor' AND purchase_price >= (SELECT AVG(purchase_price) FROM farm_equipment)"
+      },
+      {
+        "question_id": "energy_and_natural_resources__agriculture__02__a018",
+        "template": "group_by/having_avg",
+        "side": "average",
+        "gold_sql": "SELECT soil_type FROM fields GROUP BY soil_type HAVING AVG(tillable_acres) > 90",
+        "mutated_sql": "SELECT soil_type FROM fields GROUP BY soil_type HAVING AVG(tillable_acres) >= 90"
+      },
+      {
+        "question_id": "energy_and_natural_resources__agriculture__01__a018",
+        "template": "subquery/avg_list",
+        "side": "computed",
+        "gold_sql": "SELECT name FROM farm_operations WHERE operated_acres > (SELECT AVG(operated_acres) FROM farm_operations)",
+        "mutated_sql": "SELECT name FROM farm_operations WHERE operated_acres >= (SELECT AVG(operated_acres) FROM farm_operations)"
+      }
+    ],
+    "between_endpoint": []
+  }
+}

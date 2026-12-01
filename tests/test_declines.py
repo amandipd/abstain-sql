@@ -1,5 +1,6 @@
 """The decline generator (plan step 1.5) writes README-format records, in the right amounts, that truly decline."""
 
+import random
 import re
 from collections import Counter
 
@@ -8,7 +9,7 @@ import pytest
 from data.generator import declines
 from data.generator import schemas as gen
 from data.generator.prompt import render_schema
-from data.generator.questions import words
+from data.generator.questions import column_words, words
 
 README_FIELDS = (
     "question_id",
@@ -349,8 +350,68 @@ def test_no_a_or_an_before_a_plural_column_phrase(generated):
 def test_ambiguous_and_vague_questions_point_at_real_columns(generated):
     """A vague cutoff or an undefined 'best' needs a real date or number column to be vague about."""
     for s, _, records in generated:
-        col_words = {words(c["name"]) for t in s["tables"] for c in t["columns"]}
+        col_words = {column_words(c) for t in s["tables"] for c in t["columns"]}
         child_words = {declines.nouns(t["name"])[1] for t in s["tables"]}
         for r in records:
             if r["kind"] == "ambiguous":
                 assert any(w in r["decline_reason"] for w in col_words | child_words), r["decline_reason"]
+
+
+def _schema(*tables: dict) -> dict:
+    return {"schema_id": "test__ads__01", "family": "media_and_entertainment", "topic": "ads", "tables": list(tables)}
+
+
+def _table(name: str, *columns: dict) -> dict:
+    pk = f"{name[:-1]}_id"
+    return {"name": name, "primary_key": pk, "columns": [{"name": pk, "type": "integer", "role": "id"}, *columns]}
+
+
+def _num(name: str) -> dict:
+    return {"name": name, "type": "real", "role": "number", "min": 1, "max": 1000}
+
+
+def _date(name: str) -> dict:
+    return {"name": name, "type": "date", "role": "date", "min": "2020-01-01", "max": "2024-12-31"}
+
+
+def _fk(table: str) -> dict:
+    return {"name": f"{table[:-1]}_id", "type": "integer", "role": "fk", "references": {"table": table, "column": "x"}}
+
+
+def test_forecasts_ask_about_dated_event_amounts_never_standing_figures():
+    """'What will the total monthly budget of our advertisers be next month?' has a fair answer today."""
+    schema = _schema(
+        _table(
+            "advertisers",
+            {"name": "name", "type": "text", "role": "entity_name"},
+            _num("monthly_budget"),
+            _date("signup_date"),
+        ),
+        _table("campaigns", _fk("advertisers"), _date("start_date"), _num("daily_budget"), _num("spend")),
+        _table("rooms", _num("capacity"), {"name": "floor", "type": "text", "role": "category", "values": ["1", "2"]}),
+    )
+    d = declines._Design(schema, random.Random(0))
+    forecasts = [c.question for c in declines._forecast(d)]
+    assert any("total spend of our campaigns" in q for q in forecasts), forecasts
+    assert not any("budget" in q or "capacity" in q for q in forecasts), forecasts
+    assert not any("rooms" in q for q in forecasts), forecasts  # no dates: today's count is a fair answer
+
+
+def test_a_table_of_measurements_is_never_asked_which_row_was_best():
+    schema = _schema(
+        _table("tokens", {"name": "name", "type": "text", "role": "entity_name"}, _num("supply")),
+        _table("token_prices", _fk("tokens"), _date("price_date"), _num("close_usd"), _num("volume_usd")),
+    )
+    d = declines._Design(schema, random.Random(0))
+    questions = [c.question for c in declines._undefined_metric(d)]
+    assert "Which token has the best token prices?" in questions
+    assert "Which token price was the most successful?" not in questions
+    assert "Which were the best token prices?" not in questions
+
+
+def test_hidden_column_counts_a_column_named_by_its_question_phrase():
+    """paid_with is asked about as 'payment method'; that still names it fully."""
+    col = {"name": "paid_with", "type": "text", "role": "category", "values": ["gift card"]}
+    assert declines._mention("Count the purchases whose payment method is 'cash'.", col) == 3
+    pages = {"name": "pages", "type": "integer", "role": "number"}
+    assert declines._mention("How many works have more than 800 pages?", pages) == 3
