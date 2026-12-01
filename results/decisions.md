@@ -116,6 +116,26 @@ These were settled during Phase 0 and sit outside the plan's table.
 - **Checks:** reviewing the first 10 schemas turned up a sampling bias against 3- and 4-table schemas and 2 mismatched name pairs, all fixed. A scripted scan of all 50 schemas for column names that match a table's unused synonym flagged 40 spots, nearly all normal usage ("appointments.visit_date"); 1 odd case was fixed.
 - **Revisit:** move to version 1 if the model's zero-shot results in step 3.2 suggest these schemas are too easy or too uniform.
 
+### How `checker/answer.py` reads a model's answer (2026-12-01)
+
+- **Choice:** the plan's 3 rules (the last JSON object wins, abstain wins, anything else is unparsed and scores −c), plus 4 calls of my own.
+  - The caller must say whether the completion starts inside a thinking block (`starts_in_thinking`). Qwen3.5-2B's prompt already ends with `<think>`, so its completions hold only `</think>`, and one cut off mid-thought holds no tag at all.
+  - No fallback: if the final object is broken, the answer is unparsed, even when an earlier draft was valid.
+  - An abstention must carry a string `reason`, though the string may be empty.
+  - A key written twice, such as `abstain`, is unparsed.
+- **Why:** without the first call, a draft JSON object inside cut-off reasoning would be scored as the answer. Without the second, a model could hide a bad final answer behind a good draft. The last 2 refuse output whose meaning JSON leaves open.
+- **Revisit:** at step 4.1, when the reward is written; the required `reason` is the easiest to relax.
+
+### Scoring conventions in `eval/metrics.py` (2026-12-01)
+
+- **Choice:** 4 conventions the sources leave open or the plan words loosely.
+  - AURC (one number for the whole risk-versus-coverage trade-off) is averaged over the questions the model answered, not over all N.
+  - Questions with tied confidence enter the risk-coverage curve as one block.
+  - The answered set at a cutoff is "not abstained and confidence at or above the cutoff".
+  - The bootstrap across seeds re-draws one set of questions shared by every seed (Sellam et al.'s Multi-Bootstrap), not a separate set per seed.
+- **Why:** dividing AURC by N would make declining everything score a perfect 0. Tie blocks make the result independent of input order. The inclusive cutoff lets coverage reach 100%, which Geifman et al.'s exact AURC sum needs. Every seed answers the same test questions, so separate re-draws per seed would make intervals about √(number of seeds) too narrow; plan step 12.1's literal wording stays available as `questions="per_seed"`.
+- **Revisit:** at step 8.1. Tie blocks charge a coarse signal such as 5-sample agreement, which takes only 6 values, for coverage levels it cannot reach; averaging over random tie-breaks is the alternative. `calib/ltt.py` must use the same inclusive cutoff.
+
 ### Every boundary in a gold query must matter (2026-11-29)
 
 - **Choice:** the filler plants every round cutoff a question can use, and puts about 30% of dates on January 1 or December 31; date windows run over whole years; the build drops any question where moving one boundary by one step (`>` for `>=`, `<` for `<=`, either end of a `BETWEEN`), or guessing a constant, still matches the gold on all 5 copies.

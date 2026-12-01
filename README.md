@@ -82,6 +82,7 @@ abstain-sql/
   pyproject.toml             # pinned dependencies; the "train" extra adds the GPU stack
   uv.lock                    # exact versions of all 215 packages, laptop and GPU alike
   .gitattributes             # Unix line endings for every text file
+  .github/workflows/ci.yml   # on every push and PR to main: ruff check, ruff format --check, pytest, on Linux and Windows
   research/
     REPORT.md                # findings, novelty table, cost model
     notes/                   # 7 raw research notes behind the report
@@ -105,7 +106,9 @@ abstain-sql/
     external/                # gitignored: BIRD dev and TrustSQL, rebuilt by the script above
     instances/               # gitignored: 480 schemas, 2,400 filled copies, questions.jsonl (Phase 1)
   checker/
-    execute.py               # stub: read-only sandboxed SQL execution (step 2.1)
+    execute.py               # read-only sandboxed SQL: refuses non-reads, time limit, row cap (step 2.1)
+    bench.py                 # checker speed by worker count; writes results/checker_speed.md (step 2.6)
+    answer.py                # reads a model's output as SQL, an abstention, or unparsed (step 4.1)
     testsuite.py             # stub: multi-instance correctness oracle (steps 2.2-2.4)
   train/
     inspect_models.py        # checks the 3 candidate models; writes results/models.md
@@ -118,9 +121,9 @@ abstain-sql/
     ltt.py                   # stub: Learn-then-Test certification (steps 8.2-8.3)
   eval/
     generate.py              # stub: one pass of model outputs per checkpoint (step 7.4)
-    metrics.py               # stub: accuracy, coverage, selective risk, AURC, RS(c) (step 11.1)
+    metrics.py               # accuracy, coverage, selective risk, risk-coverage curve, AURC, E-AURC, RS(c) (step 11.1)
     baselines.py             # stub: prompted, self-consistency, frontier baselines (Phase 10)
-    bootstrap.py             # stub: resampling for confidence intervals (step 12.1)
+    bootstrap.py             # percentile intervals over questions, over seeds and questions, and paired (step 12.1)
     local_gguf.py            # stub: laptop latency harness (step 11.3)
   tests/
     test_imports.py          # every CPU-side module imports
@@ -131,10 +134,16 @@ abstain-sql/
     test_declines.py         # questions to decline: format, subtypes, hidden columns really hidden
     test_prompt.py           # the prompt text is fixed and hidden columns stay hidden
     test_build.py            # the one-command build and its 70/30 mix
+    test_audit.py            # the planted-mistake helpers behind the answer audit
+    test_execute.py          # the runner refuses writes, times out runaways, caps rows
+    test_answer.py           # the answer reader's rules, plan 4.2's edge cases, and its speed
+    test_metrics.py          # hand-worked metric values: ties, declining everything, the RS = 50 floor, bad input
+    test_bootstrap.py        # intervals contain a known value, repeat under a seed, pair models correctly
   results/
     models.md                # the 3 models: architecture, vocabulary, license, thinking switch
     external_data.md         # BIRD and TrustSQL breakdown, gold-query runs, checker rules
     external_check.json      # the raw numbers behind external_data.md, from check_external.py
+    checker_speed.md         # checker speed: about 2,800 completions per second with 8 workers on the laptop
     answer_audit.md          # do questions and gold answers match? 200 of 200 blind, 0 of 92 wrong
     audit/                   # the audit's inputs, the blind writers' SQL, and the verdicts
     spend.md                 # every dollar against the $30-50 budget; caps
