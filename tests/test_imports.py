@@ -12,6 +12,8 @@ CPU_MODULES = [
     "data.generator",
     "data.generator.schemas",
     "checker.execute",
+    "checker.bench",
+    "checker.answer",
     "checker.testsuite",
     "train.reward",
     "calib.signals",
