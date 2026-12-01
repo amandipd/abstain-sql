@@ -252,3 +252,14 @@ The paperwork is light: every dataset and model used allows research use and pub
 ### What are the "other 20 templates"?
 
 Every topic needs its own template (table list), and there are 25 topics: 5 families of 5. The healthcare checkpoint built the first 5. The remaining 20 cover the other 4 families: finance (financial services, finance, insurance, venture capital, blockchain), logistics and transport (logistics, ocean shipping, public transportation, aerospace, automotive), retail and consumer (retail, fashion retail, beauty industry, restaurant operations, hospitality), and energy and natural resources (energy, oil and gas, mining operations, water resources, forestry). Each topic belongs to exactly one family, so that is one table list per topic and 5 per family, stored as one file per family (`data/generator/templates/<family>.yaml`). The program and its checks are already done and work for any family; only the table lists are missing. With all 25, the program writes all 50 designs.
+
+### Which Phase 1 files matter most to read? (2026-12-01)
+
+A reading path, shortest first:
+
+- **The overview:** `data/generator/README.md` (the pipeline, what every filled copy guarantees, the question record format) and the Phase 1 section of `plan.md` (what each step set out to do and what got built).
+- **What the model sees:** `data/generator/prompt.py`, short enough to read whole.
+- **How we know the answers are right:** `results/answer_audit.md`.
+- **The pipeline, in order:** `families.yaml` (6 families of 10 topics), one table list in `templates/`, then the docstrings of `schemas.py` (designs), `fill.py` (the 5 copies), `questions.py` (shapes, difficulty, and the rules a question must pass), `declines.py` (the 3 kinds of question to decline), and `build.py` (one command, the 70/30 mix). `questions.py` runs to 2,343 lines; its opening docstring carries the ideas.
+- **Why each choice was made:** `results/decisions.md`.
+- **Safe to skip:** `names.py` (made-up names), `copies.py` (a helper), `audit.py` (audit tooling).
