@@ -15,6 +15,12 @@ steps):
 - Numbers stay inside the column's min and max; wide ranges (max over 100 times
   min) are drawn on a log scale, as real money and counts are. Dates fall inside
   their range, on the 1st of the month for columns named "...month".
+- Every round cutoff a question can compare a number column with sits in 1 row
+  of each copy (in at most a third of the rows), and about 30% of dates fall on
+  January 1 or December 31, the ends of every date window a question names.
+  Those rows are what tell "more than 500" from "at least 500", and "through
+  December 31" from "before December 31", so the checker can catch a model
+  that confuses them.
 - Tables hold tens to a few hundred rows: tables with no links 15-60, tables one
   link deep 40-160, deeper tables 80-300. Lookup tables drawn from a fixed name
   list are capped by the list's length. Counts differ between copies.
@@ -45,10 +51,14 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from data.generator import names
+from data.generator.questions import number_cutoffs
 from data.generator.schemas import DEFAULT_OUT, to_sql
 
 COPIES = 5
 ROW_RANGES = {0: (15, 60), 1: (40, 160), 2: (80, 300)}  # by link depth; deeper tables use 2
+PLANTS_PER_CUTOFF = 1  # rows per copy holding each round cutoff; 2 made ties at the top of "top 5" lists
+# Shares of dates moved onto a boundary a question can name: January 1 and December 31.
+YEAR_START, YEAR_END = 0.15, 0.15
 
 
 def _depths(schema: dict) -> dict[str, int]:
@@ -98,10 +108,33 @@ def _number(col: dict, rng: random.Random) -> int | float:
     return max(lo, min(hi, v))
 
 
+def _plant(values: list, cutoffs: list, rng: random.Random) -> list:
+    """Overwrite cells with the column's question cutoffs, PLANTS_PER_CUTOFF times each, in at most a third of rows.
+
+    A row holding exactly 500 is what tells "more than 500" from "at least 500".
+    """
+    picks = [c for c in cutoffs for _ in range(PLANTS_PER_CUTOFF)]
+    rng.shuffle(picks)
+    picks = picks[: len(values) // 3]
+    for i, v in zip(rng.sample(range(len(values)), len(picks)), picks, strict=True):
+        values[i] = v
+    return values
+
+
 def _date(col: dict, rng: random.Random) -> str:
     lo = datetime.date.fromisoformat(col["min"]).toordinal()
     hi = datetime.date.fromisoformat(col["max"]).toordinal()
     d = datetime.date.fromordinal(rng.randint(lo, hi))
+    # Some dates sit on a boundary a question can name, so "before January 1, 2021" and "on or before" differ.
+    r = rng.random()
+    if r < YEAR_START:
+        edge = d.replace(month=1, day=1)
+    elif r < YEAR_START + YEAR_END:
+        edge = d.replace(month=12, day=31)
+    else:
+        edge = d
+    if lo <= edge.toordinal() <= hi:
+        d = edge
     if "month" in col["name"]:
         d = d.replace(day=1)
     return d.isoformat()
@@ -125,7 +158,7 @@ def _column(col: dict, n: int, table_is_root: bool, parent_rows: dict[str, int],
     if role == "category":
         return _category(col["values"], n, rng)
     if role == "number":
-        return [_number(col, rng) for _ in range(n)]
+        return _plant([_number(col, rng) for _ in range(n)], number_cutoffs(col), rng)
     if role == "date":
         return [_date(col, rng) for _ in range(n)]
     if role == "flag":

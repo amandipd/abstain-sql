@@ -116,6 +116,13 @@ These were settled during Phase 0 and sit outside the plan's table.
 - **Checks:** reviewing the first 10 schemas turned up a sampling bias against 3- and 4-table schemas and 2 mismatched name pairs, all fixed. A scripted scan of all 50 schemas for column names that match a table's unused synonym flagged 40 spots, nearly all normal usage ("appointments.visit_date"); 1 odd case was fixed.
 - **Revisit:** move to version 1 if the model's zero-shot results in step 3.2 suggest these schemas are too easy or too uniform.
 
+### Every boundary in a gold query must matter (2026-11-29)
+
+- **Choice:** the filler plants every round cutoff a question can use, and puts about 30% of dates on January 1 or December 31; date windows run over whole years; the build drops any question where moving one boundary by one step (`>` for `>=`, `<` for `<=`, either end of a `BETWEEN`), or guessing a constant, still matches the gold on all 5 copies.
+- **Why:** the answer audit found the 5-copy check caught only 900 of 3,985 planted boundary mistakes, so a model that wrote "at least" for "more than" would have been rewarded. After the change it catches all 3,797.
+- **Exempt:** averages compared with a cutoff, and comparisons with a subquery. An average rarely lands exactly on a round cutoff and no planted row can put it there; requiring it would drop about 6 in 7 `having_avg` questions. `results/answer_audit.md` states the gap.
+- **Cost:** the question mix shifts toward templates with no boundary (`date_range/cutoff_where` 227 to 167, `aggregate/distinct` 415 to 356); the totals and the spread across the 7 shapes stay the same.
+
 ### Keep TrustSQL's hospital-records portion (2026-11-04)
 
 - **Choice:** evaluate on all 4 TrustSQL sources, EHRSQL included.

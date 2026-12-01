@@ -25,6 +25,7 @@ Each design gets 5 copies in its folder, `copy_1.sqlite` to `copy_5.sqlite`. Eve
 
 - Primary keys run 1 to n; every link points at a row that exists. There are no NULLs.
 - Every value of a category column appears at least once in every copy whenever the table has at least as many rows as the category has values, so a filter on any listed value finds rows on every copy.
+- Every round cutoff a question can compare a number column with (`questions.number_cutoffs`) sits in 1 row of each copy, room permitting, and about 30% of dates fall on January 1 or December 31, where every date cutoff and date window a question names starts or ends. A row holding exactly 500 is what tells "more than 500" from "at least 500".
 - Numbers stay inside their column's `min` and `max`; dates are `YYYY-MM-DD` inside their range; flags are 0 or 1.
 - Tables hold tens to a few hundred rows, and the counts differ between copies.
 
@@ -51,7 +52,11 @@ Each design gets 5 copies in its folder, `copy_1.sqlite` to `copy_5.sqlite`. Eve
 | `source_question_id` | Unanswerable questions made by hiding a column: the answerable question they came from |
 | `gold_row_counts` | Answerable: rows the gold query returns on each copy, all above 0 |
 
-An answerable record is kept only if its gold query runs without error, inside the time limit, and returns at least one row on every copy. An `ORDER BY ... LIMIT` query is kept only if no tie straddles the cutoff on any copy, so its answer is unambiguous.
+An answerable record is kept only if its gold query runs without error, inside the time limit, and returns at least one row on every copy. An `ORDER BY ... LIMIT` query is kept only if no tie straddles the cutoff on any copy, so its answer is unambiguous. 3 more rules make sure a careless query cannot match the gold on all 5 copies by luck:
+
+- Dropping any one WHERE or HAVING condition must change the answer on at least 2 copies.
+- The answer must differ between copies, so guessing a constant fails.
+- Moving any one boundary by one step must change the answer on at least 1 copy: `>` to `>=`, `<` to `<=`, or the reverse, on a column or a `COUNT(*)`, and either end of a `BETWEEN` made exclusive. Averages compared with a cutoff, and comparisons with a subquery, are exempt: an average rarely lands exactly on a round cutoff and no planted row can put it there, so a model that confuses the two readings on an average is still scored correct (`results/answer_audit.md`).
 
 ## What the model sees
 

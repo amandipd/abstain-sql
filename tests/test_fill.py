@@ -8,6 +8,7 @@ import pytest
 
 from data.generator import fill, names
 from data.generator import schemas as gen
+from data.generator.questions import number_cutoffs
 
 
 @pytest.fixture(scope="module")
@@ -30,6 +31,36 @@ def _rows(path, table):
 
 def _copies(root, s):
     return [root / s["schema_id"] / f"copy_{k}.sqlite" for k in range(1, 6)]
+
+
+def test_question_cutoffs_and_date_boundaries_are_planted(filled):
+    """Rows sit exactly on the cutoffs questions use, so "more than X" and "at least X" can differ."""
+    root, designs = filled
+    numbers = dates = 0
+    for s in designs:
+        for t in s["tables"]:
+            for c in t["columns"]:
+                if c["role"] not in ("number", "date"):
+                    continue
+                pooled = []
+                for path in _copies(root, s):
+                    con = sqlite3.connect(path)
+                    values = [v for (v,) in con.execute(f'select "{c["name"]}" from "{t["name"]}"')]
+                    con.close()
+                    pooled += values
+                    if c["role"] == "number":
+                        cuts = number_cutoffs(c)
+                        if len(values) // 3 >= fill.PLANTS_PER_CUTOFF * len(cuts):  # room for every cutoff
+                            assert set(cuts) <= set(values), (t["name"], c["name"], cuts)
+                            numbers += 1
+                if c["role"] == "date" and len(pooled) >= 300 and "month" not in c["name"]:
+                    # About 15% of dates land on January 1 and 15% on December 31; pooled over 5 copies, never under 8%.
+                    days = [datetime.date.fromisoformat(v) for v in pooled]
+                    for month, day in ((1, 1), (12, 31)):
+                        on_it = sum((d.month, d.day) == (month, day) for d in days)
+                        assert on_it >= 0.08 * len(days), (t["name"], c["name"], month, day)
+                    dates += 1
+    assert numbers and dates
 
 
 def test_every_copy_has_every_table_with_rows(filled):

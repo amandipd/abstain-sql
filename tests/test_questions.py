@@ -220,7 +220,7 @@ def test_a_tie_at_the_cutoff_is_rejected(tmp_path):
 
     assert qg._validate(top(1), paths, tables, {}) is None  # 5, 5: tie at the cutoff
     assert qg._validate(top(2), paths, tables, {}) is None  # 5, 5, 4...: tie inside the top 2
-    single = qg._Cand("aggregate", "agg", "hotels", "SELECT MAX(stars) FROM hotels", "?", [])
+    single = qg._Cand("aggregate", "agg", "bookings", "SELECT MAX(total_cost) FROM bookings", "?", [])
     assert qg._validate(single, paths, tables, {}) == [1] * 5
 
 
@@ -284,6 +284,185 @@ def test_plain_words():
     assert qg.fmt_date("2021-03-01") == "March 1, 2021"
 
 
+def test_plural_words_pluralizes_the_head_and_keeps_plurals():
+    assert qg.plural_words("line of business") == "lines of business"
+    assert qg.plural_words("level of care") == "levels of care"
+    assert qg.plural_words("pet species") == "pet species"
+    assert qg.plural_words("species") == "species"
+    assert qg.plural_words("duties") == "duties"
+    assert qg.plural_words("measures") == "measures"
+    assert qg.plural_words("diagnosis") == "diagnoses"
+    assert qg.plural_words("account status") == "account statuses"
+
+
+def _template_names(role: str) -> set[str]:
+    return {
+        n
+        for family in gen.families_with_templates()
+        for template in gen.load_templates(family).values()
+        for t in template["tables"]
+        for c in t["columns"]
+        if c["role"] == role
+        for n in c.get("names") or []
+    }
+
+
+def test_no_category_plural_is_broken():
+    """'specieses', 'dutieses', 'line of businesses' came from adding -es to the last word of every phrase."""
+    for name in _template_names("category"):
+        phrase = qg.cat_words(name)
+        plural = qg.plural_words(phrase)
+        last = phrase.split(" of ")[0].split(" ")[-1]
+        if last in qg.SAME_PLURAL or qg._reads_plural(last):
+            assert plural == phrase, (name, plural)
+        if " of " in phrase:
+            assert plural.endswith(" of " + phrase.split(" of ", 1)[1]), (name, plural)
+
+
+def test_number_columns_read_as_noun_phrases():
+    """A number column's name becomes a noun phrase, never the name pasted in: 'whose vehicles affected is'."""
+    cases = {
+        "vehicles_affected": ("number of vehicles affected", "vehicles affected"),
+        "pages": ("number of pages", "pages"),
+        "units_available": ("number of units available", "units available"),
+        "flight_hours": ("number of flight hours", "flight hours"),
+        "years_experience": ("number of years of experience", "years of experience"),
+        "total_acres": ("total number of acres", "total acres"),
+        "max_guests": ("maximum number of guests", None),
+        "reads_millions": ("number of reads (millions)", "reads"),
+        "num_people": ("number of people", "people"),
+        "quantity_bushels": ("quantity (bushels)", None),
+        "square_feet": ("floor area (square feet)", None),
+        "fico_score": ("FICO score", None),
+        "founded_year": ("year founded", None),
+        "first_held_year": ("year first held", None),
+        "age_years": ("age (years)", None),
+        "dwell_hours": ("dwell time (hours)", None),
+        "contract_months": ("contract length (months)", None),
+        "days_to_decision": ("time to decision (days)", None),
+        "minutes_late": ("delay (minutes)", None),
+        "price_per_m3": ("price per cubic meter", None),
+        "gross_earnings": ("gross earnings", None),
+        "rights_fee": ("rights fee", None),
+        "parts_cost": ("parts cost", None),
+        "co2_emissions_tonnes": ("CO2 emissions (tonnes)", None),
+    }
+    for name, (noun, count) in cases.items():
+        assert (qg.num_words(name), qg.count_words(name)) == (noun, count), name
+
+
+def test_every_number_column_in_the_templates_gets_a_noun_phrase():
+    for name in _template_names("number"):
+        noun = qg.num_words(name)
+        assert noun and "_" not in noun and "number of number" not in noun, (name, noun)
+        count = qg.count_words(name)
+        assert count is None or ("number of" in noun and count.split(" ")[-1] in noun), (name, noun, count)
+
+
+def test_date_columns_read_as_date_nouns():
+    cases = {
+        "first_published": "first published date",
+        "offered_since": "first offered date",
+        "customer_since": "customer start date",
+        "contract_start": "contract start date",
+        "sent_on": "sent date",
+        "birth_date": "birth date",
+        "billing_month": "billing month",
+        "date_of_birth": "date of birth",
+    }
+    for name, phrase in cases.items():
+        assert qg.date_words(name) == phrase, name
+    for name in _template_names("date"):
+        assert re.search(r"\b(date|day|week|month|birth)\b", qg.date_words(name)), name
+
+
+def test_category_columns_read_as_countable_nouns():
+    assert qg.cat_words("management") == "management type"
+    assert qg.cat_words("paid_with") == "payment method"
+    assert qg.cat_words("facility_type") == "facility type"
+    reserves = qg._Table("reserves", "reserve_id", [], "reserve", "reserves", "reserve")
+    assert reserves.qual({"name": "management", "role": "category"}) == "reserve management type"
+
+
+def test_superlatives_fit_the_column():
+    score, year = {"name": "fico_score", "type": "integer"}, {"name": "founded_year", "type": "integer"}
+    pages, capacity = {"name": "pages", "type": "integer"}, {"name": "capacity", "type": "integer"}
+    assert qg._most(score, True, "largest", many=True) == "highest FICO scores"
+    assert qg._most(score, False, "smallest") == "lowest FICO score"
+    assert qg._most(year, True, "largest") == "latest year founded"
+    assert qg._most(year, False, "lowest") == "earliest year founded"
+    assert qg._most(pages, True, "largest") == "most pages"
+    assert qg._most(pages, False, "lowest") == "fewest pages"
+    assert qg._most(capacity, True, "largest", many=True) == "largest capacities"
+    assert qg._plural_noun("attendance") == "attendance"  # a mass noun stays singular
+    rng = random.Random(0)
+    assert qg._agg_phrase("MIN", year, rng) == "earliest year founded"
+    assert qg._agg_phrase("SUM", pages, rng) == "total number of pages"
+    assert qg._agg_phrase("AVG", {"name": "avg_dwell_hours"}, rng) == "mean of the average dwell time (hours)"
+
+
+def test_agg_phrase_draws_exactly_as_before():
+    """The same seed must give the same queries, so the aggregate word is drawn whenever it always was."""
+    for name, agg, draws in [("total_hours", "SUM", False), ("avg_rating", "AVG", False), ("hours", "SUM", True)]:
+        rng, ref = random.Random(1), random.Random(1)
+        qg._agg_phrase(agg, {"name": name}, rng)
+        if draws:
+            ref.choice(qg.AGG_WORDS[agg])
+        assert rng.random() == ref.random(), name
+
+
+def _cond_design() -> qg._Design:
+    return qg._Design(
+        {
+            "tables": [
+                {
+                    "name": "works",
+                    "primary_key": "work_id",
+                    "columns": [
+                        {"name": "work_id", "type": "integer", "role": "id"},
+                        {"name": "pages", "type": "integer", "role": "number", "min": 40, "max": 1500},
+                        {"name": "founded_year", "type": "integer", "role": "number", "min": 1800, "max": 2020},
+                        {"name": "price", "type": "real", "role": "number", "min": 5, "max": 90},
+                    ],
+                }
+            ]
+        }
+    )
+
+
+def test_number_conditions_read_naturally():
+    works = _cond_design().tables[0]
+    for seed in range(20):
+        pages, year, price = (qg._num_cond(works, c, random.Random(seed), False) for c in works.columns[1:])
+        assert re.fullmatch(r"with (more than|over|fewer than|under) [\d,]+ pages", pages.whose), pages.whose
+        assert re.fullmatch(r"(more than|over|fewer than|under) [\d,]+ pages", pages.has), pages.has
+        assert re.fullmatch(r"whose year founded is (before|after) \d{4}", year.whose), year.whose
+        assert re.fullmatch(r"whose price is (above|over|greater than|below|under|less than) [\d,.]+", price.whose)
+
+
+def test_people_are_their_and_things_are_its():
+    names = [{"name": "first_name", "role": "first_name"}, {"name": "last_name", "role": "last_name"}]
+    person = qg._Table("members", "member_id", names, "member", "members", "member")
+    thing = qg._Table("hotels", "hotel_id", [{"name": "name", "role": "entity_name"}], "hotel", "hotels", "hotel")
+    assert (person.poss, thing.poss) == ("their", "its")
+
+
+def test_sums_of_per_row_limits_are_dropped_without_moving_other_queries():
+    """SUM(max_guests) has no clear meaning; dropping it after the shuffle leaves every other query in place."""
+
+    def cand(sql: str, template: str) -> qg._Cand:
+        return qg._Cand("order_limit", template, "t", sql, sql, [])
+
+    sums = [cand("SELECT SUM(rooms.max_guests) FROM rooms", "join_top_sum")]
+    others = [[cand(f"SELECT {i} FROM t", "top")] for i in range(5)]
+    with_limit = qg._spread([*others[:2], sums, *others[2:]], random.Random(3))
+    with_kept = qg._spread(
+        [*others[:2], [cand("SELECT SUM(rooms.guests) FROM rooms", "join_top_sum")], *others[2:]], random.Random(3)
+    )
+    assert all("max_" not in s[0].sql for s in with_limit) and len(with_limit) == 5
+    assert [s[0].sql for s in with_limit] == [s[0].sql for s in with_kept if "SUM" not in s[0].sql]
+
+
 def test_thresholds_are_round_and_inside_the_range():
     for col in [
         {"name": "capacity", "type": "integer", "min": 20, "max": 1500},
@@ -330,15 +509,68 @@ def test_a_condition_that_never_matters_is_rejected(tmp_path):
     design = qg._Design(HOTELS)
     tables = {t.name: t for t in design.tables}
     # Every hotel has at least 1 star, so the filter changes nothing on any copy.
-    idle = qg._Cand(
-        "aggregate", "distinct", "hotels", "SELECT COUNT(DISTINCT city) FROM hotels WHERE stars >= 1", "?", []
-    )
+    idle = qg._Cand("filter", "count", "hotels", "SELECT COUNT(*) FROM hotels WHERE stars >= 1", "?", [])
     idle.conditions = ("stars >= 1",)
     assert qg._check(idle, paths, tables, {}) == (None, "condition")
     assert qg._check(idle, paths, tables, {}, conditions=False)[1] == "idle"
     real = qg._Cand("filter", "count", "hotels", "SELECT COUNT(*) FROM hotels WHERE city = 'Austin'", "?", [])
     real.conditions = ("city = 'Austin'",)
     assert qg._check(real, paths, tables, {})[1] == "ok"
+
+
+def test_near_misses_move_each_boundary_by_one_step():
+    sql = 'SELECT COUNT(*) FROM t WHERE "t"."x" > 500 AND y = 1 AND z <= 2.5'
+    assert qg.near_misses(sql) == [
+        'SELECT COUNT(*) FROM t WHERE "t"."x" >= 500 AND y = 1 AND z <= 2.5',
+        'SELECT COUNT(*) FROM t WHERE "t"."x" > 500 AND y = 1 AND z < 2.5',
+    ]
+    assert qg.near_misses("SELECT c FROM t GROUP BY c HAVING COUNT(*) > 5") == [
+        "SELECT c FROM t GROUP BY c HAVING COUNT(*) >= 5"
+    ]
+    assert qg.near_misses("SELECT COUNT(*) FROM t WHERE d BETWEEN '2014-04-01' AND '2021-05-31'") == [
+        "SELECT COUNT(*) FROM t WHERE (d > '2014-04-01' AND d <= '2021-05-31')",
+        "SELECT COUNT(*) FROM t WHERE (d >= '2014-04-01' AND d < '2021-05-31')",
+    ]
+    nested = "SELECT n FROM t WHERE id IN (SELECT a FROM u WHERE u.v < 2.5)"
+    assert qg.near_misses(nested) == ["SELECT n FROM t WHERE id IN (SELECT a FROM u WHERE u.v <= 2.5)"]
+    # Averages and subqueries are exempt; equality and category filters have no boundary.
+    assert qg.near_misses("SELECT c FROM t GROUP BY c HAVING AVG(x) > 5") == []
+    assert qg.near_misses("SELECT n FROM t WHERE x > (SELECT AVG(x) FROM t)") == []
+    assert qg.near_misses("SELECT n FROM t WHERE c = 'a' AND strftime('%Y', d) = '2021'") == []
+
+
+def test_a_boundary_no_copy_can_tell_apart_is_rejected(tmp_path):
+    paths = fill(HOTELS, tmp_path / "boundary")
+    for path in paths:  # no hotel has exactly 3 stars, so "more than 3" and "at least 3" agree
+        con = sqlite3.connect(path)
+        con.execute("UPDATE hotels SET stars = 4 WHERE stars = 3")
+        con.commit()
+        con.close()
+    tables = {t.name: t for t in qg._Design(HOTELS).tables}
+    blind = qg._Cand("filter", "list", "hotels", "SELECT name FROM hotels WHERE stars > 3", "?", [])
+    assert qg._check(blind, paths, tables, {}) == (None, "boundary")
+    seen = qg._Cand("filter", "list", "hotels", "SELECT name FROM hotels WHERE stars > 4", "?", [])
+    assert qg._check(seen, paths, tables, {})[1] == "ok"
+
+
+def test_an_answer_that_never_changes_is_rejected(tmp_path):
+    paths = fill(HOTELS, tmp_path / "constant")
+    tables = {t.name: t for t in qg._Design(HOTELS).tables}
+    # Every copy lists all 3 cities, so a model that answered "3" without reading the data would pass.
+    constant = qg._Cand("aggregate", "distinct", "hotels", "SELECT COUNT(DISTINCT city) FROM hotels", "?", [])
+    assert qg._check(constant, paths, tables, {}) == (None, "constant")
+
+
+def test_kept_answers_vary_and_every_boundary_matters(designs, records):
+    checked = 0
+    for schema, paths in designs:
+        for r in records[schema["schema_id"]]:
+            gold = [qg._answer(x.rows) for x in run_on_copies(paths, r["gold_sql"])]
+            assert any(g != gold[0] for g in gold[1:]), r["gold_sql"]
+            for loose in qg.near_misses(r["gold_sql"]):
+                assert [qg._answer(x.rows) for x in run_on_copies(paths, loose)] != gold, loose
+                checked += 1
+    assert checked
 
 
 def _conditions(sql: str) -> list[str]:
