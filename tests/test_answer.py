@@ -517,7 +517,7 @@ def test_any_output_gives_a_known_outcome_and_never_raises():
 ONE_EXAMPLE_PER_DETAIL = {
     answer.UNCLOSED_THINKING: ("<think>" + GOOD, {}),
     answer.NO_JSON_OBJECT: ("SELECT 1", {}),
-    answer.NESTED_TOO_DEEP: ('{"a":' * 5000, {}),
+    answer.NESTED_TOO_DEEP: ('{"a":' * 100_000, {}),  # past the decoder's limit on Linux too, not just Windows
     answer.MALFORMED_JSON: ('{"sql": "SELECT 1", "abstain": False}', {}),
     answer.TEXT_OUTSIDE_OBJECT: ("Answer: " + GOOD, {"strict": True}),
     answer.REPEATED_KEY: ('{"abstain": false, "abstain": true}', {}),

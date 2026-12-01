@@ -54,9 +54,11 @@ Finding the object.
   before it are allowed (decision D2's default), and so is a markdown code
   fence (the ``` lines that wrap a block of code) around it.
 - No "{" in the answer text: "no JSON object".
-- JSON nested deeper than the decoder can follow, about 3,000 levels: "JSON
-  nested too deep". The scan stops there, since I cannot tell where that
-  object ends.
+- JSON nested deeper than the decoder can follow: "JSON nested too deep". The
+  scan stops there, since I cannot tell where that object ends. The limit
+  depends on the machine: about 3,000 levels on the Windows laptop, more on
+  Linux. A completion within the length cap (at most 2,048 tokens) cannot
+  nest that deep, so the difference never reaches training.
 - The answer object must contain the last "{" of the answer text. If it does
   not, the model's final attempt at an object failed to decode: "malformed
   JSON". This holds even when an earlier object decoded. I never fall back to
