@@ -263,3 +263,15 @@ A reading path, shortest first:
 - **The pipeline, in order:** `families.yaml` (6 families of 10 topics), one table list in `templates/`, then the docstrings of `schemas.py` (designs), `fill.py` (the 5 copies), `questions.py` (shapes, difficulty, and the rules a question must pass), `declines.py` (the 3 kinds of question to decline), and `build.py` (one command, the 70/30 mix). `questions.py` runs to 2,343 lines; its opening docstring carries the ideas.
 - **Why each choice was made:** `results/decisions.md`.
 - **Safe to skip:** `names.py` (made-up names), `copies.py` (a helper), `audit.py` (audit tooling).
+
+### What has been built so far, at a high level? (2026-12-06)
+
+The goal: teach a small open model (Qwen3.5-2B) to write SQL, the language for asking a database questions, and to say "I don't know" when it should; then prove a cap on how often its answers are wrong.
+
+- **Foundations (Phase 0):** every software version pinned so the laptop and the cloud GPU run identical code; the outside benchmarks (BIRD and TrustSQL, public test sets other papers report on) downloaded and rechecked; a Modal GPU account with a $30 monthly cap; spend and decision logs. $0 spent.
+- **The data factory (Phase 1):** one command, under a minute, builds 480 made-up database designs across 6 subject families, fills each 5 times with different made-up rows (2,400 small SQLite databases), and writes 13,440 questions. 9,600 are answerable and carry a reference query, the "gold" answer; 3,840 should be declined, because the data isn't there, the question could mean two things, or it isn't a database question. A model's query counts as right only if it matches the gold on all 5 copies, which stops a lucky guess from passing on one set of rows. `prompt.py` fixes exactly what the model sees.
+- **Proof the data is right (the audit):** independent writers wrote their own query for 200 questions without seeing the gold; 200 of 200 agreed (199 after the rebuild, the 1 a tie). A planted-mistake test then flipped boundaries such as `>` to `>=`: before the 4 fixes only 900 of 3,985 near-miss queries got caught; after, 3,797 of 3,797.
+- **Plumbing for later phases:** a sandboxed query runner (read-only, a 3-second limit, a row cap; about 2,800 answers checked per second with 8 workers), an answer reader that pulls SQL or a decline out of the model's raw text, the scoring math (coverage, the share of questions answered; selective risk, the error rate on those answered; the risk-coverage curve), bootstrap error bars (re-drawing the questions many times to see how far a score moves by chance), and CI, which runs 424 tests on Linux and Windows on every push.
+- **Left for the author to build:** the correctness judge across the 5 copies (Phase 2), the reward (+1 right, 0 decline, -c wrong), GRPO training (sample several answers per question, reinforce the best-scoring), the confidence signals, and the Learn-then-Test step that picks a confidence cutoff on held-out data so a stated error cap provably holds.
+
+Phase 1 is done and Phase 2 is next. Training has not started.
