@@ -275,3 +275,54 @@ The goal: teach a small open model (Qwen3.5-2B) to write SQL, the language for a
 - **Left for the author to build:** the correctness judge across the 5 copies (Phase 2), the reward (+1 right, 0 decline, -c wrong), GRPO training (sample several answers per question, reinforce the best-scoring), the confidence signals, and the Learn-then-Test step that picks a confidence cutoff on held-out data so a stated error cap provably holds.
 
 Phase 1 is done and Phase 2 is next. Training has not started.
+
+### Should I hand-label Phase 1 data, or just skim it? (2026-12-11)
+
+Neither a big labeling job nor a skim: a small, targeted hand check of about 60 random questions, about an hour.
+
+- **Why not a big job:** the gold answers for answerable questions are already well covered. 4 blind writers matched 200 of 200, and the 5-copy check catches every planted mistake it tests except averages. Labeling thousands more by hand adds little.
+- **Why not just skim:** every check so far was run by an AI reviewer, and the generator was AI-written too, so they can share blind spots. A paper reviewer will ask whether a human looked. One sentence answers it: "I hand-checked 60 random questions; N were valid."
+- **Where to look hardest:** the questions to decline. "Ambiguous" (the question could mean two things) is a judgment call, and only a few dozen declines were reviewed. Check that each ambiguous one really has two readings, and that no unanswerable one can be answered with a clever join. Wording, whether a question reads like something a person would ask, is the other thing only a human judges well.
+- **Suggested mix:** about 20 ambiguous, 15 unanswerable, 10 out of scope, and 15 answerable spread across the 7 shapes. Mark each valid, wrong, or awkward, with a note.
+- **Side benefit:** it is the fastest way to learn what the data looks like.
+
+### How was questions.jsonl created? (2026-12-11)
+
+By rules, not by an LLM. `build.py` runs 4 steps in order, then mixes and writes the file.
+
+- **SQL first, English second:** for each of the 480 designs, `questions.py` picks fill-in-the-blank patterns (46 templates across 7 shapes: filter, aggregate, group by, join, top N, subquery, date range). It fills in table names, columns, and cutoffs, writes the SQL, and only then turns the SQL into English with fixed phrasings. Writing the query first means the gold answer is exact by construction; an English-first approach would need someone to translate each question into SQL and could get it wrong.
+- **Values come from the design, not from one copy:** cutoffs and category values come from each column's declared range, so "nightly rate above 3,000" means the same thing on all 5 filled copies.
+- **Run it on all 5 copies, keep only what passes:** the query must run, return rows, have no ties at the top, change its answer when any one condition is dropped or any boundary moves by one step (`>` to `>=`), and give different answers on different copies. A failing query retries with fresh values, then is dropped.
+- **Questions to decline:** `declines.py` writes 3 kinds using each design's own table and column words. Unanswerable: take an answerable question and hide a column its SQL needs, or ask about an attribute the design never had. Ambiguous: "performs best" with 2 or more possible measures, or "recently" with no cutoff. Out of scope: actions, forecasts, analysis, or real-world facts.
+- **The mix:** each design keeps all its answerable questions and at most 3 declines per 7, split evenly across the 3 kinds: 13,440 lines, 9,600 answerable.
+- **Repeatable:** every random choice is seeded from the design's ID, so the same command writes the same file.
+
+One record: "Among rooms, which room types have an average nightly rate above 3,000?", gold SQL `SELECT room_type FROM rooms GROUP BY room_type HAVING AVG(nightly_rate) > 3000`, shape group_by, difficulty medium, returning 2, 2, 2, 3, and 3 rows on the 5 copies.
+
+### How are the queries written, what tests do they pass, and how does the 70/30 mix work? (2026-12-11)
+
+- **Writing a query:** each design records every column's role: a category (room_type), a number with a declared range (nightly_rate), a date, or a name. A template is a SQL pattern with blanks, such as `SELECT {category} FROM {table} GROUP BY {category} HAVING AVG({number}) > {cutoff}`, paired with an English pattern, "Among {table}, which {category} have an average {number} above {cutoff}?". The code finds a table with the right kinds of columns, fills the blanks, and picks the cutoff from the column's declared range rather than from the rows, so the question means the same thing on all 5 copies. 46 templates give each design many candidates.
+- **The tests, run on all 5 copies:** the query runs and returns at least 1 row on every copy, and not just a 0 or an empty value; "top N" and "highest" questions have no ties, or there would be 2 right answers; a name in the answer is unique; dropping any one condition changes the answer on at least 2 copies; moving any cutoff by one step (`>` to `>=`) changes the answer on at least 1 copy; and the answer differs between copies, so no single guessed answer passes. A model's answer counts only if it matches on all 5 copies, and these tests make sure a careless answer cannot.
+- **The 70/30 mix:** each design keeps all its answerable questions, 20 on average, and adds at most 3 to decline for every 7, about 8, split evenly across unanswerable, ambiguous, and out of scope. The result is 71.4% answerable. The reason is the reward: declining scores 0 and a wrong answer loses points, so if too many questions should be declined, the model learns to decline everything (abstention collapse). The plan keeps answerable questions at 70% or more, and Abstain-R1 used about the same split. Mixing per design gives every topic the same balance, so the later train and test splits match.
+
+### What happens in Phase 2? (2026-12-11)
+
+Phase 2 builds the judge: the code that decides whether a model's SQL is right. The reward and the guarantee both trust it, so the guarantee is only as honest as the judge.
+
+- **Already built:** the safe query runner (step 2.1, `checker/execute.py`) and the speed test (step 2.6, rerun once the judge exists). Step 2.4, dropping questions whose gold answer is empty, is already true of the synthetic data, since Phase 1 keeps only questions with rows on every copy; it needs only a check.
+- **Step 2.2, the comparison rules:** when do 2 query results count as the same? Row order is ignored unless the gold query sorts; repeated rows count; decimals round to 4 places or finer, because Phase 1's checks compare at 4; columns compare by position, not name; NULL equals NULL. Open questions: whether 3 equals 3.0, whether the text '2023' equals the number 2023, and whether an extra column makes an answer wrong.
+- **Step 2.3, the judge (`checker/testsuite.py`):** run the model's SQL and the gold SQL on all 5 copies; the answer is right only if all 5 match.
+- **Step 2.5, trap tests (`tests/test_checker.py`):** deliberately wrong queries that match on 1 copy by luck, such as an off-by-one filter or a constant answer. The judge must reject every one. Also: write statements refused, a runaway query timed out, broken SQL returns an error instead of crashing.
+- **Gate G1:** passes when every trap is caught and at least 500 clean training questions remain.
+
+Steps 2.2 and 2.3 are the research choices, reserved for the author to design.
+
+### How should step 2.2 decide that 2 query results are the same, and can an LLM do it? (2026-12-11)
+
+Full findings and sources: `research/notes/result_comparison.md`.
+
+- **The harnesses disagree.** Spider's test suite compares rows as a multiset (order ignored, repeats counted) and allows columns in any order; BIRD and most RL rewards (Arctic's evaluation, OmniSQL, SkyRL) compare sets of rows on 1 database, the loosest rule; Spider 2.0 allows extra columns; TrustSQL rounds numbers to 3 places.
+- **LLM judges agree with experts more than result matching does** (FLEX: kappa 87 against 62), but as an RL reward they get gamed: a reply opening "Thought process:" fooled 70B-class judges 67 to 81% of the time. So no LLM in the reward; an LLM may flag disagreements offline for a person to decide.
+- **Formal checkers** (VeriEQL, Polygon, SpotIt) find wrong answers that result matching misses, but they take about a second per pair, cannot read `LIMIT`, and time out on some SQL. Use one offline to measure how often the 5-copy check still pays a wrong answer.
+- **Proposal:** 7 rules: multiset rows; order only when the gold sorts; same column count, column order and names ignored; numbers by value rounded to 4 places (3 equals 3.0); text never equals a number; NULL equals only NULL; errors, timeouts, and truncated results are wrong.
+- **Evidence for the 5-copy design:** a November 2026 GRPO study found that paying only when hidden database copies all match cut reward hacks from 54.1% to 1.9% and rejected none of 2,847 correct queries.
