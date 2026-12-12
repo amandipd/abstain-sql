@@ -366,3 +366,11 @@ Full write-up: `experiments/copies/README.md`. 24,860 fresh wrong queries of 8 k
 ### Decision: 5 copies for training, 20 for grading (2026-12-11)
 
 The training reward judges on copies 1 to 5; calibration, test, and every reported number are judged on copies 1 to 20. Copies 6 to 20 come from the same filler and seeds; each question is graded only on the copies where its correct answer is well defined (rows returned, no tie, unique names). After the rebuild, questions average 19.8 grading copies, 8,864 of 9,600 use all 20, and 46 keep only the first 5. The question set is unchanged.
+
+### What does Phase 3 do? (2026-12-11)
+
+Phase 3 has 3 steps and costs $0, or Modal free credit if I approve a cloud run.
+
+- **3.1 Splits.** Whole topics go to one split, never single designs or questions, because designs from one topic share a table list and are near-copies. Each topic holds 224 questions (8 designs × 28). The proposal: hold out 1 of the 6 families entirely for the Phase 9 shift experiment (calibrate on one family, test on another), then give each of the other 5 families 4 topics to train, 2 to dev, 2 to calibration, 2 to test. That gives 4,480 training questions (a run draws about 2,400), 2,240 each for dev, calibration and test, and 2,240 in the held-out family. Splitting within each family keeps every split's mix of subjects the same. The alternative keeps all 6 families in every split and runs the shift experiment only across topics the model never trained on; it is weaker, because every family was seen in training.
+- **3.2 The trial run.** 50 questions through the whole pipeline with the untrained Qwen3.5-2B, once with thinking on and once off. It records how long answers run, how often they hit the length cap, and how often the output parses as the required JSON. If the parse rate is low, I revise the prompt once on dev questions, then freeze it for the rest of the project. The recommended route is vLLM on Modal free credit, about an hour, which tests the exact stack training uses; the laptop route through llama.cpp may not support Qwen3.5-2B's architecture.
+- **3.3 The "before" numbers.** Accuracy, how often the model declines, how often its output parses, and every failure. Every later before-and-after compares against these.
