@@ -1,6 +1,6 @@
 # Decision log
 
-Every choice the write-up must justify goes here, dated, with the reason. The 8 open decisions come from the table in [plan.md](../plan.md#open-decisions). Each has a default, so no step waits on one; when a decision is settled, its entry gains the date, the choice, and why.
+Every choice the write-up must justify goes here, dated, with the reason. The 9 open decisions come from the table in [plan.md](../plan.md#open-decisions). Each has a default, so no step waits on one; when a decision is settled, its entry gains the date, the choice, and why.
 
 ## Open decisions
 
@@ -52,6 +52,13 @@ Every choice the write-up must justify goes here, dated, with the reason. The 8 
 
 - **Default:** both. The original allows comparison with published scores; the 2025-11-06 cleaned version, which rewrites 451 of 1,534 gold queries, is the more accurate number.
 - **Settled at:** step 11.2.
+- **Status:** open.
+
+### D9: Rotate the held-out family
+
+- **Default:** hold out energy and natural resources only. If the budget allows after the smoke test, train about 5 extra decline-trained models at c = 1, each with a different family held out, to check that energy's result is not a fluke: about $12 at the central estimate of $2.45 per run.
+- **Settled at:** step 5.4, once the smoke test has measured real cost.
+- **If skipped:** the write-up states that the held-out result rests on 1 family.
 - **Status:** open.
 
 ## Settled so far
@@ -115,6 +122,14 @@ These were settled during Phase 0 and sit outside the plan's table.
 - **Why:** templates are free, deterministic, and contamination-free, and they give every column a role (category, number, date, name, link) that steps 1.3 to 1.5 need for filling data, writing questions, and removing columns. Variety comes from sampling 3 to 8 of each topic's 9 to 11 tables and from synonyms for table and column names; the 2 schemas per topic always use different table sets.
 - **Checks:** reviewing the first 10 schemas turned up a sampling bias against 3- and 4-table schemas and 2 mismatched name pairs, all fixed. A scripted scan of all 50 schemas for column names that match a table's unused synonym flagged 40 spots, nearly all normal usage ("appointments.visit_date"); 1 odd case was fixed.
 - **Revisit:** move to version 1 if the model's zero-shot results in step 3.2 suggest these schemas are too easy or too uniform.
+
+### Splits: whole topics, energy held out (2026-12-11)
+
+- **Choice:** the whole energy and natural resources family is held out of every split. Each of the other 5 families gives, by a seeded shuffle of its topics, 4 topics to train, 2 to dev, 2 to calibration, and 2 to test. Train has 20 topics and 4,480 questions (3,200 answerable); dev, calibration, and test have 10 topics and 2,240 questions each (1,600 answerable); the held-out family has 10 topics and 2,240 questions (1,600 answerable). `data/make_splits.py` writes the assignment to `data/splits/splits.json`, a small manifest in git: the held-out family, the seed, each split's topics, and its question counts by kind. `load_split(name)` returns a split's records from `data/instances/questions.jsonl`. Train questions are judged on copies 1 to 5 for the reward; calibration, test, and held-out questions are graded on each record's `eval_copies`, up to 20.
+- **Why:** designs within a topic share a table list, so only whole topics keep near-relatives of test questions out of training. Energy is the family `families.yaml` marks as farthest from every outside test set (BIRD, TrustSQL), so holding it out serves 2 purposes at once: it is the held-out family for the Phase 9 shift experiment (calibrate on one family, test on another), and it tests a whole subject area the model never trained on. Splitting inside each family keeps every split's mix of families the same, so a difference between splits cannot come from a different subject mix. A run draws about 2,400 questions, so train's 4,480 is enough; calibration's 2,240 meets the plan's 2,000 to 3,000 target.
+- **Rejected:** rotating the held-out family through all 6 families (leave-one-family-out, where each family takes a turn as the one held out). Each rotation needs its own trained models, about $118 more for the whole matrix at the central estimate of $2.45 per run (`results/spend.md`).
+- **Cost:** $0. The held-out family is a command-line option (`--held-out <family>`), so a rotation costs only its training runs.
+- **Revisit:** at step 5.4, decision D9. Once the smoke test measures real cost, about 5 extra c = 1 runs with other families held out (about $12 at the central estimate) would check that energy's result is not a fluke. If they are skipped, the write-up names the 1-family limit.
 
 ### 5 copies for the reward, 20 for grading (2026-12-11)
 

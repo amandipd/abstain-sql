@@ -15,7 +15,10 @@
 # databases are used: https://huggingface.co/datasets/gretelai/synthetic_text_to_sql
 # `source: added` marks a topic added beyond Gretel's list.
 #
-# Which families and topics are held out of training is decided in step 3.1.
+# Step 3.1 (2026-12-11) holds the whole energy_and_natural_resources family out of
+# every split, because it is the family farthest from every external test set, and
+# splits each other family's topics 4 / 2 / 2 / 2 into train, dev, calibration, and
+# test. data/splits/splits.json lists the topics in each split.
 
 source:
   dataset: gretelai/synthetic_text_to_sql

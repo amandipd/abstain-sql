@@ -26,6 +26,7 @@ uv run ruff check . && uv run ruff format .   # style check, then auto-format
 uv run python data/download_external.py   # BIRD dev and TrustSQL, about 470 MB
 uv run python data/check_external.py      # recount and rerun them; a few minutes
 uv run python -m data.generator.build      # all of Phase 1: designs, filled copies, questions; under a minute
+uv run python -m data.make_splits          # step 3.1: whole topics to splits; writes data/splits/splits.json
 ```
 
 The external data is not in git. The download script fetches it from the official sources and stops if any file's fingerprint differs from the one pinned in the script, since a changed upstream file would make results incomparable. The check script then recomputes every number in `results/external_data.md` and saves them to `results/external_check.json`.
@@ -69,7 +70,7 @@ The training data comes from one hierarchy. Each level is built from the one abo
                             unanswerable, ambiguous, out-of-scope
 ```
 
-One path through it: the healthcare family contains the public health topic; its table list offers 10 tables; design `healthcare__public_health__02` picks 5 of them (districts, facilities, funding awards, staff, screenings); step 1.3 fills that design 5 times; step 1.4 writes its questions. Step 3.1 then splits whole topics, never single designs or questions, into train, dev, calibration, and test sets, so the model is always tested on topics it never trained on.
+One path through it: the healthcare family contains the public health topic; its table list offers 10 tables; design `healthcare__public_health__02` picks 5 of them (districts, facilities, funding awards, staff, screenings); step 1.3 fills that design 5 times; step 1.4 writes its questions. Step 3.1 then splits whole topics, never single designs or questions, into train, dev, calibration, and test sets, so the model is always tested on topics it never trained on. It also holds out the whole energy and natural resources family, the one farthest from every outside test set, so one subject area stays unseen until the shift experiment.
 
 ## Codebase map
 
@@ -104,7 +105,9 @@ abstain-sql/
       prompt.py              # what the model sees: schema, question, answer format (step 1.7)
       audit.py               # prepares and scores the answer audit
       README.md              # the pipeline, and the exact format of copies and question records
-    splits/                  # empty: train / dev / calibration / test manifests (Phase 3)
+    make_splits.py           # whole topics to train / dev / calibration / test; holds out one family, energy by default (step 3.1)
+    splits/
+      splits.json            # the held-out family, the seed, each split's topics, and its question counts by kind
     external/                # gitignored: BIRD dev and TrustSQL, rebuilt by the script above
     instances/               # gitignored: 480 schemas, 9,600 filled copies (5 train, 15 more for grading), questions.jsonl
     extra_copies/            # gitignored: copies 6-20 of every design, built by experiments/copies/twenty.py
@@ -142,6 +145,7 @@ abstain-sql/
     test_execute.py          # the runner refuses writes, times out runaways, caps rows
     test_testsuite.py        # the judge's 7 comparison rules, each passing and failing
     test_eval_copies.py      # copies 6-20 follow the filler's seeds; a tied or empty copy never grades
+    test_splits.py           # the topic splits and the manifest that records them
     test_checker.py          # trap queries that match on 1 copy by luck; the judge rejects every one
     test_answer.py           # the answer reader's rules, plan 4.2's edge cases, and its speed
     test_metrics.py          # hand-worked metric values: ties, declining everything, the RS = 50 floor, bad input
@@ -158,6 +162,6 @@ abstain-sql/
     answer_audit.md          # do questions and gold answers match? 200 of 200 blind, 0 of 92 wrong
     audit/                   # the audit's inputs, the blind writers' SQL, and the verdicts
     spend.md                 # every dollar against the $30-50 budget; caps
-    decisions.md             # open decisions D1-D8, plus choices already settled
+    decisions.md             # open decisions D1-D9, plus choices already settled
   runs/                      # gitignored: checkpoints and logs (Phase 5 on)
 ```

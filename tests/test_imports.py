@@ -11,6 +11,7 @@ import pytest
 CPU_MODULES = [
     "data.generator",
     "data.generator.schemas",
+    "data.make_splits",
     "checker.execute",
     "checker.bench",
     "checker.answer",

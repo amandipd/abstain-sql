@@ -1,0 +1,161 @@
+{
+  "held_out_family": "energy_and_natural_resources",
+  "seed": 0,
+  "topics_per_family": {
+    "train": 4,
+    "dev": 2,
+    "calibration": 2,
+    "test": 2
+  },
+  "splits": {
+    "train": {
+      "healthcare": [
+        "biotechnology",
+        "healthcare",
+        "mental health",
+        "public health"
+      ],
+      "finance": [
+        "brokerage",
+        "finance",
+        "real estate",
+        "venture capital"
+      ],
+      "logistics_and_transport": [
+        "bike sharing",
+        "public transportation",
+        "rail freight",
+        "ride-hailing"
+      ],
+      "retail_and_consumer": [
+        "fashion retail",
+        "home services",
+        "retail",
+        "tourism"
+      ],
+      "media_and_entertainment": [
+        "book publishing",
+        "gaming industry",
+        "music industry",
+        "social media"
+      ]
+    },
+    "dev": {
+      "healthcare": [
+        "dental care",
+        "medical devices"
+      ],
+      "finance": [
+        "corporate accounting",
+        "financial services"
+      ],
+      "logistics_and_transport": [
+        "aerospace",
+        "parcel delivery"
+      ],
+      "retail_and_consumer": [
+        "beauty industry",
+        "pet care"
+      ],
+      "media_and_entertainment": [
+        "museums",
+        "sports"
+      ]
+    },
+    "calibration": {
+      "healthcare": [
+        "pharmaceuticals",
+        "veterinary care"
+      ],
+      "finance": [
+        "crowdfunding",
+        "insurance"
+      ],
+      "logistics_and_transport": [
+        "automotive",
+        "car rental"
+      ],
+      "retail_and_consumer": [
+        "fitness clubs",
+        "hospitality"
+      ],
+      "media_and_entertainment": [
+        "concerts and festivals",
+        "esports"
+      ]
+    },
+    "test": {
+      "healthcare": [
+        "emergency medical services",
+        "long-term care"
+      ],
+      "finance": [
+        "blockchain",
+        "retirement plans"
+      ],
+      "logistics_and_transport": [
+        "logistics",
+        "ocean shipping"
+      ],
+      "retail_and_consumer": [
+        "e-commerce marketplace",
+        "restaurant operations"
+      ],
+      "media_and_entertainment": [
+        "entertainment industry",
+        "journalism"
+      ]
+    },
+    "held_out": {
+      "energy_and_natural_resources": [
+        "agriculture",
+        "aquaculture",
+        "energy",
+        "forestry",
+        "mining operations",
+        "national parks",
+        "oil and gas",
+        "water resources",
+        "weather monitoring",
+        "wildlife conservation"
+      ]
+    }
+  },
+  "counts": {
+    "train": {
+      "ambiguous": 426,
+      "answerable": 3200,
+      "out_of_scope": 424,
+      "questions": 4480,
+      "unanswerable": 430
+    },
+    "dev": {
+      "ambiguous": 215,
+      "answerable": 1600,
+      "out_of_scope": 210,
+      "questions": 2240,
+      "unanswerable": 215
+    },
+    "calibration": {
+      "ambiguous": 212,
+      "answerable": 1600,
+      "out_of_scope": 212,
+      "questions": 2240,
+      "unanswerable": 216
+    },
+    "test": {
+      "ambiguous": 218,
+      "answerable": 1600,
+      "out_of_scope": 212,
+      "questions": 2240,
+      "unanswerable": 210
+    },
+    "held_out": {
+      "ambiguous": 222,
+      "answerable": 1600,
+      "out_of_scope": 215,
+      "questions": 2240,
+      "unanswerable": 203
+    }
+  }
+}

@@ -40,7 +40,7 @@ The step-by-step plan is [plan.md](../plan.md); the dated decision log is [resul
 | Training data | Synthetic: 480 database designs, 13,440 questions | The only way to get questions to decline for training, free of benchmark leakage | Built |
 | Correctness | The answer must match the gold answer on all 5 filled copies, under 7 written comparison rules | A wrong query can match 1 database by luck | Built: `checker/testsuite.py` |
 | Mix | About 70% answerable, 30% to decline | More declines teach the model to decline everything | Built: 71.4% |
-| Splits | Whole topics go to one split | Designs within a topic are near-copies | Settled: step 3.1 |
+| Splits | Whole topics go to one split; the energy family is held out of all of them | Designs within a topic are near-copies; energy is farthest from every outside test set | Built: 4,480 train, 2,240 each for dev, calibration, test, and held out |
 | Metrics | Coverage, error rate on answered questions, the risk–coverage curve, AURC, TrustSQL's RS(c) | The standard measures for a model that may decline | Built |
 | Guarantee | Learn-then-Test, error cap α of 0.05, 0.1, and 0.2, failure chance δ of 0.05 | It bounds the error rate on answered questions; conformal risk control does not | Settled: Phase 8 |
 | Confidence signal | Whichever candidate scores the lowest AURC on the dev split | Choosing on calibration data would void the guarantee | Default (D3) |
@@ -381,11 +381,28 @@ The checker is the correctness oracle: it decides what "right" means, and the gu
 
 ## 6. Splits
 
-**Choice.** Whole topics go to one split: train, dev (for choosing signals and settings), calibration, test, and held-out families for the shift experiment. Calibration and test aim for 2,000 to 3,000 questions each.
+**Choice.** Whole topics go to one split: train, dev (for choosing signals and settings), calibration, test, and held out. The whole energy and natural resources family is held out of every other split. Each of the other 5 families gives, by a seeded shuffle of its topics, 4 topics to train, 2 to dev, 2 to calibration, and 2 to test.
 
-**Why.** Designs from one topic share its table list, so they are near-relatives. Spider ([Yu et al., 2018](https://arxiv.org/abs/1809.08887)) set the standard that train and test databases never overlap; splitting by topic goes one level stricter, so the model is always tested on subjects it never trained on. Learn-then-Test needs several hundred answered calibration questions; at an assumed coverage of about 60%, that means at least about 1,000 calibration questions, an estimate to recheck once coverage is measured.
+| Split | Topics | Questions | Answerable |
+|---|---|---|---|
+| Train | 20 | 4,480 | 3,200 |
+| Dev | 10 | 2,240 | 1,600 |
+| Calibration | 10 | 2,240 | 1,600 |
+| Test | 10 | 2,240 | 1,600 |
+| Held out (energy) | 10 | 2,240 | 1,600 |
 
-**Status:** settled; built at step 3.1. Changed from "split by schema" on 2026-11-24.
+The training reward judges train questions on copies 1 to 5; calibration, test, and held-out questions are graded on up to 20 copies (section 4.4). `data/make_splits.py` writes the assignment to `data/splits/splits.json`, a small manifest in git, and `load_split(name)` returns any split's questions.
+
+**Why.**
+
+- **Whole topics.** Designs from one topic share its table list, so they are near-relatives. Spider ([Yu et al., 2018](https://arxiv.org/abs/1809.08887)) set the standard that train and test databases never overlap; splitting by topic goes one level stricter, so the model is always tested on subjects it never trained on.
+- **Energy held out.** It is the family farthest from every outside test set (BIRD, TrustSQL), so it does 2 jobs: it is the held-out family for the shift experiment (section 9), and it tests a whole subject area the model never trained on.
+- **Split inside each family.** Every split then holds the same mix of families, so a gap between splits cannot come from a different subject mix.
+- **Sizes.** A training run draws about 2,400 questions, so train's 4,480 is enough. Learn-then-Test needs several hundred answered calibration questions; at an assumed coverage of about 60%, that means at least about 1,000 calibration questions, an estimate to recheck once coverage is measured. Calibration's 2,240 clears that and meets the plan's target of 2,000 to 3,000.
+
+**Rejected:** rotating the held-out family through all 6 (leave-one-family-out, where each family takes a turn as the one held out). Each rotation needs its own trained models: about $118 more for the whole matrix at the central estimate of $2.45 per run. The held-out family is a command-line option, so a rotation costs only training money. The middle ground stays open as decision D9: once the smoke test measures real cost, about 5 extra models trained at c = 1, each with another family held out, would check that energy's result is not a fluke, for about $12. If they are skipped, the write-up names the 1-family limit.
+
+**Status:** built 2026-12-11 at step 3.1. Changed from "split by schema" on 2026-11-24; rotation open as D9.
 
 ---
 
@@ -537,6 +554,7 @@ Each has a default, so no step waits on it. The dated outcome goes in [results/d
 | D6 | Run length | 300 steps; 500 if reward is flat at 300 | Step 6.3 |
 | D7 | License for the synthetic data | Permissive, unless Spider or BIRD content forces share-alike | Step 13.4 |
 | D8 | Which BIRD dev to report | Both the original and the 2025-11-06 cleaned release | Step 11.2 |
+| D9 | Rotate the held-out family | Energy only; about 5 extra c = 1 runs with other families held out if budget allows | Step 5.4 |
 
 ---
 
@@ -550,6 +568,7 @@ Each has a default, so no step waits on it. The dated outcome goes in [results/d
 - **Training speed is unmeasured.** Every cost figure is an estimate until the smoke test.
 - **The novelty search has a boundary.** It did not crawl OpenReview; gate G5 reruns it.
 - **BIRD uses one database per question,** so its numbers come from a weaker oracle than the synthetic ones.
+- **The held-out result rests on 1 family.** Only energy is held out of training unless decision D9's rotation runs happen.
 
 ---
 

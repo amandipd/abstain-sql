@@ -139,7 +139,7 @@ The checker is the correctness oracle: it decides what "right" means, and the gu
 
 Week 1, days 4–5. Cost: $0, or Modal free credit if approved.
 
-- [ ] **3.1 Split by topic, never by schema or question.** Assign whole topics to splits, so no topic appears in two: train, dev (for choosing signals and settings), calibration, test, and held-out families for the shift experiment. Schemas from one topic share its table list, so splitting by schema would let near-relatives of the test schemas into training (changed from "split by schema" on 2026-11-24; see `results/decisions.md`). Size the calibration split generously. LTT needs several hundred *answered* calibration questions; at an assumed coverage of about 60%, that means at least about 1,000 calibration questions (a sizing estimate to recheck once coverage is measured). Aim for 2,000 to 3,000 calibration and test questions each, so the confidence intervals stay tight; generation is free.
+- [x] **3.1 Split by topic, never by schema or question.** Assign whole topics to splits, so no topic appears in two: train, dev (for choosing signals and settings), calibration, test, and held-out families for the shift experiment. Schemas from one topic share its table list, so splitting by schema would let near-relatives of the test schemas into training (changed from "split by schema" on 2026-11-24; see `results/decisions.md`). Size the calibration split generously. LTT needs several hundred *answered* calibration questions; at an assumed coverage of about 60%, that means at least about 1,000 calibration questions (a sizing estimate to recheck once coverage is measured). Aim for 2,000 to 3,000 calibration and test questions each, so the confidence intervals stay tight; generation is free. Done 2026-12-11: `data/make_splits.py` (`uv run python -m data.make_splits`) holds out the whole energy and natural resources family, the family `families.yaml` marks as farthest from every external test set, so it serves both as the shift experiment's held-out family and as a test of an area the model never trained on. Each of the other 5 families gives, by a seeded shuffle of its topics, 4 topics to train, 2 to dev, 2 to calibration, and 2 to test, so every split holds the same mix of families. Train has 20 topics and 4,480 questions (3,200 answerable), far more than the about 2,400 a run draws; dev, calibration, and test have 10 topics and 2,240 questions each (1,600 answerable), inside the 2,000 to 3,000 target; the held-out family has 10 topics and 2,240 questions. The script writes `data/splits/splits.json`, a small manifest in git with the held-out family, the seed, each split's topics, and its question counts by kind; `load_split(name)` returns a split's records from `questions.jsonl`, and `tests/test_splits.py` tests both. Train questions are judged on copies 1 to 5 for the reward; calibration, test, and held-out questions are graded on each record's `eval_copies`, up to 20. The held-out family is a command-line option (`--held-out`). Rotating it through all 6 families was rejected for now: each rotation needs its own trained models, about $118 more for the whole matrix. The cheaper check, about 5 extra c = 1 runs with another family held out, is decision D9, settled at step 5.4.
 - [ ] **3.2 Run the brief's optional spike.** Push 50 schema/question pairs through the generator and checker end to end, run a model zero-shot (with no training), and record what broke. Run it twice, once with thinking on and once off, and record output length and how often answers hit the length cap. Thinking on is where Qwen3.5-2B's loop risk lives, and it is also what decision D2's default implies, so this gives D2 evidence before step 4.1 settles it. Also record how often the output parses as the required JSON object; if the parse rate is low, revise the prompt wording in `data/generator/prompt.py` once, judged on dev-split questions only, then freeze it for every later phase. Every training run and every evaluation of a trained model uses that one frozen prompt, so prompt wording never varies alongside the training method being compared. Two ways to run the model:
   - *On the cloud (recommended):* serve base Qwen3.5-2B with vLLM on Modal free credit, about an hour, likely $0 in cash. It exercises the exact stack training will use, so tooling problems surface a week early. It still needs a go-ahead, like every cloud session.
   - *On the laptop:* a GGUF build through llama.cpp Vulkan. Whether llama.cpp supports Qwen3.5-2B's hybrid architecture is UNVERIFIED; if it does not, use SmolLM3-3B's GGUF instead.
@@ -171,7 +171,7 @@ Week 2, day 3. Cost: at most $0.60 (estimate).
   - Reward, length, and abstention curves all log.
   - Checkpoint save and resume both work.
   - Peak GPU memory, which decides whether the $0.34/hr RTX 4090 (24 GB) can run the matrix.
-- [ ] **5.4 Replace the estimate with a measurement.** Record real seconds per step, which replaces the planning assumption of 800–2,000 tokens/sec end to end, and recompute the matrix cost in `results/spend.md`.
+- [ ] **5.4 Replace the estimate with a measurement.** Record real seconds per step, which replaces the planning assumption of 800–2,000 tokens/sec end to end, and recompute the matrix cost in `results/spend.md`. Settle decision D9 with the measured cost.
 - [ ] **5.5 Pass gate G2.** Qwen3.5-2B stays primary only if 5.3 passes cleanly; otherwise switch to SmolLM3-3B the same day and rerun the smoke test (decision D5). If SmolLM3-3B becomes primary, the control run uses Gemma 4 E2B, budgeted as a 5.1B-parameter model in memory, or is dropped. Proceed to full runs only if measured seconds per step × 300 steps × 8 runs costs at most about 2/3 of the remaining budget. If the A100 measures over 25 seconds per step, cut completions to 256 tokens or move seed replicas to the 4090.
 
 ## Phase 6: First 2 runs and the hacking audit
@@ -271,6 +271,7 @@ Each has a default, so no step blocks on it. Record the final choice in `results
 | D6 | Run length: 300 or 500 steps | 300; 500 if reward is flat at step 300 | Step 6.3 |
 | D7 | License for the synthetic data | A permissive license, unless Spider/BIRD content forces CC BY-SA | Step 13.4 |
 | D8 | Which BIRD dev version to report: the original or the 2025-11-06 cleaned split | Both: the original for comparison with published scores, the cleaned split as the more accurate number | Step 11.2 |
+| D9 | Rotate the held-out family | Hold out energy only; if budget allows after the smoke test, about 5 extra c = 1 runs with other families held out | Step 5.4 |
 
 ## Schedule and spend
 
@@ -293,6 +294,7 @@ The total comes to about $16–36 plus a few dollars of API calls (estimate), in
 | Throughput below the estimate | Smoke-test seconds per step | 256-token cap; the 4090; the degrade order in 7.3 |
 | Reward flat at 300 steps | A flat curve in Phase 6 | Extend runs to 500 steps |
 | Too few answered calibration questions | LTT certifies nothing at α = 0.05 | Generate a larger calibration split |
+| The held-out result rests on 1 family | Only energy is held out of training (step 3.1) | Rotation runs (D9), or name the limit in the write-up |
 | A new paper takes the idea | The gate G5 search | Reframe around the guarantee and the shift experiment |
 
 ## Repo structure
@@ -311,7 +313,8 @@ abstain-sql/
     instances/               # 3-5 SQLite instances per schema (gitignored, regenerable)
     external/                # BIRD dev, TrustSQL (gitignored, regenerable)
     download_external.py     # fetches external/ and checks pinned fingerprints
-    splits/                  # train / dev / calibration / test / shift-family manifests
+    make_splits.py           # assigns whole topics to splits; holds out one family
+    splits/                  # splits.json: topics and question counts for train / dev / calibration / test / held_out
   checker/
     execute.py               # read-only sandboxed execution, timeouts
     testsuite.py             # multi-instance agreement = correctness oracle
