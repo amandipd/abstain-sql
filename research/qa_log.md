@@ -326,3 +326,43 @@ Full findings and sources: `research/notes/result_comparison.md`.
 - **Formal checkers** (VeriEQL, Polygon, SpotIt) find wrong answers that result matching misses, but they take about a second per pair, cannot read `LIMIT`, and time out on some SQL. Use one offline to measure how often the 5-copy check still pays a wrong answer.
 - **Proposal:** 7 rules: multiset rows; order only when the gold sorts; same column count, column order and names ignored; numbers by value rounded to 4 places (3 equals 3.0); text never equals a number; NULL equals only NULL; errors, timeouts, and truncated results are wrong.
 - **Evidence for the 5-copy design:** a November 2026 GRPO study found that paying only when hidden database copies all match cut reward hacks from 54.1% to 1.9% and rejected none of 2,847 correct queries.
+
+### What are the "5 database copies", and is the self-check an LLM grader? (2026-12-11)
+
+- **5 copies:** each of the 480 database designs (one set of tables and columns) is filled 5 times with different made-up rows: 5 separate SQLite files, `data/instances/<design>/copy_1.sqlite` to `copy_5.sqlite`, same layout, different data. A wrong query can return the right rows on one filling by luck; it almost never does on all 5. Example: "patients older than 30" written as "30 or older" gives the same answer on a copy where nobody is exactly 30, and a different answer on a copy where someone is.
+- **The self-check is not an LLM.** No LLM grades anything in this project. `checker/testsuite.py` is the judge: plain code that runs both queries and compares the results under the 7 rules. `checker/selfcheck.py` is a test of that judge: it feeds it every correct answer (all 9,600 must pass) and every deliberately broken one from the audit (each must fail). An LLM appears only in a proposed offline audit, not yet built, where it would flag suspect cases for a person to decide.
+
+### The 5 database copies, with a real example (2026-12-11)
+
+A design is a blueprint: table names and columns, no rows. Each design is filled 5 times with different made-up rows, giving 5 separate files with the same tables and different contents. Every question is asked of all 5.
+
+Design `healthcare__public_health__03` has a `regions` table (name, area in square km). Copy 1 holds 10 regions: West 50.3, Coastal 65.85, ... South 4,297.39, North 8,424.51. Copy 2 holds the same 10 names with different areas, and its Valley is exactly 3,000.0.
+
+Question: "How many regions are there whose area (square km) is under 3,000?" Gold: `WHERE area_km2 < 3000`. A careless model writes `<= 3000` ("3,000 or less").
+
+- Copy 1: gold 8, careless 8. Fooled: no region is exactly 3,000.
+- Copy 2: gold 5, careless 6. Caught: Valley is exactly 3,000, so "or less" counts it.
+- Copies 3, 4, 5: 5 and 5, 5 and 5, 4 and 4. Fooled.
+
+On copy 1 alone, the careless query would earn +1. The judge requires a match on all 5, so copy 2 exposes it. That is the whole point of the copies: one set of rows can hide a mistake, and a different set of rows reveals it. The filler deliberately puts round numbers such as 3,000 into some copies so this kind of mistake has a row to trip on.
+
+### How do we know 5 copies are enough? (2026-12-11)
+
+Partly we know, partly we don't yet.
+
+- **What we know:** for the 3 kinds of mistake the audit planted, 5 copies catch every one. That is partly by construction: Phase 1 drops any question whose planted mistakes 5 copies cannot catch.
+- **The margin differs by kind,** measured by how many of the 5 copies catch each planted mistake (2026-12-11):
+  - Dropped conditions (7,690): 95% are caught by 4 or 5 copies, and none by fewer than 2. A wide margin.
+  - Reversed sorts (1,377): all 5 copies catch every one.
+  - Off-by-one boundaries, `>` for `>=` (3,797): 28% are caught by only 1 copy. A thin margin. Picking copies at random, 1 copy would miss about 42% of these, 3 copies about 13%, and 4 copies about 6%. The curve has not flattened at 5.
+  - Averages and subqueries (906, exempt): 862 caught by no copy; the known gap.
+- **Literature:** how the databases are chosen matters more than how many there are (Zhong et al. 2020); a few hidden copies cut reward hacks from 54.1% to 1.9%, not to 0 (Rai et al. 2026).
+- **What we don't know:** how many of the mistakes the model actually makes slip past all 5. The cheap test: fill extra copies (6 to 20) of every design, which the seeded filler makes in seconds, and re-judge on them every answer the 5 copies accepted. The share newly rejected is the 5-copy check's leftover false-positive rate. If it is near 0, 5 is enough; if not, add copies or plant more cutoffs.
+
+### Are 5 copies enough? The measurement (2026-12-11)
+
+Full write-up: `experiments/copies/README.md`. 24,860 fresh wrong queries of 8 kinds, judged on copies 1 to 5 and on copies 1 to 20. For mistakes that change what a query computes (wrong column, wrong aggregate, wrong category or date, wrong LIMIT), 5 copies miss 14 of 12,146 that 20 catch, about 0.1%. Across all kinds they miss 599 of 16,839, about 3.6%; 10 copies would miss 1.8%. The misses gather in nudged cutoffs (9.4%), DISTINCT (41.4% of the 423 cases where it matters), and LEFT JOIN on parents with no children. Options: keep 5; use 10; use 5 for the reward and 20 for calibration and test; and fix the filler's blind spots. Open.
+
+### Decision: 5 copies for training, 20 for grading (2026-12-11)
+
+The training reward judges on copies 1 to 5; calibration, test, and every reported number are judged on copies 1 to 20. Copies 6 to 20 come from the same filler and seeds; each question is graded only on the copies where its correct answer is well defined (rows returned, no tie, unique names). After the rebuild, questions average 19.8 grading copies, 8,864 of 9,600 use all 20, and 46 keep only the first 5. The question set is unchanged.
