@@ -10,7 +10,7 @@ The method is GRPO, a reinforcement-learning algorithm that samples a group of c
 
 Research phase complete; verdict: go. As of 2026-11-04, no published work combines RL training, an explicit abstention reward, and risk–coverage evaluation (how many queries get answered vs. how often those answers are wrong) in text-to-SQL at any model size. Three near-misses each hold two of the three pieces; the full catalog and the differentiators are in the novelty table.
 
-What to do next lives in [plan.md](plan.md): 14 phases with checkboxes, 5 gates that must pass before money moves, the reward table, open decisions with defaults, and the proposed repo structure. Why each step is there lives in [research/REPORT.md](research/REPORT.md), in 3 parts: the flags that changed the plan and the go/no-go verdict (Part 1), the novelty table with one row per paper (Part 2), and the cost model, where the full 8-run matrix is estimated at $16–36 against a $30–50 budget (Part 3). The raw research notes behind it sit in [research/notes/](research/notes/).
+What to do next lives in [plan.md](plan.md): 14 phases with checkboxes, 5 gates that must pass before money moves, the reward table, open decisions with defaults, and the proposed repo structure. Why each step is there lives in [research/REPORT.md](research/REPORT.md), in 3 parts: the flags that changed the plan and the go/no-go verdict (Part 1), the novelty table with one row per paper (Part 2), and the cost model, where the full 8-run matrix is estimated at $16–36 against a $30–50 budget (Part 3). The raw research notes behind it sit in [research/notes/](research/notes/). Every explicit choice in the experiment, with what I rejected, why, and a verified citation for each source, is in [research/SPEC.md](research/SPEC.md).
 
 Phase 0 is complete. The repo follows the layout in plan.md, every dependency is pinned, all 3 candidate models load under those pins, the external evaluation data downloads and runs, a Modal account is open with a $30 monthly cap, and the spend and decision logs have started (steps 0.1 to 0.6). Phase 1 is built: one command writes 480 database designs, fills each 5 times (2,400 SQLite files), and writes 13,440 labeled questions, 71% answerable and 29% to decline (steps 1.1 to 1.7). Code folders for later phases hold stubs that name the plan step each file implements. Training has not started, and no money has been spent.
 
@@ -85,6 +85,7 @@ abstain-sql/
   .github/workflows/ci.yml   # on every push and PR to main: ruff check, ruff format --check, pytest, on Linux and Windows
   research/
     REPORT.md                # findings, novelty table, cost model
+    SPEC.md                  # every experiment choice: what I picked, why, and the papers behind it
     notes/                   # 7 raw research notes behind the report
   data/
     download_external.py     # fetches BIRD dev and TrustSQL, checks pinned fingerprints
