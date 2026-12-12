@@ -116,6 +116,33 @@ These were settled during Phase 0 and sit outside the plan's table.
 - **Checks:** reviewing the first 10 schemas turned up a sampling bias against 3- and 4-table schemas and 2 mismatched name pairs, all fixed. A scripted scan of all 50 schemas for column names that match a table's unused synonym flagged 40 spots, nearly all normal usage ("appointments.visit_date"); 1 odd case was fixed.
 - **Revisit:** move to version 1 if the model's zero-shot results in step 3.2 suggest these schemas are too easy or too uniform.
 
+### 5 copies for the reward, 20 for grading (2026-12-11)
+
+- **Choice:** the training reward judges answers on copies 1 to 5; calibration, test, and every reported number are judged on copies 1 to 20. Each answerable record's `eval_copies` lists the copies it is graded on: copies 1 to 5, plus each of copies 6 to 20 where the gold's answer is as well defined as on the first 5 (`data/generator/eval_copies.py`). `copies.question_paths(root, record, "train" or "eval")` returns the right files.
+- **Why:** on 24,860 fresh wrong queries ([experiments/copies/](../experiments/copies/)), 5 copies missed about 0.1% of the mistakes 20 copies caught for errors that change what a query computes, and 3.6% across every kind tried; the curve had not flattened at 5. The guarantee rests on the calibration and test grades, so they get the strictest judge; the reward tolerates a little noise and runs inside every training step, where 5 copies keep a judgement at about 2 ms.
+- **Rejected:** 5 copies everywhere, which would certify reliability against a judge known to miss about 3.6% of mistakes; 10 or 20 everywhere, which would rerun Phase 1's keep rules on more copies and change the question set, for a reward that does not need it.
+- **Cost:** 7,200 more SQLite files, about 4 times the disk of the training copies, rebuilt by the same command. Copies 6 to 20 carry none of Phase 1's other keep rules, such as the boundary check, so they add strength without being tuned to any planted mistake.
+- **Revisit:** after the zero-shot run (step 3.2), rerun experiments/copies/twenty.py on the model's own answers; and consider the filler's blind spots the experiment found: parents with no children, values beside each round cutoff, and repeated rows.
+
+### How the judge compares 2 results (2026-12-11)
+
+- **Choice:** an answer earns +1 only if its result equals the gold result on all 5 copies, judged by `checker/testsuite.py`. 2 results are equal under 7 rules.
+  1. Rows compare as a multiset, a bag of rows: order ignored, repeats counted.
+  2. Order counts only when the gold query's outer level ends in `ORDER BY`, read from the query's structure (parenthesis depth, outside strings and comments), never by searching its text.
+  3. Same number of columns; names and column order ignored; one column order must work on all 5 copies.
+  4. Numbers compare by value, rounded to 4 decimal places, so 3 equals 3.0.
+  5. Text never equals a number ('3' is not 3); text compares exactly, case included.
+  6. NULL, SQL's empty value, equals NULL and nothing else.
+  7. An error, a timeout, a refused query, or a result cut at the 10,000-row cap is wrong.
+- **No LLM in the reward:** offline, an LLM may flag disagreements for me to decide, and a bounded formal checker (SpotIt or VeriEQL, which searches for a small database on which 2 queries differ) re-checks a sample of accepted answers to measure how many wrong answers the judge still pays for.
+- **Why:** the paper's guarantee holds only relative to these rules. Each is as strict as it can be without failing a correct answer written another way, such as columns in a different order or a `* 1.0`. Spider's checker searches the gold text for "order by", which misfires when only a subquery sorts; rule 2 reads the structure instead. Rounding at 4 places meets the requirement the Phase 1 build set on 2026-11-24. LLM judges agree with human experts more than result matching does, but a reply opening with "Thought process:" fooled 70B-class judges 66.8 to 80.6% of the time, so as a reward they get gamed. The evidence is in `research/notes/result_comparison.md`.
+- **Rejected:**
+  - Set comparison, BIRD's rule and the one most RL rewards copy: it hides a missing or extra repeated row.
+  - Extra columns allowed, Spider 2.0's rule: in RL a model could add columns to cover several readings of a question at once.
+  - A float tolerance relative to size: rounding keeps the judge consistent with the build and keeps the multiset comparison one dictionary count.
+  - A formal checker or an LLM inside the reward: the checker takes about a second per pair instead of about a millisecond, cannot read `LIMIT`, and times out on some SQL; the LLM can be gamed.
+- **Revisit:** at step 11.2, for BIRD's and TrustSQL's quirks. BIRD's gold queries use `ORDER BY ... LIMIT` without Phase 1's tie check, so a correct answer that breaks a tie differently can be scored wrong, a false negative.
+
 ### How `checker/answer.py` reads a model's answer (2026-12-01)
 
 - **Choice:** the plan's 3 rules (the last JSON object wins, abstain wins, anything else is unparsed and scores −c), plus 4 calls of my own.

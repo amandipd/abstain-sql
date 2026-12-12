@@ -1,0 +1,41 @@
+{
+  "answerable": 9600,
+  "gold_correct_against_itself": 9600,
+  "order_flag_disagreements": 0,
+  "mean_ms_per_judgement": 2.04,
+  "planted_mistakes": {
+    "between_endpoint": {
+      "rejected": 1078,
+      "total": 1078
+    },
+    "drop_condition": {
+      "rejected": 7690,
+      "total": 7690
+    },
+    "reverse_sort": {
+      "rejected": 1377,
+      "total": 1377
+    },
+    "strict_inclusive/average": {
+      "rejected": 36,
+      "total": 250
+    },
+    "strict_inclusive/computed": {
+      "rejected": 8,
+      "total": 656
+    },
+    "strict_inclusive/count": {
+      "rejected": 232,
+      "total": 232
+    },
+    "strict_inclusive/date_column": {
+      "rejected": 296,
+      "total": 296
+    },
+    "strict_inclusive/number_column": {
+      "rejected": 2191,
+      "total": 2191
+    }
+  },
+  "seconds": 50.4
+}

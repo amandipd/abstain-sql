@@ -29,7 +29,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from data.generator import copies as cp
-from data.generator import declines, fill, questions
+from data.generator import declines, eval_copies, fill, questions
 from data.generator import schemas as gen
 
 ANSWERABLE_SHARE = 0.7
@@ -88,6 +88,7 @@ def build(
     seed: int = 0,
     target: int = 20,
     workers: int = 8,
+    grading_copies: int = eval_copies.EVAL_COPIES,
 ) -> dict:
     # 1.2 Designs. Remove design folders a previous, larger build left behind.
     designs = gen.generate(families, per_topic, seed)
@@ -110,10 +111,21 @@ def build(
     records = [r for design in per_design for r in design]
     print(f"1.4-1.6  {len(records)} questions", file=sys.stderr, flush=True)
 
+    # Copies 6 to 20 for grading calibration and test answers, and the ones each question can use.
+    graded = {}
+    if grading_copies > copies:
+        graded = eval_copies.add_eval_copies(root, records, grading_copies, workers)
+        print(
+            f"eval  copies {copies + 1}-{grading_copies}: {graded['mean_usable_copies']} usable per question",
+            file=sys.stderr,
+            flush=True,
+        )
+
     with (root / "questions.jsonl").open("w", encoding="utf-8", newline="\n") as f:
         for r in records:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
     summary = summarize(records, len(designs)) | {"seed": seed, "copies": copies, "per_topic": per_topic}
+    summary |= {"grading": graded}
     (root / "build_summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n")
     return summary
 
@@ -123,12 +135,23 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--families", nargs="*", help="families to build (default: all)")
     parser.add_argument("--per-topic", type=int, default=gen.DEFAULT_PER_TOPIC, help="designs per topic")
     parser.add_argument("--copies", type=int, default=fill.COPIES, help="filled copies per design")
+    parser.add_argument(
+        "--grading-copies", type=int, default=eval_copies.EVAL_COPIES, help="copies that grade calibration and test"
+    )
     parser.add_argument("--seed", type=int, default=0, help="global seed")
     parser.add_argument("--target", type=int, default=20, help="answerable questions to aim for per design")
     parser.add_argument("--root", type=Path, default=gen.DEFAULT_OUT, help="output folder")
     args = parser.parse_args(argv)
 
-    summary = build(args.root, args.families, args.per_topic, args.copies, args.seed, args.target)
+    summary = build(
+        args.root,
+        args.families,
+        args.per_topic,
+        args.copies,
+        args.seed,
+        args.target,
+        grading_copies=args.grading_copies,
+    )
     print(json.dumps(summary, indent=2))
     return 0
 

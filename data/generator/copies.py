@@ -27,6 +27,21 @@ def copy_paths(schema_dir: Path, copies: int = COPIES) -> list[Path]:
     return [schema_dir / f"copy_{k}.sqlite" for k in range(1, copies + 1)]
 
 
+def question_paths(root: Path, record: dict, purpose: str) -> list[Path]:
+    """The copies to judge one question on: copies 1 to 5 for the training reward, `eval_copies` for grading.
+
+    Grading covers calibration, test, and every reported number; see data/generator/eval_copies.py.
+    """
+    folder = root / record["schema_id"]
+    if purpose == "train":
+        return copy_paths(folder)
+    if purpose == "eval":
+        if not record.get("eval_copies"):
+            raise ValueError(f"{record['question_id']} has no grading copies; only answerable questions do")
+        return [folder / f"copy_{k}.sqlite" for k in record["eval_copies"]]
+    raise ValueError(f"purpose must be 'train' or 'eval', got {purpose!r}")
+
+
 def run_readonly(path: Path, sql: str, timeout_s: float = DEFAULT_TIMEOUT_S, max_rows: int = MAX_ROWS) -> Result:
     """Run one statement on a copy opened read-only; never raises."""
     try:

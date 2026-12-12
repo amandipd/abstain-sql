@@ -11,7 +11,7 @@ It is deterministic: the same seed always rebuilds the same files. Everything it
 | Step | Module | Reads | Writes |
 |---|---|---|---|
 | 1.2 Designs | `schemas.py` | `families.yaml`, `templates/*.yaml` | `<schema_id>/schema.json`, `schema.sql` |
-| 1.3 Filled copies | `fill.py` | `schema.json` | `<schema_id>/copy_1.sqlite` … `copy_5.sqlite`, `copies.json` |
+| 1.3 Filled copies | `fill.py`, `eval_copies.py` | `schema.json` | `<schema_id>/copy_1.sqlite` … `copy_20.sqlite`, `copies.json` |
 | 1.4 Answerable questions | `questions.py` | `schema.json`, the copies | records with a gold query |
 | 1.5 Questions to decline | `declines.py` | `schema.json`, the answerable records | unanswerable, ambiguous, and out-of-scope records |
 | 1.6 The mix | `build.py` | all records | `questions.jsonl`, `build_summary.json` |
@@ -30,6 +30,8 @@ Each design gets 5 copies in its folder, `copy_1.sqlite` to `copy_5.sqlite`. Eve
 - Tables hold tens to a few hundred rows, and the counts differ between copies.
 
 `copies.json` records each copy's file, seed, and row count per table.
+
+Copies 6 to 20 (`eval_copies.py`) use the same filler and seed recipe and grade calibration and test answers; the training reward uses copies 1 to 5 only. The keep rules below were checked on copies 1 to 5, so each answerable record lists in `eval_copies` the copies where its gold answer is as well defined as on the first 5: it returns rows, has no tie in a "top N" or "which has the most" answer, and reports only names that are unique on that copy.
 
 ## Question records
 
@@ -50,7 +52,8 @@ Each design gets 5 copies in its folder, `copy_1.sqlite` to `copy_5.sqlite`. Eve
 | `decline_subtype` | Unanswerable: `hidden_column` or `missing_attribute`; ambiguous: `undefined_metric` or `vague_reference`; out of scope: `action`, `forecast`, `analysis`, or `outside_knowledge` |
 | `decline_reason` | One line on why the model should decline; for analysis only, never scored |
 | `source_question_id` | Unanswerable questions made by hiding a column: the answerable question they came from |
-| `gold_row_counts` | Answerable: rows the gold query returns on each copy, all above 0 |
+| `gold_row_counts` | Answerable: rows the gold query returns on each of copies 1 to 5, all above 0 |
+| `eval_copies` | Answerable: the copy numbers to grade it on, copies 1 to 5 plus every well-defined copy from 6 to 20; null for questions to decline |
 
 An answerable record is kept only if its gold query runs without error, inside the time limit, and returns at least one row on every copy. An `ORDER BY ... LIMIT` query is kept only if no tie straddles the cutoff on any copy, so its answer is unambiguous. 3 more rules make sure a careless query cannot match the gold on all 5 copies by luck:
 

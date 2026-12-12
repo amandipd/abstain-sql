@@ -1,0 +1,122 @@
+{
+  "gold_failed_on_an_extra_copy": 0,
+  "tied_copies_skipped_in_copies_1_to_5": 0,
+  "tied_copies_skipped_in_all_20": 758,
+  "aggregate": {
+    "wrong_queries": 3379,
+    "same_answer_on_all_20": 1,
+    "caught_by_20": 3378,
+    "missed_by_first_k_of_those": {
+      "1": 107,
+      "2": 31,
+      "3": 19,
+      "5": 9,
+      "10": 1,
+      "15": 0
+    }
+  },
+  "all kinds": {
+    "wrong_queries": 24860,
+    "same_answer_on_all_20": 8021,
+    "caught_by_20": 16839,
+    "missed_by_first_k_of_those": {
+      "1": 2686,
+      "2": 1638,
+      "3": 1134,
+      "5": 599,
+      "10": 299,
+      "15": 135
+    }
+  },
+  "category_value": {
+    "wrong_queries": 2662,
+    "same_answer_on_all_20": 0,
+    "caught_by_20": 2662,
+    "missed_by_first_k_of_those": {
+      "1": 83,
+      "2": 13,
+      "3": 2,
+      "5": 0,
+      "10": 0,
+      "15": 0
+    }
+  },
+  "cutoff_value": {
+    "wrong_queries": 5417,
+    "same_answer_on_all_20": 1156,
+    "caught_by_20": 4261,
+    "missed_by_first_k_of_those": {
+      "1": 1890,
+      "2": 1237,
+      "3": 854,
+      "5": 401,
+      "10": 201,
+      "15": 80
+    }
+  },
+  "date_value": {
+    "wrong_queries": 1374,
+    "same_answer_on_all_20": 42,
+    "caught_by_20": 1332,
+    "missed_by_first_k_of_those": {
+      "1": 183,
+      "2": 62,
+      "3": 22,
+      "5": 4,
+      "10": 1,
+      "15": 0
+    }
+  },
+  "distinct": {
+    "wrong_queries": 5499,
+    "same_answer_on_all_20": 5076,
+    "caught_by_20": 423,
+    "missed_by_first_k_of_those": {
+      "1": 312,
+      "2": 263,
+      "3": 222,
+      "5": 175,
+      "10": 88,
+      "15": 51
+    }
+  },
+  "left_join": {
+    "wrong_queries": 1755,
+    "same_answer_on_all_20": 1746,
+    "caught_by_20": 9,
+    "missed_by_first_k_of_those": {
+      "1": 9,
+      "2": 9,
+      "3": 9,
+      "5": 9,
+      "10": 7,
+      "15": 4
+    }
+  },
+  "limit": {
+    "wrong_queries": 1377,
+    "same_answer_on_all_20": 0,
+    "caught_by_20": 1377,
+    "missed_by_first_k_of_those": {
+      "1": 27,
+      "2": 6,
+      "3": 2,
+      "5": 0,
+      "10": 0,
+      "15": 0
+    }
+  },
+  "wrong_column": {
+    "wrong_queries": 3397,
+    "same_answer_on_all_20": 0,
+    "caught_by_20": 3397,
+    "missed_by_first_k_of_those": {
+      "1": 75,
+      "2": 17,
+      "3": 4,
+      "5": 1,
+      "10": 1,
+      "15": 0
+    }
+  }
+}

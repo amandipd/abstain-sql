@@ -100,17 +100,20 @@ abstain-sql/
       questions.py           # answerable questions, SQL first, checked on every copy (step 1.4)
       declines.py            # unanswerable, ambiguous, and out-of-scope questions (step 1.5)
       build.py               # one command for all of Phase 1, plus the 70/30 mix (step 1.6)
+      eval_copies.py         # copies 6-20 of every design, and which ones grade each question
       prompt.py              # what the model sees: schema, question, answer format (step 1.7)
       audit.py               # prepares and scores the answer audit
       README.md              # the pipeline, and the exact format of copies and question records
     splits/                  # empty: train / dev / calibration / test manifests (Phase 3)
     external/                # gitignored: BIRD dev and TrustSQL, rebuilt by the script above
-    instances/               # gitignored: 480 schemas, 2,400 filled copies, questions.jsonl (Phase 1)
+    instances/               # gitignored: 480 schemas, 9,600 filled copies (5 train, 15 more for grading), questions.jsonl
+    extra_copies/            # gitignored: copies 6-20 of every design, built by experiments/copies/twenty.py
   checker/
     execute.py               # read-only sandboxed SQL: refuses non-reads, time limit, row cap (step 2.1)
     bench.py                 # checker speed by worker count; writes results/checker_speed.md (step 2.6)
     answer.py                # reads a model's output as SQL, an abstention, or unparsed (step 4.1)
-    testsuite.py             # stub: multi-instance correctness oracle (steps 2.2-2.4)
+    testsuite.py             # the judge: +1 only if the result equals the gold on all 5 copies, under 7 comparison rules (steps 2.2-2.3)
+    selfcheck.py             # runs the judge on every gold query and planted mistake; writes results/checker_selfcheck.json
   train/
     inspect_models.py        # checks the 3 candidate models; writes results/models.md
     reward.py                # stub: the abstention reward (step 4.1)
@@ -137,14 +140,21 @@ abstain-sql/
     test_build.py            # the one-command build and its 70/30 mix
     test_audit.py            # the planted-mistake helpers behind the answer audit
     test_execute.py          # the runner refuses writes, times out runaways, caps rows
+    test_testsuite.py        # the judge's 7 comparison rules, each passing and failing
+    test_eval_copies.py      # copies 6-20 follow the filler's seeds; a tied or empty copy never grades
+    test_checker.py          # trap queries that match on 1 copy by luck; the judge rejects every one
     test_answer.py           # the answer reader's rules, plan 4.2's edge cases, and its speed
     test_metrics.py          # hand-worked metric values: ties, declining everything, the RS = 50 floor, bad input
     test_bootstrap.py        # intervals contain a known value, repeat under a seed, pair models correctly
+  experiments/
+    README.md                # index: one question per experiment, its result, and the choice it informs
+    copies/                  # are 5 filled copies enough? scripts, raw numbers, write-up
   results/
     models.md                # the 3 models: architecture, vocabulary, license, thinking switch
     external_data.md         # BIRD and TrustSQL breakdown, gold-query runs, checker rules
     external_check.json      # the raw numbers behind external_data.md, from check_external.py
     checker_speed.md         # checker speed: about 2,800 completions per second with 8 workers on the laptop
+    checker_selfcheck.json   # the judge on the full build: 9,600 of 9,600 gold pass, every caught planted mistake rejected
     answer_audit.md          # do questions and gold answers match? 200 of 200 blind, 0 of 92 wrong
     audit/                   # the audit's inputs, the blind writers' SQL, and the verdicts
     spend.md                 # every dollar against the $30-50 budget; caps

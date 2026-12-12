@@ -38,7 +38,7 @@ The step-by-step plan is [plan.md](../plan.md); the dated decision log is [resul
 | Reward | +1 right, 0 for declining, −c wrong, with c of 0.5, 1, and 4 | The simplest reward is the hardest to game; c sets how sure the model must be before it answers | Settled |
 | Answer format | One JSON object: `sql`, `abstain`, `reason` | A new vocabulary token would cost memory and break the LoRA tooling | Built |
 | Training data | Synthetic: 480 database designs, 13,440 questions | The only way to get questions to decline for training, free of benchmark leakage | Built |
-| Correctness | The answer must match the gold answer on all 5 filled copies | A wrong query can match 1 database by luck | Copies built; comparison rules in Phase 2 |
+| Correctness | The answer must match the gold answer on all 5 filled copies, under 7 written comparison rules | A wrong query can match 1 database by luck | Built: `checker/testsuite.py` |
 | Mix | About 70% answerable, 30% to decline | More declines teach the model to decline everything | Built: 71.4% |
 | Splits | Whole topics go to one split | Designs within a topic are near-copies | Settled: step 3.1 |
 | Metrics | Coverage, error rate on answered questions, the risk–coverage curve, AURC, TrustSQL's RS(c) | The standard measures for a model that may decline | Built |
@@ -225,7 +225,7 @@ The penalty c takes 3 values across runs: 0.5, 1, and 4.
 
 **Status:** built.
 
-### 4.4 5 filled copies of every design
+### 4.4 5 filled copies of every design, 20 for grading
 
 **Choice.** Each design is filled 5 times with different made-up rows: 2,400 SQLite databases, 3 to 300 rows per table. A model's answer counts as correct only if it matches the gold answer on all 5 copies.
 
@@ -235,7 +235,9 @@ Columns are filled independently, so rows can contradict each other: a booking's
 
 The filler also plants every round cutoff a question can use (1 row per copy) and puts about 30% of dates on January 1 or December 31. Without those rows, a model that wrote "at least 50" for "more than 50" would match the gold answer on all 5 copies.
 
-**Status:** built.
+**5 copies for the reward, 20 for grading.** An experiment ([experiments/copies/](../experiments/copies/)) judged 24,860 fresh wrong queries on copies 1 to 5 and on copies 1 to 20. For mistakes that change what a query computes, such as the wrong column or aggregate, 5 copies missed 14 of 12,146 that 20 caught, about 0.1%; across every kind tried they missed 599 of 16,839, about 3.6%, and 10 copies would have missed 1.8%. So the training reward keeps copies 1 to 5, which keeps each judgement at about 2 ms, while calibration, test, and every reported number are graded on up to 20. Copies 6 to 20 come from the filler's own seed recipe; for each question, a copy grades it only if the gold's answer there is as well defined as on the first 5: rows returned, no tie in a "top N" or "which has the most" answer, and reported names unique (`data/generator/eval_copies.py`).
+
+**Status:** built; 20 grading copies settled 2026-12-11.
 
 ### 4.5 SQL first, English second
 
@@ -322,15 +324,32 @@ The checker is the correctness oracle: it decides what "right" means, and the gu
 
 **Choice.** An answer earns +1 only if its result matches the gold result on every one of the 5 copies (section 4.4).
 
-**Status:** the copies are built; the comparison is Phase 2, a piece I reserved for myself.
+**Status:** built. Phase 1 built the copies; `checker/testsuite.py` is the judge that compares an answer with the gold on each one (section 5.2).
 
 ### 5.2 How 2 results are compared
 
-**Choice.** Compare results as multisets of rows: duplicates count and row order does not, unless the gold query ends in `ORDER BY`. Columns compare by position, NULL equals NULL, and decimals round to a fixed precision of 4 places or finer, because the build's own checks compare at 4. I reuse `test-suite-sql-eval`'s conventions ([GitHub](https://github.com/taoyds/test-suite-sql-eval)) where they fit.
+**Choice.** The judge runs the answer and the gold query on each of the 5 copies and pays +1 only if the 2 results are equal on all 5. 2 results are equal under 7 rules ([research note](notes/result_comparison.md#proposal-for-step-22)):
 
-**Why.** Every rule must be written down, because the paper's guarantee holds only relative to it. Rounding coarser than the build's could blur differences the keep rules rely on.
+| # | Rule | Why |
+|---|---|---|
+| 1 | Rows compare as a multiset, a bag of rows: order ignored, repeats counted | A set comparison accepts an answer that drops or adds a repeated row; 225 gold results (2.3%) repeat one |
+| 2 | Order counts only when the gold query's outer level ends in `ORDER BY`, read from the query's structure (parenthesis depth, outside strings and comments), never by searching its text | Sorting is part of a "top N" answer and nothing else. Spider's checker searches the text for "order by", which misfires when only a subquery sorts. 1,377 gold queries (14.3%) sort, and Phase 1 rules out ties |
+| 3 | Same number of columns; names and column order ignored; one column order must work on all 5 copies | A model may write "total, name" for "name, total"; an extra column must not be free, and a column pairing that fits 1 copy by luck must not count |
+| 4 | Numbers compare by value, rounded to 4 decimal places, so 3 equals 3.0 | `COUNT` returns a whole number and `SUM(x) * 1.0` a decimal for the same quantity; the build's own checks compare at 4 places |
+| 5 | Text never equals a number ('3' is not 3); text compares exactly, case included | SQLite returns dates and `strftime` years as text, so mixing the 2 would hide a type error |
+| 6 | NULL, SQL's empty value, equals NULL and nothing else | An answer that returns NULL where the gold says 0 is wrong |
+| 7 | An error, a timeout, a refused query, or a result cut at the 10,000-row cap is wrong | The sandbox (section 5.4) refuses anything but a single read; a cut result cannot be compared whole, and no gold result comes near the cap |
 
-**Status:** settled; built at steps 2.2 and 2.3.
+**Why.** The paper's guarantee holds only relative to these rules, so every one is written down. The harnesses I read disagree on all 4 things a rule must settle: row order, repeats, columns, and numbers. Most RL rewards copy the loosest, BIRD's set comparison. I set each rule as strict as it can be without failing a correct answer written another way: columns in a different order, a `* 1.0`, or rows sorted when no order was asked for. Rules 1 and 3 match Spider's test suite ([GitHub](https://github.com/taoyds/test-suite-sql-eval)); rule 2 fixes its text search.
+
+**Rejected.**
+
+- **Set comparison,** BIRD's rule and the one most RL text-to-SQL rewards copy: it hides a missing or extra repeated row.
+- **Extra columns allowed,** Spider 2.0's rule ([arXiv:2411.07763](https://arxiv.org/abs/2411.07763)): fine for a leaderboard, but in RL a model could add columns to cover several readings of a question at once.
+- **A float tolerance relative to size:** rounding to 4 places keeps the judge consistent with the build, and rounded values can serve as dictionary keys, so the multiset comparison stays one count per row.
+- **A formal checker or an LLM inside the reward.** VeriEQL ([arXiv:2403.03193](https://arxiv.org/abs/2403.03193)), a bounded checker that searches for a small database on which 2 queries differ, takes about a second per pair instead of about a millisecond, cannot read `LIMIT` (14.3% of the gold queries), and times out on some SQL. Section 5.5 covers the LLM.
+
+**Status:** built: `checker/testsuite.py`, settled 2026-12-11, with a passing and a failing test for every rule ([results/decisions.md](../results/decisions.md#how-the-judge-compares-2-results-2026-12-11)).
 
 ### 5.3 No gold answer is empty
 
@@ -350,9 +369,11 @@ The checker is the correctness oracle: it decides what "right" means, and the gu
 
 ### 5.5 No LLM judge
 
-**Choice.** Every metric comes from running SQL or from a statistical bound. Frontier models appear only as baselines being scored, never as the scorer.
+**Choice.** Every metric comes from running SQL or from a statistical bound. Frontier models appear only as baselines being scored, never as the scorer. Offline, an LLM may flag a case for me to decide; it never sets a score.
 
-**Why.** An LLM judge brings its own errors into the oracle, and the guarantee cannot account for them.
+**Why.** An LLM judge brings its own errors into the oracle, and the guarantee cannot account for them. It is the better grader and the worse reward: FLEX ([arXiv:2409.19014](https://arxiv.org/abs/2409.19014)) agreed with human experts at a Cohen's kappa (agreement corrected for chance, where 100 is perfect) of 87.04, against 62.0 for plain result matching, yet a reply opening with "Thought process:" fooled 70B-class judges into a false "correct" 66.8 to 80.6% of the time ([arXiv:2507.08794](https://arxiv.org/abs/2507.08794)). A policy learns whatever its reward pays for, so an LLM only flags disagreements offline ([research note](notes/result_comparison.md#finding-2-llm-judges-beat-raw-result-matching-offline-but-break-as-a-reward)).
+
+**Audit.** After the first training runs, a bounded formal checker, SpotIt ([arXiv:2510.26840](https://arxiv.org/abs/2510.26840)) or VeriEQL, re-checks a random sample of answers the judge accepted, skipping those with `LIMIT`. Each counterexample it finds is a wrong answer the reward paid for, so the paper reports a measured false-positive rate for the judge instead of assuming it is 0. Where the 2 checks disagree, a strong LLM flags which side looks right, and I decide by hand.
 
 **Status:** settled.
 
@@ -534,7 +555,7 @@ Each has a default, so no step waits on it. The dated outcome goes in [results/d
 
 ## References
 
-I checked every entry's title, authors, year, venue, and link against its arXiv, ACL Anthology, journal, or Hugging Face page on 2026-12-11. Claims taken from a paper's body rather than its abstract trace to the research notes of 2026-11-04 ([REPORT.md](REPORT.md)).
+I checked every entry's title, authors, year, venue, and link against its arXiv, ACL Anthology, journal, or Hugging Face page on 2026-12-11. Claims taken from a paper's body rather than its abstract trace to the research notes of 2026-11-04 ([REPORT.md](REPORT.md)) and 2026-12-11 ([notes/result_comparison.md](notes/result_comparison.md)).
 
 **The closest prior work**
 
@@ -573,6 +594,11 @@ I checked every entry's title, authors, year, venue, and link against its arXiv,
 - Ranaldi, Ruzzetti, Onorati, et al. 2024. Investigating the Impact of Data Contamination of Large Language Models in Text-to-SQL Translation. Findings of ACL 2024. https://arxiv.org/abs/2402.08100
 - Wu, Zhang, Dong, et al. 2025. Reasoning or Memorization? Unreliable Results of Reinforcement Learning Due to Data Contamination. AAAI 2026. https://arxiv.org/abs/2507.10532
 - Jin, Choi, Zhu, and Kang. 2026. Pervasive Annotation Errors Break Text-to-SQL Benchmarks and Leaderboards. PVLDB 19(5): 931–944. https://www.vldb.org/pvldb/vol19/p931-jin.pdf
+- Lei, Chen, Ye, et al. 2024. Spider 2.0: Evaluating Language Models on Real-World Enterprise Text-to-SQL Workflows. ICLR 2025. https://arxiv.org/abs/2411.07763
+- Kim, Jeon, Choi, et al. 2024. FLEX: Expert-level False-Less EXecution Metric for Text-to-SQL Benchmark. NAACL 2025: 4448–4475. https://arxiv.org/abs/2409.19014
+- Zhao, Liu, Yu, et al. 2025. One Token to Fool LLM-as-a-Judge. arXiv preprint. https://arxiv.org/abs/2507.08794
+- He, Zhao, Wang, and Wang. 2024. VeriEQL: Bounded Equivalence Verification for Complex SQL Queries with Integrity Constraints. OOPSLA 2024. https://arxiv.org/abs/2403.03193
+- Klopfenstein, He, Tremante, et al. 2025. SpotIt: Evaluating Text-to-SQL Evaluation with Formal Verification. ICLR 2026. https://arxiv.org/abs/2510.26840
 
 **Selective prediction and guarantees**
 

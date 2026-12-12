@@ -15,6 +15,7 @@ CPU_MODULES = [
     "checker.bench",
     "checker.answer",
     "checker.testsuite",
+    "checker.selfcheck",
     "train.reward",
     "calib.signals",
     "calib.ltt",

@@ -1,0 +1,74 @@
+{
+  "boundary_on_average_or_subquery (exempt)": {
+    "mistakes": 906,
+    "caught_by_n_of_5_copies": {
+      "0": 862,
+      "1": 32,
+      "2": 5,
+      "3": 4,
+      "4": 1,
+      "5": 2
+    },
+    "percent_slipping_through_with_k_random_copies": {
+      "1": 3.4,
+      "2": 2.3,
+      "3": 1.5,
+      "4": 0.7,
+      "5": 0.0
+    }
+  },
+  "drop_condition": {
+    "mistakes": 7690,
+    "caught_by_n_of_5_copies": {
+      "0": 0,
+      "1": 0,
+      "2": 134,
+      "3": 267,
+      "4": 578,
+      "5": 6711
+    },
+    "percent_slipping_through_with_k_random_copies": {
+      "1": 3.9,
+      "2": 0.9,
+      "3": 0.2,
+      "4": 0.0,
+      "5": 0.0
+    }
+  },
+  "off_by_one_boundary": {
+    "mistakes": 3797,
+    "caught_by_n_of_5_copies": {
+      "0": 0,
+      "1": 1056,
+      "2": 738,
+      "3": 540,
+      "4": 406,
+      "5": 1057
+    },
+    "percent_slipping_through_with_k_random_copies": {
+      "1": 41.7,
+      "2": 23.9,
+      "3": 13.1,
+      "4": 5.6,
+      "5": 0.0
+    }
+  },
+  "reverse_sort": {
+    "mistakes": 1377,
+    "caught_by_n_of_5_copies": {
+      "0": 0,
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 1377
+    },
+    "percent_slipping_through_with_k_random_copies": {
+      "1": 0.0,
+      "2": 0.0,
+      "3": 0.0,
+      "4": 0.0,
+      "5": 0.0
+    }
+  }
+}
