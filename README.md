@@ -122,12 +122,15 @@ abstain-sql/
     reward.py                # stub: the abstention reward (step 4.1)
     grpo_train.py            # stub: GRPO training with vLLM and LoRA (step 4.3)
     configs/                 # empty: one YAML per training run (step 4.3)
-  infra/                     # empty: Modal runner (step 4.6)
+  infra/
+    modal_app.py             # runs the generator on a Modal GPU and copies outputs back (steps 3.2, 4.6)
+    README.md                # setup, commands, and cost of a cloud run
   calib/
     signals.py               # stub: confidence signals (step 8.1)
     ltt.py                   # stub: Learn-then-Test certification (steps 8.2-8.3)
   eval/
-    generate.py              # stub: one pass of model outputs per checkpoint (step 7.4)
+    generate.py              # runs a model with vLLM on a split; one row per answer with its log-probability (steps 3.2, 7.4)
+    grade.py                 # grades saved answers with the judge; writes the zero-shot report (steps 3.2-3.3)
     metrics.py               # accuracy, coverage, selective risk, risk-coverage curve, AURC, E-AURC, RS(c) (step 11.1)
     baselines.py             # stub: prompted, self-consistency, frontier baselines (Phase 10)
     bootstrap.py             # percentile intervals over questions, over seeds and questions, and paired (step 12.1)
@@ -146,6 +149,9 @@ abstain-sql/
     test_testsuite.py        # the judge's 7 comparison rules, each passing and failing
     test_eval_copies.py      # copies 6-20 follow the filler's seeds; a tied or empty copy never grades
     test_splits.py           # the topic splits and the manifest that records them
+    test_generate.py         # question sampling, prompts, output rows, with a fake vLLM
+    test_grade.py            # every grading outcome, the reward table, the report
+    test_infra.py            # the cloud runner's upload bundle and commands
     test_checker.py          # trap queries that match on 1 copy by luck; the judge rejects every one
     test_answer.py           # the answer reader's rules, plan 4.2's edge cases, and its speed
     test_metrics.py          # hand-worked metric values: ties, declining everything, the RS = 50 floor, bad input

@@ -24,6 +24,9 @@ CPU_MODULES = [
     "eval.baselines",
     "eval.bootstrap",
     "eval.local_gguf",
+    "eval.generate",
+    "eval.grade",
+    "infra.modal_app",
 ]
 
 
