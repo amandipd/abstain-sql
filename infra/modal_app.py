@@ -288,9 +288,14 @@ if modal is not None:
     if modal.is_local():
         # Build the upload bundle on the laptop. Inside the container these paths point at the uploaded
         # bundle instead, which has pyproject.toml and uv.lock in it, so the image definition resolves there too.
-        _count, _bytes = build_bundle()
-        print(f"Upload bundle: {_count} files, {_bytes / 1e6:.1f} MB, staged in {BUNDLE_DIR}", file=sys.stderr)
-        _bundle_src = BUNDLE_DIR
+        # Each launch stages its own copy: launches running side by side once shared one folder, and each one's
+        # clean-up deleted files another was still reading (2026-12-11). The copy is removed when the launch exits.
+        import atexit
+
+        _bundle_src = BUNDLE_DIR.with_name(f"{BUNDLE_DIR.name}_{os.getpid()}")
+        _count, _bytes = build_bundle(dest=_bundle_src)
+        atexit.register(shutil.rmtree, _bundle_src, ignore_errors=True)
+        print(f"Upload bundle: {_count} files, {_bytes / 1e6:.1f} MB, staged in {_bundle_src}", file=sys.stderr)
     else:
         _bundle_src = Path(REMOTE_ROOT)
 
@@ -304,8 +309,13 @@ if modal is not None:
         .pip_install(f"uv=={UV_VERSION}")
         .add_local_file(str(_bundle_src / "pyproject.toml"), "/build/pyproject.toml", copy=True)
         .add_local_file(str(_bundle_src / "uv.lock"), "/build/uv.lock", copy=True)
+        # --frozen installs exactly the versions in uv.lock without re-resolving. --locked failed here on
+        # 2026-12-11 ("lockfile needs to be updated") although `uv lock --check` passes on the laptop: Modal's base
+        # image points package installers at its own mirror, so the check sees a different index. The pins are the
+        # same either way; tests/test_infra.py checks the lock matches pyproject before a run can use it.
         .run_commands(
-            "cd /build && UV_PROJECT_ENVIRONMENT=/usr/local uv sync --locked --inexact --extra train "
+            "cd /build && env -u UV_INDEX_URL -u UV_DEFAULT_INDEX -u UV_EXTRA_INDEX_URL -u PIP_INDEX_URL "
+            "UV_PROJECT_ENVIRONMENT=/usr/local uv sync --frozen --inexact --extra train "
             "--no-dev --no-install-project --compile-bytecode"
         )
         .env(
@@ -313,6 +323,10 @@ if modal is not None:
                 "HF_HOME": f"{CACHE_DIR}/huggingface",
                 "VLLM_CACHE_ROOT": f"{CACHE_DIR}/vllm",
                 "PYTHONUNBUFFERED": "1",
+                # FlashInfer's sampler compiles a CUDA kernel on first use, and this slim image has no nvcc. vLLM
+                # 0.32.0 warns that FlashInfer is disabled yet still called its sampler during warm-up, which crashed
+                # the first 0.8B run (2026-12-11). This keeps vLLM on its own PyTorch sampler.
+                "VLLM_USE_FLASHINFER_SAMPLER": "0",
                 "PYTHONPATH": REMOTE_ROOT,
             }
         )

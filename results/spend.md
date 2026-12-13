@@ -2,7 +2,7 @@
 
 Every dollar this project spends goes here, the day it is spent. The budget is $30–50 in total, covering cloud GPU time on Modal or RunPod and the API calls to frontier models in Phase 10. Nothing above $1 gets spent before the smoke test passes (gate G2), and every session gets an explicit go-ahead before it starts.
 
-**Spent so far: $0.00 of $30–50.**
+**Spent so far: about $1.05 of Modal credit (estimate; $0 cash), of $30–50.**
 
 ## Sessions
 
@@ -10,7 +10,9 @@ One line per cloud session or API batch. Dollars are the list price, even when M
 
 | Date | Platform and GPU | Minutes | Dollars | Purpose |
 |---|---|---|---|---|
-| | | | | No sessions yet |
+| 2026-12-11 | Modal, L4 | about 15 | about 0.25 (credit, estimate) | Step 3.2 test drive, 0.8B and 4B, stopped before finishing: 1 failed install, 1 failed engine start (FlashInfer sampler needs nvcc; fixed with VLLM_USE_FLASHINFER_SAMPLER=0), then stopped by hand. No answers saved. Dollars estimated from Modal list prices; check the dashboard. |
+| 2026-12-12 | Modal, L4 (0.8B, 2B, 4B) and L40S (9B) | about 34 | about 0.72 (credit, upper bound) | Step 3.2 test drive: 4 Qwen3.5 sizes, 50 dev questions each, thinking on and off. All finished. Results in results/zero_shot_test_drive.md. |
+| 2026-12-12 | Modal, L4 | about 5 | about 0.08 (credit, upper bound) | Step 3.2: 2B with thinking on at a 4,096-token cap, 50 dev questions. |
 
 ## Cost estimates
 

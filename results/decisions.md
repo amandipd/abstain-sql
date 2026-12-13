@@ -15,6 +15,8 @@ Every choice the write-up must justify goes here, dated, with the reason. The 9 
 - **Default:** allow reasoning, capped by the length limit, and read the last JSON object.
 - **Settled at:** step 4.1.
 - **Evidence to gather first:** step 3.2's trial run, with thinking on and off. For Qwen3.5-2B, allowing reasoning means turning thinking on, which is where its looping risk lives.
+- **Evidence (2026-12-12):** on 50 dev questions, the untrained 2B with thinking on never finished reasoning inside 1,024 tokens, and at 4,096 tokens still ran out of room on 78% of them, scoring 22% on answerable questions against 56% with thinking off at about 29 times the tokens (`results/zero_shot_test_drive.md`). The 4B and 9B finish thinking in about 270 tokens.
+- **Leaning:** thinking off (JSON only) for the 2B; to settle at step 4.1.
 - **Status:** open.
 
 ### D3: Which confidence signal decides when to answer
@@ -122,6 +124,14 @@ These were settled during Phase 0 and sit outside the plan's table.
 - **Why:** templates are free, deterministic, and contamination-free, and they give every column a role (category, number, date, name, link) that steps 1.3 to 1.5 need for filling data, writing questions, and removing columns. Variety comes from sampling 3 to 8 of each topic's 9 to 11 tables and from synonyms for table and column names; the 2 schemas per topic always use different table sets.
 - **Checks:** reviewing the first 10 schemas turned up a sampling bias against 3- and 4-table schemas and 2 mismatched name pairs, all fixed. A scripted scan of all 50 schemas for column names that match a table's unused synonym flagged 40 spots, nearly all normal usage ("appointments.visit_date"); 1 odd case was fixed.
 - **Revisit:** move to version 1 if the model's zero-shot results in step 3.2 suggest these schemas are too easy or too uniform.
+
+### A model-size ladder: Qwen3.5 0.8B, 2B, 4B, and 9B (2026-12-11)
+
+- **Choice:** Qwen3.5-2B stays the main model, and 3 more sizes of the same family join it: 0.8B, 4B, and 9B parameters (the numbers a model adjusts in training). All 4 sizes take the step 3.2 test drive and the step 3.3 "before" score. After the 2B passes gate G3 (no reward hacking), each extra size gets 2 training runs: the accuracy-only baseline and c = 1, 1 seed each.
+- **Why:** the 4 sizes come from one recipe (Qwen3.5 Small, released 2026-03-02), so size is the only thing that changes. The ladder answers 2 questions the 2B alone cannot: does training to decline help small models more or less than bigger ones, and does the certified error bound hold at every size. The 2026-12-11 novelty check found no paper that trains abstention with RL across 3 or more sizes (`reports/Abstain SQL novelty check.md`).
+- **Rejected:** full seeds and the whole c sweep at every size. That would multiply the matrix by 4.
+- **Cost:** the test drives cost little; the 9B needs a 48 GB card (an L40S, about $1.99 an hour at Modal's list price) because its weights alone take about 20 GB. The 6 extra training runs cost about $35 at the plan's central estimate, scaled by model size, and up to about $70 if runs are twice as slow; the user agreed to raise the budget for this. The smoke test (step 5.4) replaces these estimates.
+- **Revisit:** at step 5.4, with measured cost; and after gate G3, before any extra-size training.
 
 ### Splits: whole topics, energy held out (2026-12-11)
 

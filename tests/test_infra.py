@@ -228,3 +228,15 @@ def test_cost_estimate():
 
 def test_default_gpu_has_a_price():
     assert m.gpu_price_per_second(m.DEFAULT_GPU) is not None
+
+
+def test_lock_matches_pyproject():
+    """The cloud image installs uv.lock with --frozen, so the lock must agree with pyproject.toml here."""
+    import shutil
+    import subprocess
+
+    uv = shutil.which("uv")
+    if uv is None:
+        pytest.skip("uv not on PATH")
+    result = subprocess.run([uv, "lock", "--check"], cwd=Path(__file__).resolve().parent.parent, capture_output=True)
+    assert result.returncode == 0, result.stderr.decode(errors="replace")
