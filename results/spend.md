@@ -1,6 +1,6 @@
 # Spend log
 
-Every dollar this project spends goes here, the day it is spent. The core budget is $30–50 of cash, covering cloud GPU time on Modal or RunPod and the API calls to frontier models. The change of direction on 2026-12-13 (`results/decisions.md`) adds training for 2 more model sizes, extra seeds, and 3 frontier baselines; the estimates below include them. Nothing above $1 gets spent before the smoke test passes (gate G2), and every cloud session and API batch gets an explicit go-ahead before it starts.
+Every dollar this project spends goes here, the day it is spent. The core budget is $30–50 of cash, covering cloud GPU time on Modal or RunPod and the API calls to frontier models. The estimates below include training 3 model sizes, extra seeds, and 3 frontier baselines. Nothing above $1 gets spent before the smoke test passes (gate G2), and every cloud session and API batch gets an explicit go-ahead before it starts.
 
 **Spent so far: about $1.05 of Modal credit (estimate; $0 cash), against a $30–50 core cash budget.**
 

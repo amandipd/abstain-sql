@@ -8,8 +8,6 @@ The headline chart plots RS(c) across hill-climbing rounds; each round trains th
 
 Plain SQL accuracy is a race between labs. ReViSQL fine-tunes a 235-billion-parameter model to 92.96% on an expert-checked BIRD set ([arXiv:2603.20004](https://arxiv.org/abs/2603.20004)), while the best small RL-trained models still get 33 to 46% of BIRD dev wrong (54 to 67% execution accuracy: [SQL-R1](https://arxiv.org/abs/2504.08600), [SLM-SQL](https://arxiv.org/abs/2507.22478)). Declining is where frontier models are weak: by default they flag only 26 to 49% of flawed SQL questions ([PremiseSQL](https://arxiv.org/abs/2610.22158)), reasoning training cuts declining by about 24% on average ([AbstentionBench](https://arxiv.org/abs/2506.09038)), and no 2026 frontier model has published RS(c) numbers. A small budget cannot reach the accuracy race; it can reach that gap.
 
-I set this question on 2026-12-13. Before that, the certificate was the headline; sections and rows that changed that day carry the date.
-
 This document lists every explicit choice in that experiment: what I picked, what I rejected, why, and the paper or measurement behind it. Each choice carries a status:
 
 - **Built:** the code exists and its tests pass.
@@ -41,27 +39,27 @@ The step-by-step plan is [plan.md](../plan.md); the dated decision log is [resul
 
 | Area | Choice | Main reason | Status |
 |---|---|---|---|
-| Question | How far reward training lifts a small open model's reliability, RS(c), and whether it beats GPT, Claude, and Gemini | Frontier models flag few flawed SQL questions and publish no RS(c); plain accuracy is a lab race | Settled; changed 2026-12-13 |
-| Headline chart | RS(c) across hill-climbing rounds for 0.8B, 2B, and 4B, with flat lines for frontier models and for declining everything, at several c | A trained model must clear both bars: at a high penalty, declining everything already beats most models | Settled; new 2026-12-13 |
-| Claim | A combination with careful measurement, not a new method | Every piece has an owner; nobody has published or released the combination | Settled; changed 2026-12-13; rechecked at gate G5 |
-| Models | Train Qwen3.5-0.8B, 2B (main), and 4B; 9B as an untrained reference; SmolLM3-3B as the 2B's fallback | The 2B has room to improve on both answering and declining; the 9B is near the ceiling; larger sizes cost too much | Settled; changed 2026-12-13 (D5 covers the fallback) |
+| Question | How far reward training lifts a small open model's reliability, RS(c), and whether it beats GPT, Claude, and Gemini | Frontier models flag few flawed SQL questions and publish no RS(c); plain accuracy is a lab race | Settled |
+| Headline chart | RS(c) across hill-climbing rounds for 0.8B, 2B, and 4B, with flat lines for frontier models and for declining everything, at several c | A trained model must clear both bars: at a high penalty, declining everything already beats most models | Settled |
+| Claim | A combination with careful measurement, not a new method | Every piece has an owner; nobody has published or released the combination | Settled; rechecked at gate G5 |
+| Models | Train Qwen3.5-0.8B, 2B (main), and 4B; 9B as an untrained reference; SmolLM3-3B as the 2B's fallback | The 2B has room to improve on both answering and declining; the 9B is near the ceiling; larger sizes cost too much | Settled (D5 covers the fallback) |
 | Thinking | Off: the JSON answer only, for every trained size | With thinking on, the 2B ran out of room on 78% of questions at 4,096 tokens and got 22% of answerable questions right, against 56% with it off | Settled 2026-12-13 (D2) |
 | Training | GRPO in TRL, with LoRA and vLLM on 1 GPU | The standard method for RL text-to-SQL; fits a $30–50 budget | Settled; versions pinned; TRL and PEFT upgrade due before training (2026-12-13) |
-| Reward | +1 right, 0 for declining, −c wrong, with c of 0.5, 1, and 4 | The simplest reward is the hardest to game; c sets how sure the model must be before it answers | Settled; per-c logging and 1 check run added 2026-12-13 |
-| Hill-climbing | A difficulty filter, then up to 3 rounds of harder template families aimed at the failures found on dev | A question every sample gets right, or every sample gets wrong, teaches GRPO nothing | Settled; new 2026-12-13; D10 open |
+| Reward | +1 right, 0 for declining, −c wrong, with c of 0.5, 1, and 4 | The simplest reward is the hardest to game; c sets how sure the model must be before it answers | Settled |
+| Hill-climbing | A difficulty filter, then up to 3 rounds of harder template families aimed at the failures found on dev | A question every sample gets right, or every sample gets wrong, teaches GRPO nothing | Settled; D10 open |
 | Answer format | One JSON object: `sql`, `abstain`, `reason` | A new vocabulary token would cost memory and break the LoRA tooling | Built |
 | Training data | Synthetic: 480 database designs, 13,440 questions | The only way to get questions to decline for training, free of benchmark leakage | Built |
 | Correctness | The answer must match the gold answer on all 5 filled copies, under 7 written comparison rules | A wrong query can match 1 database by luck | Built: `checker/testsuite.py` |
 | Mix | About 70% answerable, 30% to decline | More declines teach the model to decline everything | Built: 71.4% |
 | Splits | Whole topics go to one split; the energy family is held out of all of them | Designs within a topic are near-copies; energy is farthest from every outside test set | Built: 4,480 train, 2,240 each for dev, calibration, test, and held out |
-| Metrics | TrustSQL's RS(c) first; then coverage, error rate on answered questions, the risk–coverage curve, AURC | RS(c) is the score the headline compares; the rest show how a model earns it | Built; order changed 2026-12-13 |
-| Baselines | Declining everything; the untrained sizes; accuracy-only GRPO plus a cutoff; 3 frontier models; the Halo 4B model; BAR-SQL if its weights exist | Each answers one question a reviewer will ask | Settled; changed 2026-12-13 |
-| Outside tests | TrustSQL, EHRSQL, and ABISS for reliability; BIRD dev for plain accuracy | My own templates must not be the only test | Settled; changed 2026-12-13 |
-| Guarantee | Learn-then-Test, error cap α of 0.05, 0.1, and 0.2, failure chance δ of 0.05; the final check on trained models | It bounds the error rate on answered questions; conformal risk control does not | Settled: Phase 8; role changed 2026-12-13 |
+| Metrics | TrustSQL's RS(c) first; then coverage, error rate on answered questions, the risk–coverage curve, AURC | RS(c) is the score the headline compares; the rest show how a model earns it | Built |
+| Baselines | Declining everything; the untrained sizes; accuracy-only GRPO plus a cutoff; 3 frontier models; the Halo 4B model; BAR-SQL if its weights exist | Each answers one question a reviewer will ask | Settled |
+| Outside tests | TrustSQL, EHRSQL, and ABISS for reliability; BIRD dev for plain accuracy | My own templates must not be the only test | Settled |
+| Guarantee | Learn-then-Test, error cap α of 0.05, 0.1, and 0.2, failure chance δ of 0.05; the final check on trained models | It bounds the error rate on answered questions; conformal risk control does not | Settled: Phase 8 |
 | Confidence signal | Whichever candidate scores the lowest AURC on the dev split | Choosing on calibration data would void the guarantee | Default (D3) |
-| Shift test | Calibrate on one subject family, test on another; a final check | The guarantee assumes no shift; nobody has measured this for SQL | Settled: Phase 9; role changed 2026-12-13 |
-| Statistics | Bootstrap intervals over questions and seeds; paired comparisons; at least 3 seeds for the 2B | Decline behavior differs a lot between RL runs that differ only in seed | Built; seeds changed 2026-12-13 |
-| Budget | $30–50 cash as the core; about $30–60 more for 3 frontier baselines; GPU time mostly inside Modal's $30 monthly credit | Every figure is an estimate until the smoke test | Settled; changed 2026-12-13; about $1.05 of Modal credit and $0 cash spent |
+| Shift test | Calibrate on one subject family, test on another; a final check | The guarantee assumes no shift; nobody has measured this for SQL | Settled: Phase 9 |
+| Statistics | Bootstrap intervals over questions and seeds; paired comparisons; at least 3 seeds for the 2B | Decline behavior differs a lot between RL runs that differ only in seed | Built |
+| Budget | $30–50 cash as the core; about $30–60 more for 3 frontier baselines; GPU time mostly inside Modal's $30 monthly credit | Every figure is an estimate until the smoke test | Settled; about $1.05 of Modal credit and $0 cash spent |
 
 ---
 
@@ -121,7 +119,7 @@ TAPS ([arXiv:2610.16318](https://arxiv.org/abs/2610.16318)) also contests the pr
 
 ### 2.1 Train Qwen3.5 0.8B, 2B, and 4B; keep the 9B untrained
 
-**Choice** (changed 2026-12-13). I train 3 sizes of one family: Qwen3.5-0.8B, Qwen3.5-2B ([model card](https://huggingface.co/Qwen/Qwen3.5-2B)), the main model, and Qwen3.5-4B ([model card](https://huggingface.co/Qwen/Qwen3.5-4B)). Qwen3.5-9B stays an untrained reference. SmolLM3-3B ([model card](https://huggingface.co/HuggingFaceTB/SmolLM3-3B)) stays the fallback if the 2B fails the smoke test. I rejected Gemma 4 E2B as a control: it has 2.3B effective parameters but 5.1B in memory, so it trains like a 5B model.
+**Choice.** I train 3 sizes of one family: Qwen3.5-0.8B, Qwen3.5-2B ([model card](https://huggingface.co/Qwen/Qwen3.5-2B)), the main model, and Qwen3.5-4B ([model card](https://huggingface.co/Qwen/Qwen3.5-4B)). Qwen3.5-9B stays an untrained reference. SmolLM3-3B ([model card](https://huggingface.co/HuggingFaceTB/SmolLM3-3B)) stays the fallback if the 2B fails the smoke test. I rejected Gemma 4 E2B as a control: it has 2.3B effective parameters but 5.1B in memory, so it trains like a 5B model.
 
 **Why these sizes.** The step 3.2 test drive ran the 4 untrained sizes on 50 dev questions with thinking off ([results/zero_shot_test_drive.md](../results/zero_shot_test_drive.md)). The 0.8B and 2B got 47% and 56% of answerable questions right and declined 7% of the questions they should have declined. The 4B and 9B both got 94% right and declined 71% and 100%. So the 2B has room to improve on both answering and declining, which makes it the main model. The 0.8B tests whether reward training can teach declining to a model that almost never declines. The 4B tests the top of the affordable range. The 9B answered 34 of 36 answerable questions right and declined all 14 it should, so it shows the ceiling on the current data rather than a training target. These rates come from 50 questions, so the 9B's true miss rate could sit anywhere from under 1% to about 19%; step 3.3 reruns the 4 sizes on at least 200 dev questions, balanced across SQL types, before any training.
 
@@ -422,7 +420,7 @@ Ambiguity benchmarks AmbiQT ([arXiv:2310.13659](https://arxiv.org/abs/2310.13659
 
 ## 5. Hill-climbing rounds and the difficulty filter
 
-Added 2026-12-13. This section replaces the fixed run matrix as the core of training. Instead of 8 runs on one fixed dataset, each model climbs in rounds, and each round's new questions aim at what the last round still got wrong.
+Each model climbs in rounds, and each round's new questions aim at what the last round still got wrong.
 
 ### 5.1 The difficulty filter
 
@@ -674,7 +672,7 @@ Since 2026-12-13 this is the second final check on the trained models: after the
 
 ### 11.1 Baselines
 
-**Choice** (changed 2026-12-13). Every baseline is graded by the same checker and scored with the same RS(c):
+**Choice.** Every baseline is graded by the same checker and scored with the same RS(c):
 
 - **Decline everything,** and **answer everything** with the untrained model prompted to answer.
 - **Prompted declining:** the untrained 0.8B, 2B, 4B, and 9B with the same prompt and its decline option. The anchor: frontier models told they will be penalized for errors still "typically abstain less than 1% of the time", with error rates above 10% (Reinforced Hesitation).
@@ -717,17 +715,17 @@ Untrained baselines get 2 or 3 wordings each, chosen on dev, so a weak prompt ca
 - **Intervals over seeds and questions together,** with one shared question draw for all seeds: the Multi-Bootstrap ([Sellam et al., 2022](https://arxiv.org/abs/2106.16163)).
 - **Paired bootstrap comparisons** on the same questions ([Koehn, 2004](https://aclanthology.org/W04-3250/); [Berg-Kirkpatrick et al., 2012](https://aclanthology.org/D12-1091/)), which closes the gap REPORT.md flagged.
 
-**Seeds** (changed 2026-12-13). The 2B runs at least 3 seeds, a seed being the random starting point of a run, at the main c. The 0.8B and 4B run 1 seed each unless the budget allows more. I report every seed, their mean, and their spread, for decline rates as well as RS(c). The interquartile mean the rliable playbook recommends ([arXiv:2108.13264](https://arxiv.org/abs/2108.13264)) trims the top and bottom quarter of runs, which leaves little to trim at 3 seeds, so I use it only if more seeds fit the budget.
+**Seeds**. The 2B runs at least 3 seeds, a seed being the random starting point of a run, at the main c. The 0.8B and 4B run 1 seed each unless the budget allows more. I report every seed, their mean, and their spread, for decline rates as well as RS(c). The interquartile mean the rliable playbook recommends ([arXiv:2108.13264](https://arxiv.org/abs/2108.13264)) trims the top and bottom quarter of runs, which leaves little to trim at 3 seeds, so I use it only if more seeds fit the budget.
 
 **Why.** Every seed answers the same test questions, so drawing separate questions per seed would make intervals about √(number of seeds) too narrow. A paired comparison removes the noise of which questions happened to be drawn, so it detects smaller real differences. 3 seeds for the 2B, up from the 2 I first planned, because decline behavior is unstable across reward-training runs: "Failure Disclosure Is Unstable Under RL" ([OpenReview](https://openreview.net/forum?id=uYoWwqqa1f)) found that repeated runs reach similar accuracy but differ a lot in whether the model admits failure, and Rai et al. ([arXiv:2611.34363](https://arxiv.org/abs/2611.34363)) found 1 seed reversing a result. The 0.8B and 4B get 1 seed because the size trend, not each size's exact score, is what they add.
 
-**Status:** built; seed counts changed 2026-12-13.
+**Status:** built.
 
 ---
 
 ## 13. Budget
 
-**Choice** (changed 2026-12-13). $30–50 of cash stays the core budget, on Modal (whose Starter plan includes $30 of credit a month) or RunPod. Nothing over $1 is spent before the 20-step smoke test, which costs at most about $0.60. The new direction adds estimated costs on top of the core:
+**Choice.** $30–50 of cash stays the core budget, on Modal (whose Starter plan includes $30 of credit a month) or RunPod. Nothing over $1 is spent before the 20-step smoke test, which costs at most about $0.60. Estimated costs on top of the core:
 
 | Item | Estimate | Paid from |
 |---|---|---|
@@ -736,9 +734,7 @@ Untrained baselines get 2 or 3 wordings each, chosen on dev, so a weak prompt ca
 | 3 frontier baselines, batch pricing, reasoning off | About $30 to $60 in all | Cash |
 | Step 3.3: the 4 sizes on at least 200 dev questions | About $1 to $3 | Modal credit |
 
-**Why.** Every throughput figure is an estimate: no published benchmark measures GRPO with LoRA and vLLM on a 2B model on one GPU, so the smoke test measures seconds per step before any matrix starts. Most GPU time should fall inside Modal's $30 monthly credit. Every cloud session and every API batch still needs an explicit go-ahead and a line in the spend log.
-
-**Before 2026-12-13** the plan was a fixed 8-run matrix on the 2B: 1 accuracy-only run, c of 0.5, 1, and 4 with 2 seeds each, and an optional control run, about $16–36 with overhead. The rounds and the size ladder replace it.
+**Why.** Every throughput figure is an estimate: no published benchmark measures GRPO with LoRA and vLLM on a 2B model on one GPU, so the smoke test measures seconds per step before any round starts. Most GPU time should fall inside Modal's $30 monthly credit. Every cloud session and every API batch still needs an explicit go-ahead and a line in the spend log.
 
 **Status:** settled; about $1.05 of Modal credit and $0 cash spent ([results/spend.md](../results/spend.md)). Modal's academic program ($10,000 to $20,000; its 2 pages disagree) is open only to graduate students, postdocs, and professors; Tinker offers $250 per student.
 

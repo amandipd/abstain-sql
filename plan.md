@@ -2,17 +2,10 @@
 
 The finished project is one chart. It plots reliability, TrustSQL's RS(c) score (+1 for a right answer or a right decline, −c for a wrong answer, where the penalty c says how much a wrong answer costs), across hill-climbing rounds of reward training: each round trains the model, finds where it still fails, and adds harder practice questions aimed there. The chart has one line per trained model, Qwen3.5 at 0.8B, 2B, and 4B parameters (the numbers a model adjusts in training), and flat lines for 3 frontier models (the strongest closed models: Claude, GPT, and Gemini) and for the policy that declines every question. It repeats at several values of c. It answers one question: how far can reward training push a small open model's reliability on text-to-SQL, and can it beat the frontier there? A statistical certificate on each trained model's error rate stays as the final check rather than the headline. Every step below exists to produce that chart honestly.
 
-This file replaces the original research brief, which stays in git history (commit `1eb6f56`). The direction changed on 2026-12-13, from one 2B model with a certificate to the chart above; the next section says why, and the 4 reports in `reports/` hold the citations. The evidence behind the earlier decisions lives in [research/REPORT.md](research/REPORT.md). This file says what to do, in what order, and how to know each step is done.
-
-## Why the direction changed
-
-- **I cannot afford large models, and the closed ones can barely be trained.** OpenAI's self-serve fine-tuning closes on 15 December 2026; no Claude model can be fine-tuned; Gemini offers fine-tuning only as a preview. The strongest closed models also return no log-probabilities (the model's own probability for the words it wrote), which the certificate needs. A small open model is the only kind I can train, certify, and release.
-- **Plain SQL accuracy is a lab race; reliability is where frontier models are weak.** ReViSQL fine-tunes a 235-billion-parameter model, and Arctic-Text2SQL-R1 a 32B one. Declining is different: prompted normally, frontier models catch only 0.26 to 0.49 of flawed questions (PremiseSQL), reasoning training cuts declining by about 24% (AbstentionBench), and no 2026 frontier model has a published RS(c) score. That gap is one a small model can contest.
-- **The test drive left room to climb.** On 50 dev questions with thinking off, the untrained 0.8B, 2B, 4B, and 9B answered 47%, 56%, 94%, and 94% of answerable questions right, and declined 7%, 7%, 71%, and 100% of the questions they should decline (step 3.2). The 2B has room on both; the 9B sits near the ceiling of the current data, so harder questions come next.
+This file replaces the original research brief, which stays in git history (commit `1eb6f56`). The reasons and sources behind each choice are in [research/SPEC.md](research/SPEC.md), the reports in `reports/`, and [research/REPORT.md](research/REPORT.md). This file says what to do, in what order, and how to know each step is done.
 
 ## Ground rules
 
-These carry over from the brief; the budget and the timeline changed on 2026-12-13.
 
 - **No training on the laptop.** It is a Windows 11 machine with an Intel Core Ultra 9 185H, 16 GB of shared RAM, an Intel Arc integrated GPU, and no NVIDIA GPU. Local work is limited to data generation, the execution checker, analysis, and running GGUF models (model files compressed for local inference) through llama.cpp's Vulkan backend.
 - **The $30–50 cash budget stands as the core.** It pays for cloud GPU time on Modal (the Starter plan includes $30 a month of free credit) or RunPod (an A100 80GB costs $1.79/hr on Secure Cloud, as of 2026-11-04). On top of the core sit estimated adds: training the 0.8B and 4B, the extra seeds, and the frontier baselines (about $30 to $60 for 3 models). Most GPU time should fall within Modal's monthly credit, which has paid for every GPU minute so far. Nothing above $1 in cash gets spent before the smoke-test gate. Every cloud session and every API batch gets an explicit go-ahead before it starts, and its cost goes in the spend log the day it runs. Spent so far: about $1.05 of Modal credit, $0 cash.
@@ -221,7 +214,7 @@ Week of 21 December 2026. Cost: about $6 (estimate).
 
 Weeks of 28 December 2026 to 25 January 2027. Cost: about $30 for the 2B's round 0 and 3 more rounds, about $10 for its seeds, and about $25 for the 0.8B and 4B (estimates at $2.45 per 300-step 2B run, scaled by model size; step 5.4 replaces them), plus about $5 to $15 of credit for generation.
 
-This phase replaces the fixed run matrix of 8 runs. Each round trains, scores on dev, finds where the model fails, adds harder questions aimed at those failures, and trains again. The round is the chart's x-axis.
+Each round trains, scores on dev, finds where the model fails, adds harder questions aimed at those failures, and trains again. The round is the chart's x-axis.
 
 - [ ] **7.1 Finish round 0: the penalty sweep.** Train the 2B at c = 0.5 and c = 4 on the round-0 data (step 6.1 already ran c = 1), plus one run at c = 4 with `scale_rewards=True` ([the reward](#the-reward)). Log the decline rate per c and the share of groups where all 8 answers decline. Score each on dev through step 7.4. Settle decision D14, the main c.
 - [ ] **7.2 Find where each round fails.** On dev, break every failure down by template family, SQL shape, and decline subtype, and by kind: a wrong answer, a missed decline, or a needless decline on an answerable question. Write `results/rounds/round_N.md` with the counts and 5 sampled failures from each of the largest groups. Those groups choose the next round's families.
@@ -388,7 +381,7 @@ abstain-sql/
   plan.md                    # this file
   pyproject.toml             # pinned versions
   uv.lock                    # exact versions of every package, for laptop and GPU alike
-  reports/                   # the 2026-12-13 reports behind the new direction
+  reports/                   # research reports: novelty checks and model choices
   research/
     REPORT.md                # findings, novelty table, cost model
     SPEC.md                  # every experimental choice and why
