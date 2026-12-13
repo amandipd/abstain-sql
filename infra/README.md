@@ -2,13 +2,16 @@
 
 The laptop has no NVIDIA GPU, so every model run happens on Modal, a service that rents GPUs by the second and runs a Python function on them. I wrote `modal_app.py` to do one thing: run a repo command on a cloud GPU and copy its output files back to `runs/` on the laptop. Grading stays on the laptop, where the filled `.sqlite` copies live.
 
+It works. On 2026-12-12 it ran the step 3.2 test drive: 4 Qwen3.5 sizes (0.8B, 2B, 4B, 9B), 50 dev questions each, thinking on and off, and every run finished. Getting there took 3 fixes on 2026-12-11, each described below where it lives.
+
 ## What it does
 
-1. **Builds an upload bundle.** It copies the repo's Python packages (`data`, `checker`, `eval`, `train`, `calib`) plus the data the generator reads: `questions.jsonl`, `schemas.json`, `splits.json`, and every schema's `schema.json`. It never copies a `.sqlite` file, `data/external`, or `data/extra_copies`. The bundle is staged in `runs/_modal_bundle/` and is about 15 MB in 530 files, against about 500 MB for `data/instances` as a whole.
-2. **Builds the image** (the container's operating system plus installed packages) from `uv.lock`. `uv sync --locked --extra train` installs exactly the versions the laptop locked: vLLM 0.32.0, torch 2.13.0, transformers 5.19.0, TRL 1.17.1, PEFT 0.21.2. It refuses to run if `pyproject.toml` and `uv.lock` disagree, so the cloud cannot drift from the lock. Python is 3.12, matching `requires-python`. Modal caches the image, so only the first run pays the build.
-3. **Mounts 2 volumes** (Modal's persistent disks, which outlive a container): `abstain-sql-hf-cache` holds the downloaded model weights, so a re-run skips the download; `abstain-sql-outputs` holds every output file.
-4. **Runs the command** on 1 GPU, then returns the output JSONL and its `.meta.json` to `runs/zero_shot/`.
-5. **Prints an estimated cost** at list price. It writes nothing to `results/spend.md`; I log the real figure there by hand.
+1. **Builds an upload bundle.** It copies the repo's Python packages (`data`, `checker`, `eval`, `train`, `calib`) plus the data the generator reads: `questions.jsonl`, `schemas.json`, `splits.json`, and every schema's `schema.json`. It never copies a `.sqlite` file, `data/external`, or `data/extra_copies`. The bundle is about 15 MB in 530 files, against about 500 MB for `data/instances` as a whole. Each launch stages its own copy in `runs/_modal_bundle_<process id>/` and deletes it when the launch exits. On 2026-12-11, 2 launches running side by side shared one folder, and each one's clean-up deleted files the other was still reading; a folder per launch ends that.
+2. **Builds the image** (the container's operating system plus installed packages) from `uv.lock` with `uv sync --frozen --inexact --extra train`. `--frozen` installs exactly the versions the laptop locked, without re-resolving: vLLM 0.32.0, torch 2.13.0, transformers 5.19.0, TRL 1.17.1, PEFT 0.21.2. I first used `--locked`, which refuses to run if `pyproject.toml` and `uv.lock` disagree. It failed on 2026-12-11 with "lockfile needs to be updated", although `uv lock --check` passes on the laptop: Modal's base image points package installers at its own mirror (a copy of the Python package index), so the check compared the lock against a different index. The command now also unsets the mirror's settings. `--frozen` skips the agreement check, so `tests/test_infra.py` makes it instead: the lock must match `pyproject.toml` before a run can use it. `--inexact` keeps the packages Modal's own client needs. The image also installs gcc and g++, because Triton (the compiler behind many GPU kernels) builds small C helpers the first time a kernel runs. Python is 3.12, matching `requires-python`. Modal caches the image, so only the first run pays the build.
+3. **Turns off FlashInfer's sampler** with `VLLM_USE_FLASHINFER_SAMPLER=0`. FlashInfer is a library of fast GPU kernels; its sampler, the code that picks each next token, compiles a CUDA kernel on first use, and the slim image has no nvcc, NVIDIA's CUDA compiler. vLLM 0.32.0 logged that FlashInfer was disabled yet still called its sampler during warm-up, which crashed the first 0.8B run on 2026-12-11. The setting keeps vLLM on its own PyTorch sampler.
+4. **Mounts 2 volumes** (Modal's persistent disks, which outlive a container): `abstain-sql-hf-cache` holds the downloaded model weights, so a re-run skips the download; `abstain-sql-outputs` holds every output file.
+5. **Runs the command** on 1 GPU, then returns the output JSONL and its `.meta.json` to `runs/zero_shot/`.
+6. **Prints an estimated cost** at list price. It writes nothing to `results/spend.md`; I log the real figure there by hand.
 
 Training (plan step 4.6) reuses the same image, volumes, and `run_jobs` function; a train entrypoint only needs to build a different command and collect a different output folder. That entrypoint is not written yet, because `train/grpo_train.py` has no command line yet.
 
@@ -18,37 +21,47 @@ The plan's ground rules apply to every run of this file: each cloud session gets
 
 ## Install and log in
 
-`modal` is not in `pyproject.toml`, so the locked environment and CI never pull it. I install it into the laptop's virtual environment by hand:
+`modal` is not in `pyproject.toml`, so the locked environment and CI never pull it. I install it into the laptop's virtual environment by hand, then log in through that environment's Python:
 
     uv pip install modal
-    uv run modal setup
+    .venv\Scripts\python.exe -m modal setup
 
-`modal setup` opens a browser to log in and saves a token in `~/.modal.toml`. Qwen models are public, so no Hugging Face token is needed. For a gated model, I store the token as a Modal secret (an encrypted value Modal injects as an environment variable) and name it before running:
+I run Modal as a Python module (`python -m modal`) rather than through the `modal.exe` launcher, for the same reason the tests run as `python -m pytest`: Windows can block the small launcher programs in `.venv\Scripts`. `modal setup` opens a browser to log in and saves a token in `~/.modal.toml`. Qwen models are public, so no Hugging Face token is needed. For a gated model, I store the token as a Modal secret (an encrypted value Modal injects as an environment variable) and name it before running:
 
-    uv run modal secret create huggingface HF_TOKEN=<token>
+    .venv\Scripts\python.exe -m modal secret create huggingface HF_TOKEN=<token>
     export ABSTAIN_SQL_HF_SECRET=huggingface
 
 ## Commands
 
-All from the repo root. The step 3.2 spike, both thinking settings in one container, 50 dev questions each:
+All from the repo root, where `python` is the virtual environment's Python (`.venv\Scripts\python.exe` on the laptop). The step 3.2 test drive, both thinking settings in one container, 50 dev questions each:
 
-    uv run modal run infra/modal_app.py::zero_shot --model Qwen/Qwen3.5-2B --thinking both --n 50 --split dev
+    python -m modal run infra/modal_app.py::zero_shot --model Qwen/Qwen3.5-2B --thinking both --n 50 --split dev
 
-One setting only:
+Thinking off only, the setting every trained model uses:
 
-    uv run modal run infra/modal_app.py::zero_shot --model Qwen/Qwen3.5-2B --thinking on --n 50 --split dev
+    python -m modal run infra/modal_app.py::zero_shot --model Qwen/Qwen3.5-2B --thinking off --n 50 --split dev
 
-The outputs land in `runs/zero_shot/`, named `<model>__<split>-n<count>__think-<on|off>.jsonl`, for example `Qwen3.5-2B__dev-n50__think-on.jsonl`. The split and count are in the name, so a 50-question spike never overwrites a full run.
+The 9B needs a 48 GB card (see below):
+
+    python -m modal run infra/modal_app.py::zero_shot --model Qwen/Qwen3.5-9B --thinking off --n 50 --split dev --gpu L40S
+
+The outputs land in `runs/zero_shot/`, named `<model>__<split>-n<count>__think-<on|off>.jsonl`, for example `Qwen3.5-2B__dev-n50__think-off.jsonl`. The split and count are in the name, so a 50-question run never overwrites a full one. The token cap is not in the name, so a rerun at another cap does overwrite; for the 2B's 4,096-token rerun I renamed the files by hand (`think-on-cap1024`, `think-on-cap4096`). Grading then runs on the laptop:
+
+    uv run python -m eval.grade runs/zero_shot/Qwen3.5-2B__dev-n50__think-off.jsonl
 
 Other options, all passed through to `eval/generate.py`: `--max-tokens` (default 1024), `--samples` (default 1), `--temperature`, `--seed`, `--gpu-memory-utilization`, `--max-model-len`, `--lora` (a path inside the container, such as a checkpoint on the outputs volume), and `--questions` (a local file, uploaded for the run; it replaces `--split`, since the generator takes one or the other). `--n 0` runs the whole split. `--extra "..."` passes any further generator flag. `--gpu` picks the GPU and `--timeout-minutes` caps the run (default 60); Modal kills the container at the cap, so a hung job cannot run up the bill.
 
+`--lora` does not work yet for Qwen3.5. vLLM 0.32.0 silently ignores a LoRA adapter (small trainable add-on weights) on dense Qwen3.5 models (vLLM issue #49354, fixed after 0.32.1rc0), so the answers would come from the untrained model with no error. Until the library upgrade, a trained adapter gets merged into the model first and passed as `--model`.
+
 The tests cover the pure helpers only and need no Modal account:
 
-    uv run pytest tests/test_infra.py
+    uv run python -m pytest tests/test_infra.py
 
-## GPU and expected cost
+## GPU and measured cost
 
-The default GPU is the L4, which has 24 GB of memory. Qwen3.5-2B in bf16 (16-bit numbers, the format the model ships in) needs about 5 GB for its weights, so 24 GB leaves plenty for the KV cache, the memory vLLM keeps for tokens already generated. The L4 is the cheapest 24 GB card Modal lists that supports bf16. The T4 is cheaper but has 16 GB and no bf16 support.
+The default GPU is the L4, which has 24 GB of memory. Qwen3.5-2B in bf16 (16-bit numbers, the format the model ships in) needs about 5 GB for its weights, so 24 GB leaves plenty for the KV cache, the memory vLLM keeps for tokens already generated. The L4 is the cheapest 24 GB card Modal lists that supports bf16. The T4 is cheaper but has 16 GB and no bf16 support. The 0.8B, 2B, and 4B all ran on the L4.
+
+The 9B needs `--gpu L40S`. Its weights alone take about 20 GB in bf16, which would leave a 24 GB L4 almost nothing for the KV cache. The L40S has 48 GB and costs about 2.7 times as much per hour.
 
 Modal list prices, from https://modal.com/pricing, read 2026-12-11, per second and converted to per hour:
 
@@ -57,19 +70,33 @@ Modal list prices, from https://modal.com/pricing, read 2026-12-11, per second a
 | T4 | 16 GB | $0.54 |
 | L4 (default) | 24 GB | $0.74 |
 | A10 (`--gpu A10G`) | 24 GB | $0.99 |
-| L40S | 48 GB | $1.99 |
+| L40S (for the 9B) | 48 GB | $1.99 |
 | A100 80 GB | 80 GB | $2.69 |
 
 Modal also bills the CPU and memory a container reserves: $0.0000131 per core-second and $0.00000222 per GiB-second. The function reserves 2 cores and 16 GiB, which adds about $0.22 per hour, so the L4 costs about $0.96 per hour in all.
 
-The spike's cost is an estimate, not a measurement. The first run downloads the model (about 5 GB) and builds the image; each thinking setting then loads vLLM (a few minutes) and generates 50 answers of up to 1,024 tokens (about a minute). I expect 10 to 20 minutes of container time, about $0.16 to $0.32 at list price, and $0 in cash while Modal's $30 monthly credit covers it.
+What the step 3.2 runs cost on 2026-12-12, at list price. Each run produced 100 answers: 50 questions with thinking on and 50 with it off, capped at 1,024 tokens (the word pieces a model writes). Each figure is an upper bound, taken from the wall clock of the whole call, which also counts container start:
 
-The script prints 2 estimates at the end: one from the time measured inside the container, and one from the wall clock of the whole call, which also counts container start and is an upper bound. Neither replaces the dashboard figure that goes in the spend log.
+| Model | GPU | Cost of 100 answers |
+|---|---|---|
+| Qwen3.5-0.8B | L4 | about $0.10 |
+| Qwen3.5-2B | L4 | about $0.15 |
+| Qwen3.5-4B | L4 | about $0.16 |
+| Qwen3.5-9B | L40S | about $0.32 |
 
-## Unverified
+That is about $0.72 for the 4 runs. The 2B's rerun with thinking on at 4,096 tokens added about $0.08 for 50 answers, and the failed and stopped runs of 2026-12-11 about $0.25. All of it came out of Modal's monthly credit: about $1.05 so far, $0 in cash. Most of each run's time is starting the container and loading the model; generating the answers themselves took 12 seconds for the 9B with thinking off and about 2 minutes for the 2B's 4,096-token rerun.
 
-- The Modal calls in `modal_app.py` follow Modal's documented API as I know it, but I have not run them: `Image.add_local_file(copy=True)`, `Image.add_local_dir`, `Function.with_options(gpu=..., timeout=...)`, `modal.is_local()`, and `Volume.commit()`. The first run is also the first test. UNVERIFIED.
-- Whether Modal's `gpu` argument still takes `"A10G"`, or now takes `"A10"` as the pricing page names it. UNVERIFIED.
-- The torch 2.13.0 build in `uv.lock` uses CUDA 13 libraries. Whether Modal's GPU drivers support CUDA 13 is UNVERIFIED; the first run shows it.
-- Installing the lock into the image's system Python with `--inexact` keeps Modal's own client packages, but a pin in `uv.lock` could still replace a version that client needs. UNVERIFIED.
+The script prints 2 estimates at the end: one from the time measured inside the container, and one from the wall clock of the whole call, which is an upper bound. Neither replaces the dashboard figure that goes in the spend log.
+
+## What the first runs confirmed, and what is still open
+
+The 2026-12-12 runs settled 3 things I could not check before:
+
+- The Modal calls in `modal_app.py` work as written: `Image.add_local_file(copy=True)`, `Image.add_local_dir`, `Function.with_options(gpu=..., timeout=...)`, `modal.is_local()`, and `Volume.commit()`.
+- The torch 2.13.0 build in `uv.lock`, which uses CUDA 13 libraries, runs on Modal's L4 and L40S drivers.
+- Installing the lock into the image's system Python with `--inexact` leaves Modal's own client working.
+
+Still open:
+
+- Whether Modal's `gpu` argument still takes `"A10G"`, or now takes `"A10"` as the pricing page names it. No run has used an A10. UNVERIFIED.
 - Whether building the image is billed. UNVERIFIED.

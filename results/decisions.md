@@ -1,6 +1,6 @@
 # Decision log
 
-Every choice the write-up must justify goes here, dated, with the reason. The 9 open decisions come from the table in [plan.md](../plan.md#open-decisions). Each has a default, so no step waits on one; when a decision is settled, its entry gains the date, the choice, and why.
+Every choice the write-up must justify goes here, dated, with the reason. The 13 open decisions are D1 and D3 to D9, from the table in [plan.md](../plan.md#open-decisions), and D10 to D14, from the change of direction on 2026-12-13. Each has a default, so no step waits on one; when a decision is settled, its entry moves to "Settled so far" with the date, the choice, and why, and keeps its ID in the heading. D2 is settled.
 
 ## Open decisions
 
@@ -8,15 +8,6 @@ Every choice the write-up must justify goes here, dated, with the reason. The 9 
 
 - **Default:** +1, so the training reward equals TrustSQL's Reliability Score, RS(c), question by question. The alternative is the original brief's literal 0.
 - **Settled at:** step 4.1.
-- **Status:** open.
-
-### D2: Reasoning before the JSON answer, or the JSON answer only
-
-- **Default:** allow reasoning, capped by the length limit, and read the last JSON object.
-- **Settled at:** step 4.1.
-- **Evidence to gather first:** step 3.2's trial run, with thinking on and off. For Qwen3.5-2B, allowing reasoning means turning thinking on, which is where its looping risk lives.
-- **Evidence (2026-12-12):** on 50 dev questions, the untrained 2B with thinking on never finished reasoning inside 1,024 tokens, and at 4,096 tokens still ran out of room on 78% of them, scoring 22% on answerable questions against 56% with thinking off at about 29 times the tokens (`results/zero_shot_test_drive.md`). The 4B and 9B finish thinking in about 270 tokens.
-- **Leaning:** thinking off (JSON only) for the 2B; to settle at step 4.1.
 - **Status:** open.
 
 ### D3: Which confidence signal decides when to answer
@@ -47,7 +38,7 @@ Every choice the write-up must justify goes here, dated, with the reason. The 9 
 ### D7: License for the synthetic data
 
 - **Default:** a permissive license, unless Spider or BIRD content forces CC BY-SA's share-alike terms.
-- **Settled at:** step 13.4.
+- **Settled at:** step 14.4.
 - **Status:** open.
 
 ### D8: Which BIRD dev version to report
@@ -63,14 +54,80 @@ Every choice the write-up must justify goes here, dated, with the reason. The 9 
 - **If skipped:** the write-up states that the held-out result rests on 1 family.
 - **Status:** open.
 
+### D10: Each hill-climbing round retrains from the last checkpoint, or from scratch
+
+- **Default:** from the last checkpoint, the saved model the previous round ended with. It is the cheaper option, since each round builds on the last rather than repeating it. The rounds-versus-no-rounds ablation (the comparison that removes one ingredient) then gets a no-rounds run with the same total training steps, so extra training alone cannot explain a gain.
+- **The trade-off:** from scratch, each round's gain comes from its new data alone and every round costs the same; from the checkpoint, later rounds carry more total training, and the model can forget what earlier rounds taught it.
+- **Settled at:** hill-climbing round 1.
+- **Status:** open.
+
+### D11: Which frontier models, and how they are prompted
+
+- **Default:** 3 frontier models (the largest closed models from the major labs): one Claude model (Opus 5.5 or Sonnet 5.5), one GPT-6 model, and Gemini 3.1 Pro. Each is prompted normally and also told to check the question for flaws before answering, with reasoning off, through each provider's batch API (requests run in bulk rather than instantly, at half price). Confidence comes from answer agreement over 5 samples and from the model's stated confidence, because Claude and Gemini give no log-probabilities (how likely the model found each word it wrote). They run on the test split and the outside benchmarks only, to control cost: about $8 to $20 per model per pass on 2,240 questions (estimate).
+- **Open within it:** Opus or Sonnet; which GPT-6 model; whether the 5-sample agreement runs on every question, since it multiplies a pass's cost by up to 5; whether one reasoning-on pass is worth its cost, given AbstentionBench's finding that reasoning training cuts abstention by about 24%.
+- **Settled at:** before the first frontier API batch.
+- **Status:** open.
+
+### D12: Whether to add a NULL-aware question tier
+
+- **Default:** no such tier yet. NULL is SQL's empty value; a NULL-aware question is one whose right answer depends on handling it, as when `COUNT(column)` skips empty cells that `COUNT(*)` counts. The filler writes no NULLs today, so the tier first needs the filler to write them, then every keep rule and planted-mistake check rerun on the new copies.
+- **Settled at:** after hill-climbing round 1, if its failure breakdown points there.
+- **Status:** open.
+
+### D13: A difficulty filter per size, or the 2B's filter for every size
+
+- **Default:** each size samples its own 8 answers per question and keeps the questions it solves some but not all of the time, because a question the 4B always solves teaches it nothing. About $1 of Modal credit per size (estimate).
+- **Settled at:** plan step 7.9.
+- **Status:** open.
+
+### D14: The main c
+
+- **Default:** c = 1, the middle penalty, gets the 3 seeds and the 0.8B and 4B runs, unless round 0 shows it gives no learning signal.
+- **Settled at:** plan step 7.1.
+- **Status:** open.
+
 ## Settled so far
 
-These were settled during Phase 0 and sit outside the plan's table.
+Newest entries sit near the top. A decision from the plan's table keeps its ID in the heading; the rest sit outside the table.
+
+### Direction: hill-climb small models on reliability, against frontier models (2026-12-13)
+
+- **Choice:** the project now asks how far reward training can push a small open model's reliability on text-to-SQL (turning a question into a database query), and whether it can beat frontier models (GPT, Claude, Gemini, the largest closed models from the major labs) there. Reliability is TrustSQL's Reliability Score, RS(c): +1 for a right answer or a right decline, −c for a wrong answer. The training method is GRPO (group relative policy optimization), which samples 8 answers per question and pushes the model toward the better ones in each group. I train Qwen3.5 0.8B, 2B (the main model), and 4B in hill-climbing rounds: train, evaluate on dev, sort the failures by template and kind, add harder template families aimed at them, and retrain, for up to 3 rounds. The headline chart plots RS(c) across rounds for the 3 sizes against flat lines for the frontier models and for declining everything, at several c; the trained models must beat both. The Learn-then-Test certificate (a bound on the error rate, certified from a calibration set) and the topic-shift test stay, as the final check on the trained models rather than the headline.
+- **Why:**
+  - Cost. I cannot afford to train large models; a 2B run costs about $2.45 at the plan's central estimate.
+  - Closed fine-tuning is going away. OpenAI's self-serve fine-tuning closes on 15 Dec 2026, Claude offers none, and Gemini's is only a preview. The strongest closed models also give no log-probabilities (how likely the model found each word it wrote), which the certificate needs. A small open model is the only kind I can both train and certify.
+  - Plain SQL accuracy is a race the labs lead with large models (ReViSQL at 235B parameters, Arctic-Text2SQL-R1). Reliability with declining is where frontier models are weak: on PremiseSQL they catch only 26% to 49% of flawed questions by default, AbstentionBench finds that reasoning training cuts abstention by about 24%, and no 2026 frontier model has published RS(c) numbers.
+  - The step 3.2 test drive (50 dev questions, thinking off) shows room at the bottom of the ladder and little at the top. Right answers on answerable questions: 47% for the 0.8B, 56% for the 2B, 94% for the 4B, 94% for the 9B. Right declines: 7%, 7%, 71%, and 100%. The 2B has room on both; the 9B sits near the ceiling of the current data (`results/zero_shot_test_drive.md`).
+- **Rejected:**
+  - Fine-tuning frontier models instead. OpenAI's self-serve fine-tuning closes on 15 Dec 2026, there is no Claude fine-tuning, and Gemini's is a preview; none would give the log-probabilities the certificate needs.
+  - Training large open models, 27B to 2.8 trillion parameters. The 1 to 2.8 trillion models train only through a hosted service such as Tinker, at about $100 to $620 a run, and each needs a rewritten training loop and several servers just to run the result. On my Modal setup the ceiling is about 35B: the dense Qwen3.5-27B costs about $10 to $30 a run, and the 35B-A3B (35B parameters, 3B active per word) about $15 to $35 (`reports/Open weight frontier models.md`). Across rounds and seeds that is several times the budget. The 27B returns as an optional extension only if a compute grant arrives.
+  - Hill-climbing on plain accuracy. It enters the race the labs already lead, and it ignores the declining that RS(c) rewards.
+- **Cost:** the $30–50 cash target stands as the core. The new direction adds training for the 0.8B and 4B, extra 2B seeds (repeats of a run with different randomness), and about $24 to $60 for one test-split pass of 3 frontier models through the API (estimates; `results/spend.md`). Most GPU time should fall within Modal's $30 monthly credit. Every cloud session and every API batch still needs an explicit go-ahead and a spend-log line.
+- **Revisit:**
+  - After round 1: if the harder families do not raise the 2B's RS(c) on dev over round 0, I rethink the rounds before paying for rounds 2 and 3.
+  - At gate G5 (the novelty check), which reruns before submission. The group behind "Know When to Abstain" (arXiv 2611.31190) and FINCH 2.0 (arXiv 2612.14463) has 2 ICLR 2027 submissions, and training a model is their natural next step, so I post an arXiv preprint as soon as round 1 beats the baselines. RLEC, another ICLR 2027 submission, argues a fixed penalty is the wrong knob, so the paper must justify sweeping c.
+
+### D2 (settled 2026-12-13): thinking off, JSON answer only, for every trained model
+
+- **Choice:** the 0.8B, 2B, and 4B train and are evaluated with thinking off: the model writes the JSON answer with no reasoning before it. This replaces the default, which allowed reasoning capped by the length limit.
+- **Why:** on 50 dev questions, the untrained 2B with thinking on never finished reasoning inside 1,024 tokens (the word pieces a model reads and writes). At 4,096 tokens it still ran out of room on 78% of questions and got 22% of answerable questions right, against 56% with thinking off, while using about 29 times the tokens (`results/zero_shot_test_drive.md`). GRPO samples 8 answers per question, so 29 times the tokens would raise the cost of every training step many times over. The 4B and 9B finish thinking in about 270 tokens, but one setting across the ladder keeps size the only thing that changes between models.
+- **Rejected:** thinking on with a larger cap for the 2B, which costs about 29 times the tokens for a lower score; thinking on for the 4B only, which would make size and thinking change together.
+- **Cost:** $0; it shortens every sampled answer.
+- **Revisit:** only as a separate 4B arm, if budget allows after the main runs. The main runs stay JSON-only.
+
+### Library fixes before training (2026-12-13)
+
+- **Choice:** upgrade TRL, the training library, from 1.17.1 to 1.19.x, and PEFT, the library that trains LoRA adapters (small add-on weights trained in place of the whole model), from 0.21.2 to 0.22. Merge each LoRA adapter into the model's weights before evaluating with vLLM, the engine that generates answers fast; or upgrade vLLM, if TRL 1.19.x accepts a version with the fix.
+- **Why:** TRL merges the adapter into the weights to hand them to vLLM during training, then takes it out again; TRL issue #7423 shows this round trip drifts the frozen weights, the ones training should leave alone. vLLM 0.32.0 silently ignores LoRA adapters on dense Qwen3.5 models (issue #49354, fixed after 0.32.1rc0), so it would score the untrained model while I report it as trained, with no error to warn me.
+- **Rejected:** staying on the 2026-11-04 pins, which carry both bugs.
+- **Cost:** a new lock file, and a check that the new pins still fit together: the vLLM range TRL accepts, torch, and transformers.
+- **Status:** to apply in Phase 4, before any training. `pyproject.toml` still pins TRL 1.17.1, PEFT 0.21.2, and vLLM 0.32.0.
 
 ### Exact versions for the training stack (2026-11-04)
 
 - **Choice:** TRL 1.17.1, vLLM 0.32.0, torch 2.13.0, transformers 5.19.0, PEFT 0.21.2, with every other package pinned in `uv.lock`.
 - **Why:** vLLM 0.32.0 is the newest release TRL 1.17.1 accepts, and it fixes torch and caps transformers. One lock for the laptop and the GPU keeps runs comparable.
+- **Superseded in part (2026-12-13):** TRL and PEFT move up before any training; see "Library fixes before training" above.
 
 ### Set the thinking switch explicitly (2026-11-04)
 
@@ -132,6 +189,7 @@ These were settled during Phase 0 and sit outside the plan's table.
 - **Rejected:** full seeds and the whole c sweep at every size. That would multiply the matrix by 4.
 - **Cost:** the test drives cost little; the 9B needs a 48 GB card (an L40S, about $1.99 an hour at Modal's list price) because its weights alone take about 20 GB. The 6 extra training runs cost about $35 at the plan's central estimate, scaled by model size, and up to about $70 if runs are twice as slow; the user agreed to raise the budget for this. The smoke test (step 5.4) replaces these estimates.
 - **Revisit:** at step 5.4, with measured cost; and after gate G3, before any extra-size training.
+- **Changed (2026-12-13):** the 9B is now an untrained reference only; I train the 0.8B, 2B, and 4B. The step 3.2 test drive put the 9B near the ceiling of the current data: it got 94% of answerable questions right and declined 100% of the questions it should decline, so training it would show little, and its L40S runs were the costliest on the ladder, about $22 of the $35 estimate above. The 0.8B and 4B now go through the hill-climbing rounds at 1 seed each, in place of the 2 fixed runs above (see "Direction" at the top of this list).
 
 ### Splits: whole topics, energy held out (2026-12-11)
 
@@ -185,7 +243,7 @@ These were settled during Phase 0 and sit outside the plan's table.
   - Questions with tied confidence enter the risk-coverage curve as one block.
   - The answered set at a cutoff is "not abstained and confidence at or above the cutoff".
   - The bootstrap across seeds re-draws one set of questions shared by every seed (Sellam et al.'s Multi-Bootstrap), not a separate set per seed.
-- **Why:** dividing AURC by N would make declining everything score a perfect 0. Tie blocks make the result independent of input order. The inclusive cutoff lets coverage reach 100%, which Geifman et al.'s exact AURC sum needs. Every seed answers the same test questions, so separate re-draws per seed would make intervals about √(number of seeds) too narrow; plan step 12.1's literal wording stays available as `questions="per_seed"`.
+- **Why:** dividing AURC by N would make declining everything score a perfect 0. Tie blocks make the result independent of input order. The inclusive cutoff lets coverage reach 100%, which Geifman et al.'s exact AURC sum needs. Every seed answers the same test questions, so separate re-draws per seed would make intervals about √(number of seeds) too narrow; plan step 13.1's literal wording stays available as `questions="per_seed"`.
 - **Revisit:** at step 8.1. Tie blocks charge a coarse signal such as 5-sample agreement, which takes only 6 values, for coverage levels it cannot reach; averaging over random tie-breaks is the alternative. `calib/ltt.py` must use the same inclusive cutoff.
 
 ### Every boundary in a gold query must matter (2026-11-29)

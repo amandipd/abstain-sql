@@ -1,22 +1,53 @@
 # abstain-sql
 
-Small text-to-SQL models answer every question and get a third to half of them wrong: the best RL-trained models at 4B parameters or smaller reach about 54–67% execution accuracy on BIRD dev (execution accuracy means the generated SQL counts as correct only if running it returns the same result as the reference query). A model that wrong loses its users' trust one confident answer at a time. This project trains a small open model to do the thing none of them does: say "I don't know."
+I asked Qwen3.5-2B, a small open model with 2 billion parameters (the numbers a model adjusts in training), 50 questions about databases it had never seen. 14 of them had no right SQL answer: the column they needed was missing, the wording was too vague to pin down, or they asked for something a query cannot do, such as a forecast. It declined 1 and wrote SQL for 10. On a reliability score that charges 1 point for each wrong answer, it came out at −16 points per 100 questions; a model that declined every question would have scored 28.
 
-## How
+That gap is the project. I am measuring how far reward training can push a small open model's reliability on text-to-SQL (turning a plain-English question into a database query): answer correctly, or decline when it should. Then I test whether a small model trained that way beats frontier models (GPT, Claude, Gemini) on the same score.
 
-The method is GRPO, a reinforcement-learning algorithm that samples a group of candidate answers per question and reinforces the ones that score best. The reward is three numbers: +1 for SQL whose execution result is correct, 0 for abstaining, −c for a wrong answer. Sweeping the penalty c traces the trade-off between answering more and erring less. A conformal calibration step — choosing a confidence cutoff on held-out data so a stated error target provably holds — then turns the trained behavior into a guarantee: error ≤ α on the queries the model answers.
+## The headline chart
+
+The score is TrustSQL's reliability score, RS(c): +1 for a right answer or a right decline, 0 for declining a question that had an answer, and −c for a wrong answer. c is the penalty: how many right answers one wrong answer cancels. At c = 4, a wrong answer costs as much as 4 right ones earn, so a model has to be sure before it answers.
+
+The chart plots that score across hill-climbing rounds (train, find the question types the model still fails, add harder questions aimed at them, train again) for Qwen3.5 0.8B, 2B, and 4B. Frontier models and the "decline everything" baseline sit on it as flat lines, at c = 0.5, 1, and 4. A trained model wins only if it beats both at several values of c.
+
+Every model is scored with the same grader on my own test split, on the energy and natural resources family that training never sees, and on 3 outside benchmarks that include questions to decline: TrustSQL, EHRSQL (hospital records, the 2024 shared task), and ABISS (8,901 test questions over 22 databases). BIRD dev measures plain accuracy.
+
+## What I train
+
+The method is GRPO (Group Relative Policy Optimization), a reward-training method that samples 8 answers per question and reinforces the ones that score better than the rest of their group. The reward is the score itself: +1 for SQL whose result matches the reference on every filled copy of the database, or for a right decline; 0 for declining an answerable question; −c for a wrong answer.
+
+- **Models.** I train Qwen3.5-0.8B, 2B (the main model), and 4B. Qwen3.5-9B stays untrained, as a reference: in the test drive it answered 94% of answerable questions right and declined all 14 it should, so this data leaves it little room. SmolLM3-3B is the fallback only, used if the 2B fails the smoke test (a 20-step trial run, gate G2). Larger models are out of budget; the 27B is an optional extension if a compute grant arrives.
+- **Thinking off.** Every trained model writes the JSON answer only, with no reasoning out loud first. With thinking on, the 2B never finished reasoning inside 1,024 tokens (the word pieces a model reads and writes). At 4,096 tokens it still ran out of room on 78% of questions and got 22% of answerable questions right, against 56% with thinking off, at about 29 times the tokens.
+- **Hill-climbing rounds.** Round 0 trains on the current questions after a difficulty filter: I sample 8 answers per question from the untrained 2B and keep the questions it solves some of the time but not every time, plus every question it should decline. After each round I break the dev failures down by question pattern, add harder template families aimed at them, and train again, for up to 3 rounds.
+- **Penalty sweep.** c = 0.5, 1, and 4. The 2B gets at least 3 seeds (repeat runs from different random starting points) at the main c, because declining behaviour varies between reward-training runs.
+
+I train small models for 2 reasons. Closed frontier models can barely be fine-tuned any more: OpenAI's self-serve fine-tuning closes on 15 December 2026, no Claude model can be fine-tuned, and Gemini offers only a preview. The strongest also return no log-probabilities (the model's own probability for each word it wrote), which the certificate below needs. Plain SQL accuracy is a race run by labs with 235-billion-parameter models; reliability with declining is where frontier models are weak. On PremiseSQL they catch 26% to 49% of flawed questions by default, and no 2026 frontier model has published RS(c) numbers.
+
+## The frontier comparison
+
+I score one Claude model, one GPT-6 model, and Gemini 3.1 Pro with the same grader and the same score. Each is prompted normally and told to check the question for flaws. Claude and Gemini give no log-probabilities, so confidence comes from how often 5 sampled answers agree, and from the confidence each model states. To control cost they run on the test split and the outside benchmarks only, through each provider's batch service at half price: about $8 to $20 per model per pass, an estimate.
+
+The same chart carries the cheap baselines: decline everything; answer everything; the 4 untrained sizes, prompted with the option to decline; and accuracy-only GRPO with a confidence cutoff applied after training.
+
+## The final check: a certificate
+
+The reliability chart is the headline; the certificate is the check on the trained models after it. Learn-then-Test picks a confidence cutoff on held-out calibration questions so that a stated error target provably holds: on the questions the model answers, the error rate stays at or below a target such as 10%, with a stated probability. The confidence is the sequence log-probability, the model's probability for the whole answer it wrote. The topic-shift test then asks whether the guarantee survives a subject area the model never saw, which is why the energy family stays out of training.
 
 ## Status
 
-Research phase complete; verdict: go. As of 2026-11-04, no published work combines RL training, an explicit abstention reward, and risk–coverage evaluation (how many queries get answered vs. how often those answers are wrong) in text-to-SQL at any model size. Three near-misses each hold two of the three pieces; the full catalog and the differentiators are in the novelty table.
+As of 2026-12-13, Phases 0 to 2 are done. Phase 0 set up the repo: every dependency pinned, all 3 candidate models loading under those pins, the outside evaluation data downloading and running, a Modal account with a $30 monthly cap, and the spend and decision logs. Phase 1 built the data: one command writes 480 database designs, fills each 5 times (2,400 SQLite files), and writes 13,440 labeled questions, 71% answerable and 29% to decline. Phase 2 built the judge: it passes 9,600 of 9,600 reference queries and rejects every planted mistake the audit caught.
 
-What to do next lives in [plan.md](plan.md): 14 phases with checkboxes, 5 gates that must pass before money moves, the reward table, open decisions with defaults, and the proposed repo structure. Why each step is there lives in [research/REPORT.md](research/REPORT.md), in 3 parts: the flags that changed the plan and the go/no-go verdict (Part 1), the novelty table with one row per paper (Part 2), and the cost model, where the full 8-run matrix is estimated at $16–36 against a $30–50 budget (Part 3). The raw research notes behind it sit in [research/notes/](research/notes/). Every explicit choice in the experiment, with what I rejected, why, and a verified citation for each source, is in [research/SPEC.md](research/SPEC.md).
+Step 3.1 split whole topics into train, dev, calibration, and test, with the energy family held out. Step 3.2's test drive ran all 4 Qwen3.5 sizes on 50 dev questions on 2026-12-12 ([results/zero_shot_test_drive.md](results/zero_shot_test_drive.md)). With thinking off, the share of answerable questions right went 47%, 56%, 94%, 94% from 0.8B to 9B, and the share of decline questions declined went 7%, 7%, 71%, 100%. 50 questions find problems; they do not measure scores.
 
-Phase 0 is complete. The repo follows the layout in plan.md, every dependency is pinned, all 3 candidate models load under those pins, the external evaluation data downloads and runs, a Modal account is open with a $30 monthly cap, and the spend and decision logs have started (steps 0.1 to 0.6). Phase 1 is built: one command writes 480 database designs, fills each 5 times (2,400 SQLite files), and writes 13,440 labeled questions, 71% answerable and 29% to decline (steps 1.1 to 1.7). Code folders for later phases hold stubs that name the plan step each file implements. Training has not started, and no money has been spent.
+Next is step 3.3, the "before" score. I first rerun the 4 sizes on at least 200 dev questions balanced across SQL types, about $1 to $3 of Modal credit, to confirm the 9B's ceiling; then the 3 sizes I train run on the full dev split, 2,240 questions. Phase 4, the training code, follows. It starts with library upgrades, because TRL issue #7423 reports that merging and unmerging a LoRA adapter drifts the frozen weights. Training has not started. Spent so far: about $1.05 of Modal credit, $0 in cash.
+
+The step list, with checkboxes and gates, is [plan.md](plan.md). Every experiment choice, with what I rejected and why, is [research/SPEC.md](research/SPEC.md); settled and open decisions are [results/decisions.md](results/decisions.md). The reports behind the new direction are in [reports/](reports/), with their search notes in [research_notes/](research_notes/). The novelty check of 13 December found no published or released work that does this; the paper claims the combination and the measurements, not a new method. The first research phase, with its go verdict of 2026-11-04 and the original cost model, is [research/REPORT.md](research/REPORT.md).
 
 ## Setup
 
-I pinned every dependency in one `pyproject.toml` and one `uv.lock`, so the laptop and the cloud GPU run identical versions of all 215 packages. The training stack is TRL 1.17.1, vLLM 0.32.0, torch 2.13.0, transformers 5.19.0, and PEFT 0.21.2. vLLM 0.32.0 is the newest release TRL 1.17.1 accepts; it fixes torch at 2.13.0 and caps transformers below 5.20, and its own dependencies cap numpy below 2.4.
+I pinned every dependency in one `pyproject.toml` and one `uv.lock`, so the laptop and the cloud GPU run identical versions of all 215 packages. The training stack is TRL 1.17.1 (the GRPO trainer), vLLM 0.32.0 (fast answer generation), torch 2.13.0, transformers 5.19.0 (the model code), and PEFT 0.21.2 (LoRA adapters: small trainable add-on weights, so training leaves the base model untouched). vLLM 0.32.0 is the newest release TRL 1.17.1 accepts; it fixes torch at 2.13.0 and caps transformers below 5.20, and its own dependencies cap numpy below 2.4.
+
+2 library problems must be fixed before any training. TRL 1.17.1 and PEFT 0.21.2 drift the frozen weights when they merge and unmerge an adapter (TRL issue #7423), so I upgrade to TRL 1.19.x and PEFT 0.22 and recheck the pins. vLLM 0.32.0 silently ignores a LoRA adapter on dense Qwen3.5 models (vLLM issue #49354, fixed after 0.32.1rc0), so a trained adapter gets merged into the model before evaluation, unless TRL allows a newer vLLM.
 
 ```bash
 uv sync                          # laptop: data generation, checker, calibration, analysis
@@ -28,6 +59,17 @@ uv run python data/check_external.py      # recount and rerun them; a few minute
 uv run python -m data.generator.build      # all of Phase 1: designs, filled copies, questions; under a minute
 uv run python -m data.make_splits          # step 3.1: whole topics to splits; writes data/splits/splits.json
 ```
+
+Model runs happen on Modal, a service that rents GPUs by the second, because the laptop has no NVIDIA GPU. The Modal client stays out of the lock, so I install it by hand and call it through the virtual environment's Python:
+
+```
+uv pip install modal
+.venv\Scripts\python.exe -m modal setup
+python -m modal run infra/modal_app.py::zero_shot --model Qwen/Qwen3.5-2B --thinking off --n 50 --split dev
+uv run python -m eval.grade runs/zero_shot/Qwen3.5-2B__dev-n50__think-off.jsonl
+```
+
+The first command logs in once; the run command uses the same `.venv` Python. Every cloud session needs a go-ahead and a line in `results/spend.md`. [infra/README.md](infra/README.md) has the options, the GPU choice, and the measured costs.
 
 The external data is not in git. The download script fetches it from the official sources and stops if any file's fingerprint differs from the one pinned in the script, since a changed upstream file would make results incomparable. The check script then recomputes every number in `results/external_data.md` and saves them to `results/external_check.json`.
 
@@ -72,6 +114,8 @@ The training data comes from one hierarchy. Each level is built from the one abo
 
 One path through it: the healthcare family contains the public health topic; its table list offers 10 tables; design `healthcare__public_health__02` picks 5 of them (districts, facilities, funding awards, staff, screenings); step 1.3 fills that design 5 times; step 1.4 writes its questions. Step 3.1 then splits whole topics, never single designs or questions, into train, dev, calibration, and test sets, so the model is always tested on topics it never trained on. It also holds out the whole energy and natural resources family, the one farthest from every outside test set, so one subject area stays unseen until the shift experiment.
 
+The hill-climbing rounds will add harder question patterns to this hierarchy, aimed at what each round's model still fails. They are planned, not built; [data/generator/README.md](data/generator/README.md) lists them.
+
 ## Codebase map
 
 Files marked *stub* hold only a docstring naming the plan step that fills them in. Everything else runs today.
@@ -79,15 +123,18 @@ Files marked *stub* hold only a docstring naming the plan step that fills them i
 ```
 abstain-sql/
   README.md                  # this file
-  plan.md                    # 14 phases with checkboxes, gates, reward table, open decisions
+  plan.md                    # the phases with checkboxes, gates, reward table, open decisions
   pyproject.toml             # pinned dependencies; the "train" extra adds the GPU stack
   uv.lock                    # exact versions of all 215 packages, laptop and GPU alike
   .gitattributes             # Unix line endings for every text file
   .github/workflows/ci.yml   # on every push and PR to main: ruff check, ruff format --check, pytest, on Linux and Windows
   research/
-    REPORT.md                # findings, novelty table, cost model
+    REPORT.md                # the first research phase (2026-11-04): findings, novelty table, cost model
     SPEC.md                  # every experiment choice: what I picked, why, and the papers behind it
-    notes/                   # 7 raw research notes behind the report
+    qa_log.md                # every conceptual question asked about the project, with its answer
+    notes/                   # the raw research notes behind REPORT.md
+  reports/                   # research reports: 2 novelty checks, frontier vs small models, open-weight models I could train
+  research_notes/            # the search notes behind each report, one folder per report, with every source link
   data/
     download_external.py     # fetches BIRD dev and TrustSQL, checks pinned fingerprints
     check_external.py        # recounts both and reruns every gold query; writes the numbers
@@ -104,8 +151,8 @@ abstain-sql/
       eval_copies.py         # copies 6-20 of every design, and which ones grade each question
       prompt.py              # what the model sees: schema, question, answer format (step 1.7)
       audit.py               # prepares and scores the answer audit
-      README.md              # the pipeline, and the exact format of copies and question records
-    make_splits.py           # whole topics to train / dev / calibration / test; holds out one family, energy by default (step 3.1)
+      README.md              # the pipeline, the exact format of copies and question records, the planned harder patterns
+    make_splits.py           # step 3.1: whole topics to train / dev / calibration / test; holds out one family, energy by default; --held-out picks another
     splits/
       splits.json            # the held-out family, the seed, each split's topics, and its question counts by kind
     external/                # gitignored: BIRD dev and TrustSQL, rebuilt by the script above
@@ -118,22 +165,22 @@ abstain-sql/
     testsuite.py             # the judge: +1 only if the result equals the gold on all 5 copies, under 7 comparison rules (steps 2.2-2.3)
     selfcheck.py             # runs the judge on every gold query and planted mistake; writes results/checker_selfcheck.json
   train/
-    inspect_models.py        # checks the 3 candidate models; writes results/models.md
-    reward.py                # stub: the abstention reward (step 4.1)
+    inspect_models.py        # checks the 3 Phase 0 candidate models; writes results/models.md
+    reward.py                # stub: the reliability reward (step 4.1)
     grpo_train.py            # stub: GRPO training with vLLM and LoRA (step 4.3)
     configs/                 # empty: one YAML per training run (step 4.3)
   infra/
-    modal_app.py             # runs the generator on a Modal GPU and copies outputs back (steps 3.2, 4.6)
-    README.md                # setup, commands, and cost of a cloud run
+    modal_app.py             # runs eval/generate.py on a Modal GPU and copies the answers back to runs/zero_shot/ (step 3.2); training reuses it at step 4.6
+    README.md                # setup, commands, fixes from the first runs, and measured costs
   calib/
     signals.py               # stub: confidence signals (step 8.1)
     ltt.py                   # stub: Learn-then-Test certification (steps 8.2-8.3)
   eval/
-    generate.py              # runs a model with vLLM on a split; one row per answer with its log-probability (steps 3.2, 7.4)
-    grade.py                 # grades saved answers with the judge; writes the zero-shot report (steps 3.2-3.3)
+    generate.py              # runs a model with vLLM on a split or a question file, thinking on or off; one row per answer with its log-probability (steps 3.2, 3.3, 7.4)
+    grade.py                 # grades saved answers on the laptop with the judge, on up to 20 copies; writes graded rows, a summary, and a side-by-side report (steps 3.2-3.3)
     metrics.py               # accuracy, coverage, selective risk, risk-coverage curve, AURC, E-AURC, RS(c) (step 11.1)
-    baselines.py             # stub: prompted, self-consistency, frontier baselines (Phase 10)
-    bootstrap.py             # percentile intervals over questions, over seeds and questions, and paired (step 12.1)
+    baselines.py             # stub: decline everything, answer everything, confidence cutoff, frontier models (Phase 10)
+    bootstrap.py             # percentile intervals over questions, over seeds and questions, and paired (step 13.1)
     local_gguf.py            # stub: laptop latency harness (step 11.3)
   tests/
     test_imports.py          # every CPU-side module imports
@@ -151,7 +198,7 @@ abstain-sql/
     test_splits.py           # the topic splits and the manifest that records them
     test_generate.py         # question sampling, prompts, output rows, with a fake vLLM
     test_grade.py            # every grading outcome, the reward table, the report
-    test_infra.py            # the cloud runner's upload bundle and commands
+    test_infra.py            # the cloud runner's upload bundle, its commands, and that uv.lock matches pyproject.toml
     test_checker.py          # trap queries that match on 1 copy by luck; the judge rejects every one
     test_answer.py           # the answer reader's rules, plan 4.2's edge cases, and its speed
     test_metrics.py          # hand-worked metric values: ties, declining everything, the RS = 50 floor, bad input
@@ -160,14 +207,15 @@ abstain-sql/
     README.md                # index: one question per experiment, its result, and the choice it informs
     copies/                  # are 5 filled copies enough? scripts, raw numbers, write-up
   results/
-    models.md                # the 3 models: architecture, vocabulary, license, thinking switch
+    models.md                # the 3 Phase 0 candidate models: architecture, vocabulary, license, thinking switch
     external_data.md         # BIRD and TrustSQL breakdown, gold-query runs, checker rules
     external_check.json      # the raw numbers behind external_data.md, from check_external.py
     checker_speed.md         # checker speed: about 2,800 completions per second with 8 workers on the laptop
     checker_selfcheck.json   # the judge on the full build: 9,600 of 9,600 gold pass, every caught planted mistake rejected
     answer_audit.md          # do questions and gold answers match? 200 of 200 blind, 0 of 92 wrong
     audit/                   # the audit's inputs, the blind writers' SQL, and the verdicts
-    spend.md                 # every dollar against the $30-50 budget; caps
-    decisions.md             # open decisions D1-D9, plus choices already settled
-  runs/                      # gitignored: checkpoints and logs (Phase 5 on)
+    zero_shot_test_drive.md  # step 3.2: 4 untrained Qwen3.5 sizes on 50 dev questions, thinking on and off
+    spend.md                 # every dollar against the budget; caps
+    decisions.md             # open decisions, plus choices already settled
+  runs/                      # gitignored: run outputs (zero_shot/ now), checkpoints and logs later
 ```

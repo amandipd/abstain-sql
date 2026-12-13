@@ -6,10 +6,11 @@ Each experiment here answers one question behind a design choice: the question, 
 |---|---|---|---|
 | [copies/](copies/) (2026-12-11) | Are 5 filled copies enough for the judge? | 5 copies miss about 0.1% of mistakes that change what a query computes, and 3.6% across every kind tried; 10 would halve that | 5 copies for the training reward, 20 for grading (settled) |
 
-Experiments that ran before this folder existed, kept where they first landed:
+Experiments whose write-ups sit in `results/`, kept where they first landed:
 
 | Experiment | Question | Result | Informs |
 |---|---|---|---|
+| [Step 3.2 test drive](../results/zero_shot_test_drive.md) (2026-12-12) | How do 4 untrained Qwen3.5 sizes do on 50 dev questions, with thinking on and off? | Thinking off, 0.8B to 9B: 47%, 56%, 94%, 94% of answerable questions right; 7%, 7%, 71%, 100% of decline questions declined. Thinking on, the 0.8B and 2B never finished reasoning | Thinking off for every trained model; train the 0.8B, 2B, and 4B; keep the 9B untrained as a reference |
 | [Answer audit](../results/answer_audit.md) (2026-11-27, rerun 2026-11-29) | Are the gold answers right, and does the 5-copy check catch near-misses? | 200 of 200 blind rewrites agree; planted boundary mistakes caught 3,797 of 3,797 after 4 fixes, against 900 of 3,985 before | Phase 1's keep rules |
 | [Checker speed](../results/checker_speed.md) (2026-12-01) | Can the checker keep up with training? | About 2,800 answers per second with 8 worker processes | Worker count for the reward |
 | [Judge self-check](../results/checker_selfcheck.json) (2026-12-11) | Does the judge pass every gold query and reject every caught planted mistake? | 9,600 of 9,600 gold pass; every mistake the audit caught is rejected; about 2 ms per judgement | The judge's 7 comparison rules |

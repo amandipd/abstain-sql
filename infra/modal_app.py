@@ -299,8 +299,8 @@ if modal is not None:
     else:
         _bundle_src = Path(REMOTE_ROOT)
 
-    # The pinned stack comes straight from uv.lock: `uv sync --locked` refuses to run if the lock and
-    # pyproject.toml disagree, so the cloud gets exactly the versions the laptop locked. UV_PROJECT_ENVIRONMENT
+    # The pinned stack comes straight from uv.lock, installed with --frozen (see the note on run_commands
+    # below), so the cloud gets exactly the versions the laptop locked. UV_PROJECT_ENVIRONMENT
     # points uv at the image's system Python; --inexact keeps the packages Modal's own client needs.
     # gcc and g++ are there because Triton compiles small C helpers the first time a GPU kernel runs.
     image = (

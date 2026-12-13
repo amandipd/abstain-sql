@@ -1,6 +1,14 @@
 # Experiment spec: every choice and why
 
-Ask a 2-billion-parameter model "which clinics ran more than 50 screenings in 2023?" and it writes a query. On BIRD dev, a standard text-to-SQL benchmark, the best small models trained with reinforcement learning get 33 to 46% of such queries wrong (54 to 67% execution accuracy: [SQL-R1](https://arxiv.org/abs/2504.08600), [SLM-SQL](https://arxiv.org/abs/2507.22478)), and nothing in the output says which ones. I am building the opposite: a small model that declines when it is likely to be wrong, plus a statistical certificate that caps the error rate on the questions it does answer.
+Ask a 2-billion-parameter model "which clinics ran more than 50 screenings in 2023?" and it writes a query. Ask it "which clinic performs best?", which the database cannot settle, and it writes a query for that too. In my untrained test drive, Qwen3.5-2B declined 1 of the 14 questions it should have declined and answered only 20 of 36 answerable questions correctly ([results/zero_shot_test_drive.md](../results/zero_shot_test_drive.md)). Nothing in its output says which answers to trust.
+
+I am measuring how far reward training can push a small open model's reliability on text-to-SQL: answering correctly, or declining when it should. Reliability here is TrustSQL's Reliability Score RS(c) ([arXiv:2403.15879](https://arxiv.org/abs/2403.15879)): +1 for a right answer or a right decline, 0 for declining a question that had an answer, and −c for a wrong answer, where the penalty c says how much a wrong answer costs. The question has 2 halves. How far does GRPO, a reward-training method, lift RS(c) for Qwen3.5 at 0.8B, 2B, and 4B parameters? And does the trained model beat frontier models (GPT, Claude, Gemini) on the same score?
+
+The headline chart plots RS(c) across hill-climbing rounds; each round trains the model, finds the question types it still fails, and adds harder ones. It has one line per trained size, plus flat lines for the frontier models and for declining everything, at several values of c. The Learn-then-Test certificate, a statistical cap on the error rate among answered questions, and the topic-shift test stay: they are the final check on the trained models rather than the headline.
+
+Plain SQL accuracy is a race between labs. ReViSQL fine-tunes a 235-billion-parameter model to 92.96% on an expert-checked BIRD set ([arXiv:2603.20004](https://arxiv.org/abs/2603.20004)), while the best small RL-trained models still get 33 to 46% of BIRD dev wrong (54 to 67% execution accuracy: [SQL-R1](https://arxiv.org/abs/2504.08600), [SLM-SQL](https://arxiv.org/abs/2507.22478)). Declining is where frontier models are weak: by default they flag only 26 to 49% of flawed SQL questions ([PremiseSQL](https://arxiv.org/abs/2610.22158)), reasoning training cuts declining by about 24% on average ([AbstentionBench](https://arxiv.org/abs/2506.09038)), and no 2026 frontier model has published RS(c) numbers. A small budget cannot reach the accuracy race; it can reach that gap.
+
+I set this question on 2026-12-13. Before that, the certificate was the headline; sections and rows that changed that day carry the date.
 
 This document lists every explicit choice in that experiment: what I picked, what I rejected, why, and the paper or measurement behind it. Each choice carries a status:
 
@@ -8,7 +16,7 @@ This document lists every explicit choice in that experiment: what I picked, wha
 - **Settled:** decided, but the code comes in a later phase.
 - **Default (Dn):** an open decision with a fallback, so no step waits on it; the plan names the step that settles it.
 
-The step-by-step plan is [plan.md](../plan.md); the dated decision log is [results/decisions.md](../results/decisions.md); the original literature search, with every paper it found, is [REPORT.md](REPORT.md). Links in the text go straight to each paper; the full entries are in [References](#references).
+The step-by-step plan is [plan.md](../plan.md); the dated decision log is [results/decisions.md](../results/decisions.md); the original literature search, with every paper it found, is [REPORT.md](REPORT.md). The 2026-12-13 direction rests on 4 reports in [reports/](../reports/): the novelty check of [11 December](../reports/Abstain%20SQL%20novelty%20check.md) and, from 13 December, [hill-climbing novelty](../reports/Hill%20climbing%20reliability%20novelty.md), [frontier versus small models](../reports/Frontier%20versus%20small%20model.md), and [open-weight frontier models](../reports/Open%20weight%20frontier%20models.md). Links in the text go straight to each paper; the full entries are in [References](#references).
 
 ## Contents
 
@@ -16,68 +24,120 @@ The step-by-step plan is [plan.md](../plan.md); the dated decision log is [resul
 2. [Model and training](#2-model-and-training)
 3. [The reward and the answer format](#3-the-reward-and-the-answer-format)
 4. [Training data](#4-training-data)
-5. [What "correct" means](#5-what-correct-means)
-6. [Splits](#6-splits)
-7. [Metrics](#7-metrics)
-8. [The guarantee](#8-the-guarantee)
-9. [The shift experiment](#9-the-shift-experiment)
-10. [Baselines and outside benchmarks](#10-baselines-and-outside-benchmarks)
-11. [Statistics](#11-statistics)
-12. [Budget](#12-budget)
-13. [Open decisions](#13-open-decisions)
-14. [Known limits](#14-known-limits)
-15. [References](#references)
+5. [Hill-climbing rounds and the difficulty filter](#5-hill-climbing-rounds-and-the-difficulty-filter)
+6. [What "correct" means](#6-what-correct-means)
+7. [Splits](#7-splits)
+8. [Metrics](#8-metrics)
+9. [The guarantee](#9-the-guarantee)
+10. [The shift experiment](#10-the-shift-experiment)
+11. [Baselines and outside benchmarks](#11-baselines-and-outside-benchmarks)
+12. [Statistics](#12-statistics)
+13. [Budget](#13-budget)
+14. [Open decisions](#14-open-decisions)
+15. [Known limits](#15-known-limits)
+16. [References](#references)
 
 ## At a glance
 
 | Area | Choice | Main reason | Status |
 |---|---|---|---|
-| Claim | RL training, an explicit reward for declining, and risk–coverage evaluation, in text-to-SQL, at 4B parameters or fewer | No paper holds all 3 in this domain at this size | Settled; rechecked at gate G5 |
-| Model | Qwen3.5-2B; SmolLM3-3B as fallback | Small, Apache 2.0, newer than every contamination study | Default (D5) |
-| Training | GRPO in TRL, with LoRA and vLLM on 1 GPU | The standard method for RL text-to-SQL; fits a $30–50 budget | Settled; versions pinned |
-| Reward | +1 right, 0 for declining, −c wrong, with c of 0.5, 1, and 4 | The simplest reward is the hardest to game; c sets how sure the model must be before it answers | Settled |
+| Question | How far reward training lifts a small open model's reliability, RS(c), and whether it beats GPT, Claude, and Gemini | Frontier models flag few flawed SQL questions and publish no RS(c); plain accuracy is a lab race | Settled; changed 2026-12-13 |
+| Headline chart | RS(c) across hill-climbing rounds for 0.8B, 2B, and 4B, with flat lines for frontier models and for declining everything, at several c | A trained model must clear both bars: at a high penalty, declining everything already beats most models | Settled; new 2026-12-13 |
+| Claim | A combination with careful measurement, not a new method | Every piece has an owner; nobody has published or released the combination | Settled; changed 2026-12-13; rechecked at gate G5 |
+| Models | Train Qwen3.5-0.8B, 2B (main), and 4B; 9B as an untrained reference; SmolLM3-3B as the 2B's fallback | The 2B has room to improve on both answering and declining; the 9B is near the ceiling; larger sizes cost too much | Settled; changed 2026-12-13 (D5 covers the fallback) |
+| Thinking | Off: the JSON answer only, for every trained size | With thinking on, the 2B ran out of room on 78% of questions at 4,096 tokens and got 22% of answerable questions right, against 56% with it off | Settled 2026-12-13 (D2) |
+| Training | GRPO in TRL, with LoRA and vLLM on 1 GPU | The standard method for RL text-to-SQL; fits a $30–50 budget | Settled; versions pinned; TRL and PEFT upgrade due before training (2026-12-13) |
+| Reward | +1 right, 0 for declining, −c wrong, with c of 0.5, 1, and 4 | The simplest reward is the hardest to game; c sets how sure the model must be before it answers | Settled; per-c logging and 1 check run added 2026-12-13 |
+| Hill-climbing | A difficulty filter, then up to 3 rounds of harder template families aimed at the failures found on dev | A question every sample gets right, or every sample gets wrong, teaches GRPO nothing | Settled; new 2026-12-13; D10 open |
 | Answer format | One JSON object: `sql`, `abstain`, `reason` | A new vocabulary token would cost memory and break the LoRA tooling | Built |
 | Training data | Synthetic: 480 database designs, 13,440 questions | The only way to get questions to decline for training, free of benchmark leakage | Built |
 | Correctness | The answer must match the gold answer on all 5 filled copies, under 7 written comparison rules | A wrong query can match 1 database by luck | Built: `checker/testsuite.py` |
 | Mix | About 70% answerable, 30% to decline | More declines teach the model to decline everything | Built: 71.4% |
 | Splits | Whole topics go to one split; the energy family is held out of all of them | Designs within a topic are near-copies; energy is farthest from every outside test set | Built: 4,480 train, 2,240 each for dev, calibration, test, and held out |
-| Metrics | Coverage, error rate on answered questions, the risk–coverage curve, AURC, TrustSQL's RS(c) | The standard measures for a model that may decline | Built |
-| Guarantee | Learn-then-Test, error cap α of 0.05, 0.1, and 0.2, failure chance δ of 0.05 | It bounds the error rate on answered questions; conformal risk control does not | Settled: Phase 8 |
+| Metrics | TrustSQL's RS(c) first; then coverage, error rate on answered questions, the risk–coverage curve, AURC | RS(c) is the score the headline compares; the rest show how a model earns it | Built; order changed 2026-12-13 |
+| Baselines | Declining everything; the untrained sizes; accuracy-only GRPO plus a cutoff; 3 frontier models; the Halo 4B model; BAR-SQL if its weights exist | Each answers one question a reviewer will ask | Settled; changed 2026-12-13 |
+| Outside tests | TrustSQL, EHRSQL, and ABISS for reliability; BIRD dev for plain accuracy | My own templates must not be the only test | Settled; changed 2026-12-13 |
+| Guarantee | Learn-then-Test, error cap α of 0.05, 0.1, and 0.2, failure chance δ of 0.05; the final check on trained models | It bounds the error rate on answered questions; conformal risk control does not | Settled: Phase 8; role changed 2026-12-13 |
 | Confidence signal | Whichever candidate scores the lowest AURC on the dev split | Choosing on calibration data would void the guarantee | Default (D3) |
-| Shift test | Calibrate on one subject family, test on another | The guarantee assumes no shift; nobody has measured this for SQL | Settled: Phase 9 |
-| Statistics | Bootstrap intervals over questions and seeds; paired comparisons | 2 seeds and one test set leave real noise | Built |
-| Budget | A 20-step smoke test, then 8 runs of 300 steps | About $16–36 against $30–50 | Settled; $0 spent |
+| Shift test | Calibrate on one subject family, test on another; a final check | The guarantee assumes no shift; nobody has measured this for SQL | Settled: Phase 9; role changed 2026-12-13 |
+| Statistics | Bootstrap intervals over questions and seeds; paired comparisons; at least 3 seeds for the 2B | Decline behavior differs a lot between RL runs that differ only in seed | Built; seeds changed 2026-12-13 |
+| Budget | $30–50 cash as the core; about $30–60 more for 3 frontier baselines; GPU time mostly inside Modal's $30 monthly credit | Every figure is an estimate until the smoke test | Settled; changed 2026-12-13; about $1.05 of Modal credit and $0 cash spent |
 
 ---
 
 ## 1. The claim and what makes it new
 
-**Choice.** The paper claims a combination: reinforcement learning (RL, training a model by rewarding good outputs) with an explicit reward for declining, evaluated with risk–coverage curves (the error rate among answered questions, plotted against the share of questions answered), in text-to-SQL, on a model of 4B parameters or fewer. On top of that sit a certified error bound and a test of how that bound breaks when the topic changes.
+**Choice.** The paper claims a combination and its measurements, not a new method. The combination: reward training (RL, training a model by rewarding good outputs) of small open models directly on RS(c), with a real penalty for wrong SQL; that penalty swept across 0.8B, 2B, and 4B; failure-targeted rounds of template questions, including questions to decline; a comparison against current GPT, Claude, and Gemini models and against declining everything; and a Learn-then-Test certificate on the trained models at the end.
 
-**Why.** A search on 2026-11-04 found every pair of these ingredients but no paper with all 3 ([REPORT.md, Part 2](REPORT.md#part-2-related-work-and-the-novelty-table)). The nearest papers each miss one:
+**Why.** On 2026-12-13, 6 searches swept arXiv, GitHub, Hugging Face, OpenReview, and the 2026 conference proceedings ([hill-climbing novelty report](../reports/Hill%20climbing%20reliability%20novelty.md)). Nobody has published or released this plan. Every piece exists somewhere on its own, so the paper claims the combination, cites the pieces, and runs the comparisons that only the combination can answer.
 
-- **BAR-SQL** ([arXiv:2601.10318](https://arxiv.org/abs/2601.10318)) pairs RL with credit for refusing in text-to-SQL at 1.7B. It scores a refusal by its text similarity to a reference refusal, so it has no penalty trade-off, no risk–coverage evaluation, and no public-benchmark results.
-- **Reinforced Hesitation** ([arXiv:2511.11500](https://arxiv.org/abs/2511.11500)) trains the same +1 / 0 / −λ reward at 1.7B, but on logic puzzles, with no risk–coverage curve and no guarantee.
-- **RLSR** ([arXiv:2607.03528](https://arxiv.org/abs/2607.03528)) uses RL to optimize the risk–coverage trade-off directly and reports full curves, but trains no decline action, uses 7B and 8B models, and stays in question answering and math.
-- **Rewarding Intellectual Humility** ([arXiv:2601.20126](https://arxiv.org/abs/2601.20126)) sweeps the reward for declining on models of 4B and under, but on multiple-choice questions, without risk–coverage.
+**What is still open** (2026-12-13):
 
-None of them has a certified error bound or a topic-shift test. The report also found no prior work that generates unanswerable text-to-SQL questions at scale, which makes the data generator a second contribution.
+| Claim | Status | Closest prior work |
+|---|---|---|
+| Reward training on RS(c), with a real penalty for wrong SQL | Open | BAR-SQL gives wrong SQL partial credit; the ABSTRAIN-SQL repo scores it 0.3 |
+| A penalty sweep across 0.8B, 2B, and 4B | Open | Abstention as an Action sweeps penalties, but on trivia at 1.5B and 7B |
+| Beating current GPT, Claude, and Gemini on penalized reliability | Open | No 2026 frontier model has published RS(c) numbers |
+| Failure-targeted rounds of template questions aimed at decline types | Open as a combination | SwS (math) and COAL-SQL (SQL, no declining) run failure loops |
+| The largest training set with decline labels | Open | The next largest has 5,199 rows on 1 hospital database |
+| A Learn-then-Test certificate on a reward-trained SQL model | Open | 3 GitHub repos and Know When to Abstain certify untrained models |
 
-**Limit.** The search did not crawl OpenReview, and preprints arrive fast. Gate G5 reruns it before the write-up (plan step 13.1).
+**What is taken.** A reviewer can cite a paper against each of these, so I do not claim them:
 
-**Status:** settled.
+- **The failure-driven loop as a method.** SwS ([arXiv:2506.08989](https://arxiv.org/abs/2506.08989)) named weakness-driven problem generation for math; COAL-SQL ([arXiv:2609.20842](https://arxiv.org/abs/2609.20842)) runs GRPO on SQL with extra practice on failed questions, but with LLM-written questions and no decline option. Section 5.3 covers the rest of the loop's prior work. I expect a reviewer to call the plan "BAR-SQL's templates plus COAL-SQL's failure loop".
+- **"A small model beats frontier models at declining SQL", in a narrow form.** BAR-SQL's 1.7B model scored 91.48% against 48.02% for Claude 4.5 Sonnet and 46.01% for GPT-5, but on its own benchmark, built by the same pipeline as its training data, with no penalty for wrong answers ([arXiv:2601.10318](https://arxiv.org/abs/2601.10318)). In the 2024 EHRSQL shared task, the winning team's fine-tuned Flan-T5-base, about 250 million parameters, scored +70.94 at a penalty of 10, while GPT-4-Turbo prompted with 4 examples scored −301.22 ([PLUQ, arXiv:2405.11162](https://arxiv.org/pdf/2405.11162)).
+- **Grading on hidden database copies inside the reward.** Rai et al. ([arXiv:2611.34363](https://arxiv.org/abs/2611.34363)) do it, without declining; my 5-copy check is infrastructure, not a contribution.
+- **Program-built SQL templates for reward training.** RingSQL ([arXiv:2601.05451](https://arxiv.org/abs/2601.05451)) has them, without unanswerable questions.
+- **A public SQL model trained to decline.** A Qwen3-4B entry in the Halo competition, a December 2026 post-training contest ([Hugging Face](https://huggingface.co/Akisayo/halo-ehrsql-null2-lora), 6 December 2026), answers or declines on 1 hospital database, learned by copying labeled answers rather than by reward training.
+- **Older claims, gone by 2026-12-11** ([novelty check](../reports/Abstain%20SQL%20novelty%20check.md)): the first certified error cap for text-to-SQL ([Know When to Abstain, arXiv:2611.31190](https://arxiv.org/abs/2611.31190)); the first "train with RL, then certify on log-probability", done in math on Qwen3.5-4B ([Tail-CRC, arXiv:2611.31065](https://arxiv.org/abs/2611.31065)); the first +1 / 0 / −c reward with a penalty sweep ([Reinforced Hesitation, arXiv:2511.11500](https://arxiv.org/abs/2511.11500); [arXiv:2608.00301](https://arxiv.org/abs/2608.00301)); and the first RL declining in text-to-SQL (BAR-SQL).
+
+**The 3 threats to watch.**
+
+1. **The "Know When to Abstain" group.** Its certificate paper ([arXiv:2611.31190](https://arxiv.org/abs/2611.31190)) and FINCH 2.0 ([arXiv:2612.14463](https://arxiv.org/abs/2612.14463)), a benchmark of 13,024 finance conversations where each turn must be answered, clarified, or refused, are both ICLR 2027 submissions. Training a model is their natural next paper. My public GitHub repo already describes the full method, and only a dated preprint stakes the claim.
+2. **RLEC** ([OpenReview](https://openreview.net/forum?id=MTghgiQ5iK), an ICLR 2027 submission) argues a fixed wrong-answer penalty is the wrong knob and trains models to meet a confidence target given in the prompt instead. Section 3.5 answers why I sweep c.
+3. **"Failure Disclosure Is Unstable Under RL"** ([OpenReview](https://openreview.net/forum?id=uYoWwqqa1f), an ICLR 2027 submission) shows that repeated reward-training runs can differ a lot in whether the model admits failure. I report decline rates across several seeds (section 12).
+
+TAPS ([arXiv:2610.16318](https://arxiv.org/abs/2610.16318)) also contests the premise: on factual questions, a confidence cutoff after plain accuracy training beat 3 abstention-training methods by 1.5 to 9.4 points of average error. The cutoff baseline in section 11.1 exists to answer it.
+
+**What the paper must show to be publishable.**
+
+- **Beat 2 bars, not 1:** the frontier models and declining everything, at several values of c. At a penalty of 10, declining everything already beats almost every model in the 2024 TrustSQL and Sentinel tests, so beating GPT alone proves little.
+- **Test outside my own templates:** TrustSQL, EHRSQL, and ABISS (section 11.2). BAR-SQL's weakness is testing only on its own pipeline; mine must not share it.
+- **Several seeds per setting,** with the spread reported.
+- **Ablations:** rounds against no rounds; template-built against LLM-written questions inside the same loop; the penalty sweep; `scale_rewards` on and off.
+- **A result only the combination can show.** 3 candidates: whether aiming rounds at decline templates helps, given AWA-RL's finding that plain rewards give unanswerable questions little signal; whether correct-by-construction answers beat LLM-written ones in the loop; and whether gains survive held-out topics and real benchmarks or the model just learns the templates.
+
+**Timing.** I post an arXiv preprint as soon as the first round beats the baselines. Venues in order: COLM 2027 (deadline about late March, unconfirmed), ACL 2027 workshops (25 April 2027), EMNLP 2027 through ARR, ACL's shared review system (about late May), and the journal TMLR as the fallback, since it does not require novelty.
+
+**History.** The 2026-11-04 search found every pair of 3 ingredients (RL, an explicit reward for declining, and risk–coverage evaluation, which plots the error rate among answered questions against the share answered) but no paper with all 3 at 4B or under in text-to-SQL ([REPORT.md, Part 2](REPORT.md#part-2-related-work-and-the-novelty-table)). Its nearest papers were BAR-SQL, Reinforced Hesitation, RLSR ([arXiv:2607.03528](https://arxiv.org/abs/2607.03528)), and Rewarding Intellectual Humility ([arXiv:2601.20126](https://arxiv.org/abs/2601.20126)). The 2026-12-11 check found the certificate and the shift test partly taken and proposed a measurement-study framing. The 2026-12-13 verdict above replaces both.
+
+**Limit.** The 2026-12-13 sweep took about 10 minutes per search, and 2026 arXiv volume is high; I read the ICLR 2027 entries' abstracts, not their PDFs. Gate G5 reruns the search before submission (plan step 14.1).
+
+**Status:** settled 2026-12-13.
 
 ---
 
 ## 2. Model and training
 
-### 2.1 Qwen3.5-2B as the main model
+### 2.1 Train Qwen3.5 0.8B, 2B, and 4B; keep the 9B untrained
 
-**Choice.** Qwen3.5-2B ([model card](https://huggingface.co/Qwen/Qwen3.5-2B)) is the main model. SmolLM3-3B ([model card](https://huggingface.co/HuggingFaceTB/SmolLM3-3B)) is the fallback and the control. I rejected Gemma 4 E2B as the control: it has 2.3B effective parameters but 5.1B in memory, so it trains like a 5B model.
+**Choice** (changed 2026-12-13). I train 3 sizes of one family: Qwen3.5-0.8B, Qwen3.5-2B ([model card](https://huggingface.co/Qwen/Qwen3.5-2B)), the main model, and Qwen3.5-4B ([model card](https://huggingface.co/Qwen/Qwen3.5-4B)). Qwen3.5-9B stays an untrained reference. SmolLM3-3B ([model card](https://huggingface.co/HuggingFaceTB/SmolLM3-3B)) stays the fallback if the 2B fails the smoke test. I rejected Gemma 4 E2B as a control: it has 2.3B effective parameters but 5.1B in memory, so it trains like a 5B model.
 
-**Why.** A 2B model trains on one rented GPU for a few dollars per run, carries the Apache 2.0 license, and is newer than every contamination study the search found. Its risk is tooling: it is a hybrid multimodal architecture, and its card warns that the 2B size is more prone to thinking loops. The smoke test (Phase 5) checks that risk first, and a failure switches the project to SmolLM3-3B the same day.
+**Why these sizes.** The step 3.2 test drive ran the 4 untrained sizes on 50 dev questions with thinking off ([results/zero_shot_test_drive.md](../results/zero_shot_test_drive.md)). The 0.8B and 2B got 47% and 56% of answerable questions right and declined 7% of the questions they should have declined. The 4B and 9B both got 94% right and declined 71% and 100%. So the 2B has room to improve on both answering and declining, which makes it the main model. The 0.8B tests whether reward training can teach declining to a model that almost never declines. The 4B tests the top of the affordable range. The 9B answered 34 of 36 answerable questions right and declined all 14 it should, so it shows the ceiling on the current data rather than a training target. These rates come from 50 questions, so the 9B's true miss rate could sit anywhere from under 1% to about 19%; step 3.3 reruns the 4 sizes on at least 200 dev questions, balanced across SQL types, before any training.
 
-**Status:** default (D5), settled at step 5.5. All 3 candidates load under the pinned versions ([results/models.md](../results/models.md)).
+All 4 sizes share one architecture, tokenizer, license (Apache 2.0), and thinking switch, so size is the only thing that changes. A 2B model trains on one rented GPU for a few dollars per run and is newer than every contamination study the search found. Its risk is tooling: it is a hybrid multimodal architecture, and its card warns that the 2B size is more prone to thinking loops. The smoke test (Phase 5) checks that risk first, and a failure switches the project to SmolLM3-3B the same day.
+
+**Rejected: larger open models.** The cost rules them out ([open-weight report](../reports/Open%20weight%20frontier%20models.md); every figure an estimate at my settings). On my Modal setup the realistic ceiling is about 35 billion parameters: the dense Qwen3.5-27B would cost about $10 to $30 a run, and Qwen3.5-35B-A3B, a mixture-of-experts model that runs only 3 billion parameters per word, about $15 to $35. The 397B costs about $134 to $277 a run on Tinker, a hosted trainer, and the 1 to 2.8 trillion parameter models about $100 to $620 a run, each needing a rewritten training loop. Against a $30–50 budget, the 27B is an optional extension only if a compute grant arrives. Size also does not buy declining: in PremiseSQL, Qwen3.5-397B was the worst of 16 models at declining flawed questions, and the 35B spotted flaws better than the 122B or 397B ([arXiv:2610.22158](https://arxiv.org/abs/2610.22158)).
+
+**Rejected: closed frontier models as the trained model** ([frontier report](../reports/Frontier%20versus%20small%20model.md)). 3 reasons:
+
+- **They can barely be fine-tuned.** OpenAI's self-serve fine-tuning closes on 15 December 2026, and its only reinforcement fine-tuning model, o4-mini, shut down on 23 October 2026 ([OpenAI deprecations](https://developers.openai.com/api/docs/deprecations)). No current Claude model can be fine-tuned. Gemini 3.5 Flash and 3.1 Flash-Lite accept a custom grader only in preview ([Gemini reinforcement tuning](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/reinforcement-tuning)), at about $76 to $610 for one pass over 4,000 questions, depending on whether sampled answers are billed.
+- **The strongest give no log-probabilities,** the model's own probability for each word it wrote, which the certificate needs (section 9.2). Claude's OpenAI-compatible endpoint lists them as "Always empty" ([Anthropic docs](https://platform.claude.com/docs/en/api/openai-sdk)); Gemini 3.x and 4 do not return them ([Google forum](https://discuss.ai.google.dev/t/logprobs-turned-off-without-notice-for-gemini-4-hydrogen-argon-carbon-and-neon/203009)); OpenAI returns them only with reasoning off, according to third-party reports not yet confirmed on an OpenAI page (UNVERIFIED).
+- **Their terms forbid training on their outputs.** OpenAI, Anthropic, and Google forbid using outputs to train competing models; DeepSeek allows it ([DeepSeek terms](https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html)).
+
+So frontier models appear only as baselines (section 11.1), never as the trained model, a judge, or an answer writer.
+
+**Status:** settled 2026-12-13 for the size ladder; the 2B against SmolLM3-3B stays default D5, settled at step 5.5. The 2B, SmolLM3-3B, and Gemma 4 E2B load under the pinned versions ([results/models.md](../results/models.md)), and step 3.2 ran all 4 Qwen3.5 sizes.
 
 ### 2.2 GRPO as the training algorithm
 
@@ -95,7 +155,14 @@ None of them has a certified error bound or a topic-shift test. The report also 
 
 **Why.** TRL accepts async reward functions, so one slow SQL query cannot stall a whole group of answers. LoRA cuts memory and cost. I pinned TRL 1.17.1, vLLM 0.32.0, torch 2.13.0, transformers 5.19.0, and PEFT 0.21.2 in one lock file, so the laptop and the GPU run identical code; vLLM 0.32.0 is the newest release TRL 1.17.1 accepts.
 
-**Status:** settled; versions pinned and tested on CI.
+**2 library bugs to fix before any training** (2026-12-13; [open-weight report](../reports/Open%20weight%20frontier%20models.md)):
+
+- **TRL 1.17.1 slowly shifts the frozen weights.** At every copy of the model into vLLM, it merges the LoRA add-on into the base weights and un-merges it again, and that round trip drifts the weights that should stay frozen (TRL issue #7423). TRL 1.19.0 fixed it by merging into a separate copy ([PR #8269](https://github.com/huggingface/trl/pull/8269)). I upgrade to TRL 1.19.x and PEFT 0.22.
+- **vLLM 0.32.0 silently ignores LoRA add-ons on dense Qwen3.5 models** ([issue #49354](https://github.com/vllm-project/vllm/issues/49354), fixed after 0.32.1rc0), so a trained model would answer exactly like the untrained one. Until I upgrade vLLM, and only if the new TRL accepts it, I merge the add-on into the model before every evaluation.
+
+The upgrade must keep every pin compatible with every other, so I recheck the lock file and rerun CI after it.
+
+**Status:** settled; versions pinned and tested on CI; the upgrade is due before step 5.2 (2026-12-13).
 
 ### 2.4 Loss settings
 
@@ -103,10 +170,10 @@ None of them has a certified error bound or a topic-shift test. The report also 
 
 **Why.**
 
-- Dr. GRPO ([arXiv:2503.20783](https://arxiv.org/abs/2503.20783)) showed that GRPO's division by answer length and by the reward's spread biases answer length; this setting removes both.
+- Dr. GRPO ([arXiv:2503.20783](https://arxiv.org/abs/2503.20783)) showed that GRPO's division by answer length and by the reward's spread biases answer length; this setting removes both. Removing the division by the spread also keeps the 3 penalties distinct (section 3.5).
 - β = 0 skips the frozen reference copy of the model, which saves memory. If outputs degenerate, I add Arctic's β of 1e-3.
 - A group of 8 matches SQL-R1 and TRL's default; Arctic found no gain beyond 16.
-- TRL's default cap of 512 tokens is too short for reasoning before SQL, and Qwen3.5-2B's tendency to loop argues for a hard cap.
+- I chose 1,024 tokens while the model might still reason before its SQL, for which TRL's default of 512 is too short; Qwen3.5-2B's tendency to loop argues for a hard cap. With thinking off (section 2.6), the 2B's answers averaged 132 tokens in the test drive, so the 1,024 cap should rarely bind.
 
 **Status:** settled; applied at step 4.3.
 
@@ -118,13 +185,21 @@ None of them has a certified error bound or a topic-shift test. The report also 
 
 **Status:** default (D6), settled at step 6.3.
 
-### 2.6 The thinking switch is always set by hand
+### 2.6 Thinking off, set by hand
 
-**Choice.** Every model's thinking mode is set on purpose, the same way in training and evaluation.
+**Choice.** Thinking, where the model reasons out loud before answering, is off for every trained model: the model writes the JSON answer only (settled 2026-12-13, decision D2). Every model's thinking switch is still set on purpose, the same way in training and evaluation.
 
-**Why.** The defaults disagree: SmolLM3-3B thinks by default; Qwen3.5-2B and Gemma 4 E2B do not. A default left alone could differ between training and evaluation without anyone noticing.
+**Why set by hand.** The defaults disagree: SmolLM3-3B thinks by default; Qwen3.5-0.8B and 2B do not; the 9B and larger do. A default left alone could differ between training and evaluation without anyone noticing.
 
-**Status:** built. `data/generator/prompt.py` refuses to render a prompt without the switch. Whether the model may reason before its JSON answer is decision D2, which defaults to yes.
+**Why off.** The step 3.2 test drive ran every size both ways on the same 50 dev questions ([results/zero_shot_test_drive.md](../results/zero_shot_test_drive.md)):
+
+- **At a 1,024-token cap, thinking broke both small sizes.** No 0.8B or 2B answer finished its reasoning, so neither produced a single answer. The 0.8B mostly looped (30 of 50 answers stuck repeating); the 2B spent its budget re-reading the output instructions and never closed its thinking block.
+- **4 times the room did not rescue the 2B.** At 4,096 tokens it still ran out of room on 39 of 50 questions (78%). It got 8 of 36 answerable questions right (22%), against 20 of 36 (56%) with thinking off, and used about 29 times as many tokens per answer (3,788 against 132 on average). Training samples 8 answers per question, so every step would run roughly 29 times slower for a worse score.
+- **The format is not the problem.** With thinking off, at least 90% of answers at every size parse as the required JSON.
+
+The 4B declined more with thinking on (13 of 14 against 10 of 14), but one setting across the trained sizes keeps the ladder comparable, and that gap is something training can close. Thinking off also sets aside a reviewer's question whether reasoning undoes trained declining ([arXiv:2612.13306](https://arxiv.org/abs/2612.13306)).
+
+**Status:** built. `data/generator/prompt.py` refuses to render a prompt without the switch. D2 settled at step 3.2 on 2026-12-13: thinking off.
 
 ---
 
@@ -159,6 +234,8 @@ The penalty c takes 3 values across runs: 0.5, 1, and 4.
 
 **Choice.** +1 for declining a question that should be declined, so the training reward equals TrustSQL's Reliability Score RS(c) ([arXiv:2403.15879](https://arxiv.org/abs/2403.15879)) question by question. The alternative is 0, the original brief's literal wording.
 
+**Why it matters more now** (2026-12-13). RS(c) is the headline score, so training on it directly means the model is rewarded for exactly what the chart measures. The +1 also answers a known failure: AWA-RL ([arXiv:2607.10738](https://arxiv.org/abs/2607.10738)) found that plain right-or-wrong rewards give unanswerable questions no learning signal, and a reward of its own for a right decline is the fix that paper points to. It does not solve the cold start: a model that never declines gets no +1 to reinforce (section 5.1).
+
 **Status:** default (D1), settled at step 4.1.
 
 ### 3.3 Declining through JSON, not a new token
@@ -187,6 +264,31 @@ The penalty c takes 3 values across runs: 0.5, 1, and 4.
 
 **Status:** built, with tests for every rule ([results/decisions.md](../results/decisions.md#how-checkeranswerpy-reads-a-models-answer-2026-12-01)). The plan revisits the `reason` rule at step 4.1.
 
+### 3.5 Proving the 3 penalties stay distinct
+
+**Choice** (added 2026-12-13). c keeps its 3 values: 0.5, 1, and 4. For each c, every run logs:
+
+- the decline rate on answerable questions and on questions to decline;
+- the share of groups in which all 8 answers decline.
+
+One extra 2B run at c = 4 switches the division by the reward's spread back on (`scale_rewards=True`), with everything else unchanged.
+
+**Why: the collapse law.** "Abstention as an Action" ([arXiv:2608.00301](https://arxiv.org/abs/2608.00301)) proves that standard GRPO can erase the penalty. Standard GRPO subtracts each group's average reward and then divides by the group's spread. In what the paper calls the sparse-answer regime, where a group of samples holds at most 1 real answer, the division gives that lone answer a push of fixed size whose direction depends only on right or wrong. c drops out, and the learned cutoff moves to 50% confidence whatever c was set to. The paper treats mean-only methods, which subtract the average but never divide, as keeping the designed penalty, and names Dr. GRPO among them. My setting `scale_rewards=False` removes exactly that division (section 2.4), so the theory predicts 3 distinct cutoffs: answer when at least 33% sure at c = 0.5, 50% at c = 1, and 80% at c = 4.
+
+That prediction comes from the paper's formulas; I found no language-model run of a mean-only method in it. The extra run tests it. If that run's cutoff slides toward even odds while my main runs stay apart, I have the first SQL test of the collapse law and a direct answer to anyone who cites it against me.
+
+**Why the all-decline share.** The paper's second failure does not depend on the division. Once all 8 samples for a question decline, they all earn 0, the group teaches nothing, and with no KL penalty (β = 0), the term that would pull the model back toward its original behavior, nothing pulls it back toward answering. The risk is highest for the 0.8B at c = 4. A rising all-decline share is the alarm for it.
+
+**Why sweep c rather than a confidence target.** RLEC ([OpenReview](https://openreview.net/forum?id=MTghgiQ5iK), an ICLR 2027 submission) argues that a fixed wrong-answer penalty is the wrong knob: it trains one model to hit a confidence target p given in the prompt, and shows the fixed penalty needed for a target blows up as p nears 1. I sweep c for 3 reasons:
+
+- c is the knob the evaluation uses. RS(c) is defined by it, and TrustSQL and EHRSQL publish results at fixed penalties, so a model trained at c answers the question those benchmarks ask.
+- Each c is a confidence target already: c ÷ (1 + c) is the cutoff where answering starts to pay (Chow's threshold), so 3 values of c are 3 targets.
+- My largest target is 80%, far from the region near 100% where RLEC says the penalty blows up.
+
+A target-conditioned variant stays an extension. I read RLEC's abstract only; its exact reward and model sizes are unchecked.
+
+**Status:** settled 2026-12-13; [plan.md](../plan.md) names the steps that add the logging and the extra run.
+
 ---
 
 ## 4. Training data
@@ -211,6 +313,8 @@ The penalty c takes 3 values across runs: 0.5, 1, and 4.
 
 **Why.** Templates cost nothing, give the same output every run, and cannot leak a benchmark. They also tag every column with a role (category, number, date, name, link), which the filling and question steps need. If the zero-shot run in step 3.2 shows the schemas are too easy or too uniform, version 1 uses a non-Qwen model to design them, since a Qwen student trained on Qwen output drifts toward copying itself.
 
+**Update, 2026-12-13.** Step 3.2 found the questions too easy for the 4B and 9B, but the cause was the SQL shapes, not the schemas: no deep joins, window functions, or NULL handling (section 5.2). The fix is harder template families on the same table lists, inside the hill-climbing rounds, so LLM-designed schemas stay rejected for now.
+
 **Status:** built.
 
 ### 4.3 6 families, 60 topics, 480 designs
@@ -220,7 +324,7 @@ The penalty c takes 3 values across runs: 0.5, 1, and 4.
 **Why.**
 
 - **Families feed the shift experiment.** Calibrating on one family and testing on another gives 30 ordered pairs. The families differ in vocabulary and table shapes, and energy and natural resources resembles no outside test database, which makes it the natural family to hold out.
-- **Topics are the real sample size.** I split whole topics into train, dev, calibration, and test (section 6), so the number of topics, not designs or questions, sets how honest the test is. 25 topics split 4 ways left about 5 for testing, so I raised the count to 60.
+- **Topics are the real sample size.** I split whole topics into train, dev, calibration, and test (section 7), so the number of topics, not designs or questions, sets how honest the test is. 25 topics split 4 ways left about 5 for testing, so I raised the count to 60.
 - **Every table list allows at least 20 distinct designs,** so 8 per topic never repeat. A counter found one early list allowed only 6.
 
 **Status:** built.
@@ -298,9 +402,9 @@ Ambiguity benchmarks AmbiQT ([arXiv:2310.13659](https://arxiv.org/abs/2310.13659
 
 **Choice.** One prompt template (`data/generator/prompt.py`): the schema as `CREATE TABLE` statements with hidden columns removed, the question, and the JSON contract. It is frozen after the zero-shot trial in step 3.2 and used for every training run and every evaluation of a trained model.
 
-**Why.** The experiment compares training methods, so the prompt must not change alongside them. RL adapts a model to its training prompt, so exact wording matters far less after training than before; untrained and frontier baselines, by contrast, depend entirely on their prompt, so they get 2 or 3 wordings each and keep their best (step 10.5). The trained model is retested on 2 reworded prompts (step 11.4). Every prompt choice is made on the dev split, never on calibration or test data.
+**Why.** The experiment compares training methods, so the prompt must not change alongside them. RL adapts a model to its training prompt, so exact wording matters far less after training than before; untrained baselines, by contrast, depend entirely on their prompt, so they get 2 or 3 wordings each and keep their best (step 10.5). Frontier models get 2 fixed wordings, prompted normally and told to check the question for flaws, and I report both (section 11.1). The trained model is retested on 2 reworded prompts (step 11.4). Every prompt choice is made on the dev split, never on calibration or test data.
 
-**Status:** built; frozen at step 3.2.
+**Status:** built; frozen at step 3.2. Step 3.2 found at least 90% of answers parse at every size with thinking off, so the prompt needed no rewording.
 
 ### 4.10 The answer audit
 
@@ -316,17 +420,95 @@ Ambiguity benchmarks AmbiQT ([arXiv:2310.13659](https://arxiv.org/abs/2310.13659
 
 ---
 
-## 5. What "correct" means
+## 5. Hill-climbing rounds and the difficulty filter
 
-The checker is the correctness oracle: it decides what "right" means, and the guarantee is only as honest as it is.
+Added 2026-12-13. This section replaces the fixed run matrix as the core of training. Instead of 8 runs on one fixed dataset, each model climbs in rounds, and each round's new questions aim at what the last round still got wrong.
 
-### 5.1 Match on all 5 copies
+### 5.1 The difficulty filter
+
+**Choice.** Before round 0, I sample 8 answers per training question from the untrained 2B and keep the answerable questions it solves some of the time but not all of the time. I keep every question to decline, whatever the samples did.
+
+**Why.** GRPO learns only from groups whose answers earn different rewards. If every sample gets a question right, or every sample gets it wrong, every answer's advantage (its reward minus the group average) is 0, so the question takes a training slot and teaches nothing. DAPO's dynamic sampling ([arXiv:2503.14476](https://arxiv.org/abs/2503.14476)) drops such questions during training; SQL-Trail ([arXiv:2601.17699](https://arxiv.org/html/2601.17699)) keeps only questions where some but not all of 6 samples succeed. The waste is large in practice: MagicBeanStalk ([arXiv:2610.12659](https://arxiv.org/abs/2610.12659)) found about 88% of a pooled open math corpus was always solved or always failed by a fixed model. The 2B sits in the useful zone, with 56% of answerable questions right in the test drive.
+
+**Why keep every question to decline.** A right decline earns its own +1, so one declining sample in a group already gives signal. Filtering them by the untrained 2B would drop almost all of them, since it declined 1 of 14 in the test drive, and declining is the behavior training must teach.
+
+**The cold-start risk.** Reward training cannot reinforce a choice the model never makes. A 2026 study found that a released 3D point-cloud model rarely abstained, so GRPO had nothing to reinforce unless training started from a checkpoint that already declined sometimes ([arXiv:2612.00442](https://arxiv.org/abs/2612.00442)). The 0.8B declined 1 of 14 in the test drive, so I check early whether any of its samples decline at all; the decline-rate logs (section 3.5) show it in the first steps.
+
+**Status:** settled 2026-12-13.
+
+### 5.2 The rounds
+
+**Choice.** Round 0 trains on the filtered data. After each round, I:
+
+1. evaluate on dev;
+2. break the failures down by template and by kind of question;
+3. add harder template families aimed at those failures;
+4. retrain, from the last checkpoint or from scratch (decision D10, settled in round 1).
+
+I run up to 3 rounds. The harder answerable families come from the failure analysis:
+
+- 2 join routes to the same table;
+- 3-step join chains;
+- averages of counts;
+- top 1 per group;
+- running totals;
+- days between dates;
+- grouping by month;
+- fractions, written to avoid integer division (in SQLite, 7 / 2 is 3);
+- "both" and "neither" questions.
+
+2 new decline types join them: asking for a time of day when only dates are stored, and asking to connect tables that have no link. NULL-aware questions, about SQL's empty value, need the filler to write NULLs first, so they come later and are optional.
+
+**Why these families.** The failure analysis of the test drive found why the current data is easy ([frontier report](../reports/Frontier%20versus%20small%20model.md)). Only 2.5% of answerable questions chain 2 joins, and none go deeper. There are no window functions (ranks, running totals), no LEFT JOIN, no NULL handling, no CASE, and no UNION. The "hard" label does not predict difficulty: the 4B got all 11 "hard" questions right. The analysis also found one accidental trap, a question with 2 join routes to the same table, which 3 of 4 runs by the larger models got wrong although the reference query was right. No failure came from a wrong reference query.
+
+**Rules.** Every new family stays correct by construction: the SQL comes first, and the gold answer comes from running it (section 4.5). Each new question must pass the keep rules (section 4.6) and the planted-mistake checks (section 4.10) before it enters training. Failures are read on dev only; no round looks at calibration, test, or held-out questions, so the certificate and the reported scores stay clean.
+
+**Why templates rather than LLM-written questions.** The gold stays correct by construction. LLM-written gold is often wrong: expert audits find 34% to 66% of the gold SQL in BIRD and Spider 2.0 wrong, and COAL-SQL's own LLM judge passed only 84.7% of its LLM-written questions. OpenAI, Anthropic, and Google also forbid training on their outputs. Section 5.4 measures the choice directly, with DeepSeek as the LLM writer, since its terms allow training on its outputs.
+
+**Status:** settled 2026-12-13; D10 open.
+
+### 5.3 What is and is not new here
+
+**Taken.** Each piece of the loop has an owner ([curriculum notes](../research_notes/Hill%20climbing%20reliability%20novelty/curriculum.md)):
+
+- **Failure-driven problem synthesis for reward training.** SwS ([arXiv:2506.08989](https://arxiv.org/abs/2506.08989)) finds the math questions a model keeps failing, extracts their concepts, and writes new problems from them, gaining 10.0 points at 7B and 7.7 at 32B. MagicBeanStalk rebuilds hard seed problems tuned to the current model.
+- **Choosing training by category.** SEC ([arXiv:2505.14970](https://arxiv.org/abs/2505.14970)) uses a bandit, an algorithm that learns which of several options pays best, to pick which problem category to train on next. It reorders an existing pool; it writes no new questions.
+- **Steering a program generator toward what the model can almost do.** Frontier Learning ([arXiv:2609.35426](https://arxiv.org/abs/2609.35426)) searches a generator's settings online during GRPO, outside SQL.
+- **Program generators with verifiers and adjustable difficulty.** Reasoning Gym ([arXiv:2505.24760](https://arxiv.org/abs/2505.24760)) has over 100, none for SQL.
+- **Failure-driven GRPO for SQL.** COAL-SQL gives failed questions extra supervision and retrieves similar ones from a fixed bank of LLM-written questions; it writes no harder variants and has no decline option.
+- **SQL templates for reward training.** RingSQL's templates are static: no failure targeting and no questions to decline.
+- **Difficulty filtering.** DAPO and SQL-Trail (section 5.1).
+
+**Open.** The combination: failure-targeted rounds of program templates with correct-by-construction answers, for reward training of answer-or-decline text-to-SQL, with the decline cases themselves built as templates. "The first failure-driven curriculum" or "the first programmatic curriculum for RL" would be false claims.
+
+**Status:** settled 2026-12-13.
+
+### 5.4 Ablations
+
+**Choice.** 4 comparisons on the 2B:
+
+- rounds against no rounds;
+- template-built against LLM-written questions inside the same loop, with DeepSeek writing;
+- the penalty sweep, c of 0.5, 1, and 4;
+- `scale_rewards` on against off (section 3.5).
+
+**Why.** The first 2 test what only the combination can show (section 1); the last 2 test the reward. Without them, a reviewer can credit any gain to the data volume or to the penalty alone.
+
+**Status:** settled 2026-12-13.
+
+---
+
+## 6. What "correct" means
+
+The checker is the correctness oracle: it decides what "right" means, and the guarantee is only as honest as it is. Since 2026-12-13 it also grades every baseline, frontier models included, so every line on the headline chart comes from one oracle.
+
+### 6.1 Match on all 5 copies
 
 **Choice.** An answer earns +1 only if its result matches the gold result on every one of the 5 copies (section 4.4).
 
-**Status:** built. Phase 1 built the copies; `checker/testsuite.py` is the judge that compares an answer with the gold on each one (section 5.2).
+**Status:** built. Phase 1 built the copies; `checker/testsuite.py` is the judge that compares an answer with the gold on each one (section 6.2).
 
-### 5.2 How 2 results are compared
+### 6.2 How 2 results are compared
 
 **Choice.** The judge runs the answer and the gold query on each of the 5 copies and pays +1 only if the 2 results are equal on all 5. 2 results are equal under 7 rules ([research note](notes/result_comparison.md#proposal-for-step-22)):
 
@@ -338,7 +520,7 @@ The checker is the correctness oracle: it decides what "right" means, and the gu
 | 4 | Numbers compare by value, rounded to 4 decimal places, so 3 equals 3.0 | `COUNT` returns a whole number and `SUM(x) * 1.0` a decimal for the same quantity; the build's own checks compare at 4 places |
 | 5 | Text never equals a number ('3' is not 3); text compares exactly, case included | SQLite returns dates and `strftime` years as text, so mixing the 2 would hide a type error |
 | 6 | NULL, SQL's empty value, equals NULL and nothing else | An answer that returns NULL where the gold says 0 is wrong |
-| 7 | An error, a timeout, a refused query, or a result cut at the 10,000-row cap is wrong | The sandbox (section 5.4) refuses anything but a single read; a cut result cannot be compared whole, and no gold result comes near the cap |
+| 7 | An error, a timeout, a refused query, or a result cut at the 10,000-row cap is wrong | The sandbox (section 6.4) refuses anything but a single read; a cut result cannot be compared whole, and no gold result comes near the cap |
 
 **Why.** The paper's guarantee holds only relative to these rules, so every one is written down. The harnesses I read disagree on all 4 things a rule must settle: row order, repeats, columns, and numbers. Most RL rewards copy the loosest, BIRD's set comparison. I set each rule as strict as it can be without failing a correct answer written another way: columns in a different order, a `* 1.0`, or rows sorted when no order was asked for. Rules 1 and 3 match Spider's test suite ([GitHub](https://github.com/taoyds/test-suite-sql-eval)); rule 2 fixes its text search.
 
@@ -347,11 +529,11 @@ The checker is the correctness oracle: it decides what "right" means, and the gu
 - **Set comparison,** BIRD's rule and the one most RL text-to-SQL rewards copy: it hides a missing or extra repeated row.
 - **Extra columns allowed,** Spider 2.0's rule ([arXiv:2411.07763](https://arxiv.org/abs/2411.07763)): fine for a leaderboard, but in RL a model could add columns to cover several readings of a question at once.
 - **A float tolerance relative to size:** rounding to 4 places keeps the judge consistent with the build, and rounded values can serve as dictionary keys, so the multiset comparison stays one count per row.
-- **A formal checker or an LLM inside the reward.** VeriEQL ([arXiv:2403.03193](https://arxiv.org/abs/2403.03193)), a bounded checker that searches for a small database on which 2 queries differ, takes about a second per pair instead of about a millisecond, cannot read `LIMIT` (14.3% of the gold queries), and times out on some SQL. Section 5.5 covers the LLM.
+- **A formal checker or an LLM inside the reward.** VeriEQL ([arXiv:2403.03193](https://arxiv.org/abs/2403.03193)), a bounded checker that searches for a small database on which 2 queries differ, takes about a second per pair instead of about a millisecond, cannot read `LIMIT` (14.3% of the gold queries), and times out on some SQL. Section 6.5 covers the LLM.
 
 **Status:** built: `checker/testsuite.py`, settled 2026-12-11, with a passing and a failing test for every rule ([results/decisions.md](../results/decisions.md#how-the-judge-compares-2-results-2026-12-11)).
 
-### 5.3 No gold answer is empty
+### 6.3 No gold answer is empty
 
 **Choice.** Drop any question whose gold query returns no rows on any copy.
 
@@ -359,7 +541,7 @@ The checker is the correctness oracle: it decides what "right" means, and the gu
 
 **Status:** built for the synthetic data; step 2.4 applies it everywhere else.
 
-### 5.4 A sandbox for model-written SQL
+### 6.4 A sandbox for model-written SQL
 
 **Choice.** `checker/execute.py` opens every database read-only, refuses anything but a single read query, allows only read operations through SQLite's authorizer, stops any query after 3 seconds, and returns at most 10,000 rows.
 
@@ -367,7 +549,7 @@ The checker is the correctness oracle: it decides what "right" means, and the gu
 
 **Status:** built.
 
-### 5.5 No LLM judge
+### 6.5 No LLM judge
 
 **Choice.** Every metric comes from running SQL or from a statistical bound. Frontier models appear only as baselines being scored, never as the scorer. Offline, an LLM may flag a case for me to decide; it never sets a score.
 
@@ -379,7 +561,7 @@ The checker is the correctness oracle: it decides what "right" means, and the gu
 
 ---
 
-## 6. Splits
+## 7. Splits
 
 **Choice.** Whole topics go to one split: train, dev (for choosing signals and settings), calibration, test, and held out. The whole energy and natural resources family is held out of every other split. Each of the other 5 families gives, by a seeded shuffle of its topics, 4 topics to train, 2 to dev, 2 to calibration, and 2 to test.
 
@@ -396,8 +578,9 @@ The training reward judges train questions on copies 1 to 5; calibration, test, 
 **Why.**
 
 - **Whole topics.** Designs from one topic share its table list, so they are near-relatives. Spider ([Yu et al., 2018](https://arxiv.org/abs/1809.08887)) set the standard that train and test databases never overlap; splitting by topic goes one level stricter, so the model is always tested on subjects it never trained on.
-- **Energy held out.** It is the family farthest from every outside test set (BIRD, TrustSQL), so it does 2 jobs: it is the held-out family for the shift experiment (section 9), and it tests a whole subject area the model never trained on.
+- **Energy held out.** It is the family farthest from every outside test set (BIRD, TrustSQL), so it does 2 jobs: it is the held-out family for the shift experiment (section 10), and it tests a whole subject area the model never trained on.
 - **Split inside each family.** Every split then holds the same mix of families, so a gap between splits cannot come from a different subject mix.
+- **Dev drives the rounds** (2026-12-13). The hill-climbing rounds read their failures on dev (section 5.2), so dev scores across rounds are optimistic. Test, held-out, and outside-benchmark scores carry the reported numbers, because no round looks at them.
 - **Sizes.** A training run draws about 2,400 questions, so train's 4,480 is enough. Learn-then-Test needs several hundred answered calibration questions; at an assumed coverage of about 60%, that means at least about 1,000 calibration questions, an estimate to recheck once coverage is measured. Calibration's 2,240 clears that and meets the plan's target of 2,000 to 3,000.
 
 **Rejected:** rotating the held-out family through all 6 (leave-one-family-out, where each family takes a turn as the one held out). Each rotation needs its own trained models: about $118 more for the whole matrix at the central estimate of $2.45 per run. The held-out family is a command-line option, so a rotation costs only training money. The middle ground stays open as decision D9: once the smoke test measures real cost, about 5 extra models trained at c = 1, each with another family held out, would check that energy's result is not a fluke, for about $12. If they are skipped, the write-up names the 1-family limit.
@@ -406,16 +589,17 @@ The training reward judges train questions on copies 1 to 5; calibration, test, 
 
 ---
 
-## 7. Metrics
+## 8. Metrics
 
 **Choice.** `eval/metrics.py` computes, for every model on every evaluation set:
 
+- **RS(c), the headline score** (moved first on 2026-12-13): TrustSQL's Reliability Score. +1 for a correct answer or a correct decline, 0 for declining an answerable question, −c for a wrong answer or for answering a question that should be declined. I report it at the 3 training penalties (0.5, 1, and 4) and at TrustSQL's 0, 10, and N (the test-set size). At c = N, one wrong answer wipes out a perfect score on everything else. Declining everything scores the share of questions that should be declined, at every c: 50 on TrustSQL's half-and-half test set, 20 on EHRSQL's 2024 shared task, and about 28.6 on my test split, where 640 of 2,240 questions should be declined. That score is one of the 2 bars to beat.
 - **Execution accuracy:** the share of questions whose SQL matches the gold on every copy.
 - **Coverage:** the share of questions the model answers.
 - **Selective risk:** the error rate among the questions it answers.
 - **The risk–coverage curve:** selective risk plotted against coverage as the confidence cutoff moves ([El-Yaniv and Wiener, 2010](https://www.jmlr.org/papers/v11/el-yaniv10a.html); [SelectiveNet, 2019](https://proceedings.mlr.press/v97/geifman19a.html)).
 - **AURC and E-AURC** ([Geifman et al., 2019](https://arxiv.org/abs/1805.08206)): the area under that curve, one number for the whole trade-off where lower is better, and that area minus the best area a perfect ranking could reach.
-- **RS(c):** TrustSQL's Reliability Score at c of 0, 10, and N (the test-set size). +1 for a correct answer or a correct decline, 0 for declining an answerable question, −c for a wrong answer or for answering a question that should be declined. At c = N, one wrong answer wipes out a perfect score on everything else. Declining everything scores 50 on TrustSQL's half-and-half test set, so 50 is the bar to beat.
+- **Decline rates** (added 2026-12-13, not yet built): the share of answerable questions declined, the share of questions to decline that were declined, and, during training, the share of groups where all 8 answers decline (section 3.5).
 - **Tokens per question,** and latency on the laptop through llama.cpp.
 - **Realized risk at each certified cutoff,** which shows whether the guarantee held.
 
@@ -429,9 +613,11 @@ The training reward judges train questions on copies 1 to 5; calibration, test, 
 
 ---
 
-## 8. The guarantee
+## 9. The guarantee
 
-### 8.1 Learn-then-Test, not conformal risk control
+Since 2026-12-13 the certificate is the final check on the trained models rather than the headline. RS(c) says how reliable a model is on average; the certificate asks a stricter question of the finished model: can a cutoff on its own confidence carry a certified cap on the error rate among the questions it answers? It applies only to models whose log-probabilities I can read, so the closed frontier baselines get the uncertified version described in section 9.2.
+
+### 9.1 Learn-then-Test, not conformal risk control
 
 **Choice.** Learn-then-Test (LTT, [arXiv:2110.01052](https://arxiv.org/abs/2110.01052)) certifies the confidence cutoff. It treats each candidate cutoff as a hypothesis test: at each cutoff, count n answered calibration questions and k wrong ones, compute the chance of seeing k or fewer errors if the true error rate were α (a binomial p-value), and certify the cutoff if that chance is at most δ. Cutoffs are tested from strictest to loosest, stopping at the first failure; this fixed-sequence walk avoids the full multiple-testing penalty. The certified cutoff is the loosest one that passed.
 
@@ -448,7 +634,7 @@ The result reads: the error rate on answered questions is at most α, with proba
 
 **Status:** settled; built at steps 8.2 and 8.3, a piece I reserved for myself.
 
-### 8.2 The confidence signal
+### 9.2 The confidence signal
 
 **Choice.** Pick, on the dev split, whichever candidate has the lowest AURC:
 
@@ -458,9 +644,11 @@ The result reads: the error rate on answered questions is at most α, with proba
 
 **Why.** The RL decline decision is a yes or no; it cannot be thresholded, so it supplies the base selectivity and the signal sits on top. Sequence probability is cheap and beat self-checking and stated confidence for SQL ([Ramachandran and Sarawagi, 2024](https://arxiv.org/abs/2411.16742)). Sample agreement costs 5 times as much but ranks well; the strongest conformal-abstention paper uses it ([arXiv:2405.01563](https://arxiv.org/abs/2405.01563)). Choosing on calibration data would void the guarantee, so the choice happens on dev.
 
+**Frontier models** (2026-12-13). Claude and Gemini return no log-probabilities, and OpenAI returns them only with reasoning off (section 2.1), so the first 2 candidates do not exist for them. Their confidence comes from agreement among 5 sampled answers and from the confidence they state, the 2 signals open to every model. That puts them on a weaker footing than my models, a fact the write-up states beside every frontier number. The same fallback is what "Know When to Abstain" already published for SQL ([arXiv:2611.31190](https://arxiv.org/abs/2611.31190)).
+
 **Status:** default (D3), settled at step 8.1.
 
-### 8.3 Proving the guarantee holds where it should
+### 9.3 Proving the guarantee holds where it should
 
 **Choice.** Gate G4: pool the calibration and test questions, re-split them 1,000 times, certify on each calibration half, and measure realized risk on each test half. Realized risk should sit at or below α in about 1 − δ of the splits.
 
@@ -470,7 +658,9 @@ The result reads: the error rate on answered questions is at most α, with proba
 
 ---
 
-## 9. The shift experiment
+## 10. The shift experiment
+
+Since 2026-12-13 this is the second final check on the trained models: after the rounds, does the certificate survive a change of subject?
 
 **Choice.** For every ordered pair of families (A, B): calibrate on A, test on B, and record realized risk, coverage, and overshoot (realized risk minus α). With 6 families that is 30 pairs. An i.i.d. control calibrates and tests on disjoint halves of the same family, which separates ordinary sampling noise from true shift. BIRD dev and TrustSQL's 4 source datasets serve as extra test sets. The result is a heatmap of overshoot with bootstrap intervals, one per α.
 
@@ -480,35 +670,46 @@ The result reads: the error rate on answered questions is at most α, with proba
 
 ---
 
-## 10. Baselines and outside benchmarks
+## 11. Baselines and outside benchmarks
 
-### 10.1 Baselines
+### 11.1 Baselines
 
-**Choice.**
+**Choice** (changed 2026-12-13). Every baseline is graded by the same checker and scored with the same RS(c):
 
-- **Prompted declining:** the untrained model with the same prompt. The anchor: frontier models told they will be penalized for errors still "typically abstain less than 1% of the time", with error rates above 10% (Reinforced Hesitation).
+- **Decline everything,** and **answer everything** with the untrained model prompted to answer.
+- **Prompted declining:** the untrained 0.8B, 2B, 4B, and 9B with the same prompt and its decline option. The anchor: frontier models told they will be penalized for errors still "typically abstain less than 1% of the time", with error rates above 10% (Reinforced Hesitation).
 - **Self-consistency:** sample 5 answers and answer only if their results agree. TrustSQL found 5-sample unanimous voting notably strong.
-- **Accuracy-only GRPO:** the same training without the decline option. Its curve isolates what the reward for declining buys.
-- **1 or 2 frontier models** through an API, prompted to decline, capped at a few dollars.
+- **Accuracy-only GRPO plus a cutoff afterwards:** the same training without the decline option, then a confidence cutoff applied after training, in the style of TAPS ([arXiv:2610.16318](https://arxiv.org/abs/2610.16318)). SQLConsensus ([arXiv:2612.05176](https://arxiv.org/abs/2612.05176)), which combines agreement in query structure with agreement in executed results, is one option for the confidence score. I compare at matched answer rates and split the gap, as TAPS does, into "answers better" and "ranks its own answers better".
+- **3 frontier models:** one Claude model (Opus 5.5 or Sonnet 5.5), one GPT-6 model, and Gemini 3.1 Pro. Each is prompted normally and told to check the question for flaws. Confidence comes from agreement over 5 samples and from stated confidence (section 9.2). They run through each provider's batch API, which returns answers within a day at half price, on the test split and the outside benchmarks only, to control cost: about $8 to $20 per model per pass over 2,240 questions with reasoning off, an estimate ([frontier report](../reports/Frontier%20versus%20small%20model.md)).
+- **The Halo 4B model on EHRSQL:** a LoRA add-on for Qwen3-4B, trained by copying 5,199 labeled EHRSQL answers, with agreement over 6 extra samples and 3 hand-written rule checks at answer time ([Hugging Face](https://huggingface.co/Akisayo/halo-ehrsql-null2-lora)). It raised RS(10), the score at a penalty of 10, from −48.82 to 81.18 on half of the validation set; its authors call that optimistic, since they wrote the rule checks after reading validation errors.
+- **BAR-SQL,** if its weights exist. Its code is on [GitHub](https://github.com/TianSongS/BAR-SQL); I have not found released weights.
 
-**Why.** Each baseline answers one question a reviewer would ask: does training help over prompting, over cheap voting, over plain RL, and over a much bigger model? Prompted baselines get 2 or 3 wordings each, chosen on dev, so a weak prompt cannot make them look unfairly bad.
+**Why.** Each baseline answers one question a reviewer would ask. Does training beat doing nothing (declining everything)? Prompting? Cheap voting? Plain RL with a cutoff afterwards, which TAPS found beats 3 abstention-training methods on factual questions? A much bigger model? A model trained by copying labeled declines?
 
-**Status:** settled; Phase 10.
+The paper must beat 2 bars, not 1: the frontier models and declining everything, at several values of c. At a penalty of 10, declining everything already beats almost every model in the 2024 TrustSQL and Sentinel tests ([Sentinel, arXiv:2610.04156](https://arxiv.org/abs/2610.04156)), so beating GPT alone proves little. The strongest frontier models to beat are Gemini 3.1 Pro and Claude Sonnet 4.6: told to check, they flag most flawed questions and still answer 94% and 90% of valid ones ([PremiseSQL](https://arxiv.org/abs/2610.22158)).
 
-### 10.2 Outside benchmarks
+Untrained baselines get 2 or 3 wordings each, chosen on dev, so a weak prompt cannot make them look unfairly bad. Frontier models get the 2 fixed wordings above, and I report both, which keeps their cost to 2 passes.
+
+**Status:** settled; Phase 10. Frontier runs need an explicit go-ahead and a spend-log line per batch.
+
+### 11.2 Outside benchmarks
 
 **Choice.**
 
 - **BIRD dev** ([arXiv:2305.03111](https://arxiv.org/abs/2305.03111)): 1,534 questions on 11 databases, untouched by training. It labels no questions to decline, so it measures coverage and selective risk on answerable questions only. It ships one database per question, so its accuracy is single-copy, a weaker oracle; I say so beside every BIRD number. I report both the original and the cleaned 2025-11-06 release, which rewrites 451 of the 1,534 gold queries (D8). An audit in PVLDB ([Jin et al., 2026](https://www.vldb.org/pvldb/vol19/p931-jin.pdf)) found annotation errors in 52.8% of the BIRD Mini-Dev questions it examined, so I spot-check disagreements by hand.
 - **TrustSQL test:** 4,940 questions across 4 sources, half answerable and half to decline, for RS(c) comparisons. Its hospital-records portion runs on an open-access 94-patient demo database, so no credentialed access is needed.
+- **EHRSQL, the 2024 shared task** ([arXiv:2405.06673](https://arxiv.org/abs/2405.06673); added 2026-12-13): clinical questions, 20% of them unanswerable, ranked by RS(10). Every team's score at c = N was negative. It is where the Halo 4B model and the published "small beats big" results live.
+- **ABISS** ([arXiv:2607.23340](https://arxiv.org/html/2607.23340); added 2026-12-13): 8,901 test questions over 22 Spider and BIRD databases on Hugging Face ([ABISS-Spider](https://huggingface.co/datasets/giosullutrone/ABISS-Spider), [ABISS-BIRD](https://huggingface.co/datasets/giosullutrone/ABISS-BIRD)), ambiguous and unanswerable questions in 13 subcategories. It was built for multi-turn clarification with a simulated user; I score it single-turn, as answer or decline, and say so beside every ABISS number.
 
-**Why.** BIRD ties the model to published small-model accuracy; TrustSQL is the only public benchmark with labeled questions to decline and a penalty score.
+**Why.** BIRD ties the model to published small-model accuracy. TrustSQL, EHRSQL, and ABISS test declining on questions my generator never wrote. BAR-SQL's weakness is testing only on data from its own pipeline; with 3 outside reliability tests, mine does not share it.
 
-**Status:** both downloaded, fingerprinted, and rerun ([results/external_data.md](../results/external_data.md)). Whether to feed BIRD's hints is D4.
+**1 copy against several** (2026-12-13). On my own data I report every score graded on 1 copy and on 5 or 20 copies, side by side. "Certified Against Which Oracle?" ([arXiv:2609.25938](https://arxiv.org/abs/2609.25938)) found that the oracle sets the reported risk: moving a certificate from one lenient database to a multi-database test suite raised held-out risk by 2.73 to 10.23 percentage points. The side-by-side shows how much my numbers depend on that choice. The outside benchmarks ship one database each, so their numbers are single-copy.
+
+**Status:** BIRD and TrustSQL downloaded, fingerprinted, and rerun ([results/external_data.md](../results/external_data.md)); EHRSQL 2024 and ABISS added 2026-12-13; that file covers neither yet. Whether to feed BIRD's hints is D4.
 
 ---
 
-## 11. Statistics
+## 12. Statistics
 
 **Choice.** `eval/bootstrap.py` gives:
 
@@ -516,58 +717,75 @@ The result reads: the error rate on answered questions is at most α, with proba
 - **Intervals over seeds and questions together,** with one shared question draw for all seeds: the Multi-Bootstrap ([Sellam et al., 2022](https://arxiv.org/abs/2106.16163)).
 - **Paired bootstrap comparisons** on the same questions ([Koehn, 2004](https://aclanthology.org/W04-3250/); [Berg-Kirkpatrick et al., 2012](https://aclanthology.org/D12-1091/)), which closes the gap REPORT.md flagged.
 
-With 2 seeds I report both and their mean; the interquartile mean the rliable playbook recommends ([arXiv:2108.13264](https://arxiv.org/abs/2108.13264)) has nothing to trim at 2, so I use it only if a third seed fits the budget.
+**Seeds** (changed 2026-12-13). The 2B runs at least 3 seeds, a seed being the random starting point of a run, at the main c. The 0.8B and 4B run 1 seed each unless the budget allows more. I report every seed, their mean, and their spread, for decline rates as well as RS(c). The interquartile mean the rliable playbook recommends ([arXiv:2108.13264](https://arxiv.org/abs/2108.13264)) trims the top and bottom quarter of runs, which leaves little to trim at 3 seeds, so I use it only if more seeds fit the budget.
 
-**Why.** Every seed answers the same test questions, so drawing separate questions per seed would make intervals about √(number of seeds) too narrow. A paired comparison removes the noise of which questions happened to be drawn, so it detects smaller real differences.
+**Why.** Every seed answers the same test questions, so drawing separate questions per seed would make intervals about √(number of seeds) too narrow. A paired comparison removes the noise of which questions happened to be drawn, so it detects smaller real differences. 3 seeds for the 2B, up from the 2 I first planned, because decline behavior is unstable across reward-training runs: "Failure Disclosure Is Unstable Under RL" ([OpenReview](https://openreview.net/forum?id=uYoWwqqa1f)) found that repeated runs reach similar accuracy but differ a lot in whether the model admits failure, and Rai et al. ([arXiv:2611.34363](https://arxiv.org/abs/2611.34363)) found 1 seed reversing a result. The 0.8B and 4B get 1 seed because the size trend, not each size's exact score, is what they add.
 
-**Status:** built.
+**Status:** built; seed counts changed 2026-12-13.
 
 ---
 
-## 12. Budget
+## 13. Budget
 
-**Choice.** $30–50 of cloud spend in total, on Modal (whose Starter plan includes $30 of credit a month) or RunPod. Nothing over $1 is spent before the 20-step smoke test, which costs at most about $0.60.
+**Choice** (changed 2026-12-13). $30–50 of cash stays the core budget, on Modal (whose Starter plan includes $30 of credit a month) or RunPod. Nothing over $1 is spent before the 20-step smoke test, which costs at most about $0.60. The new direction adds estimated costs on top of the core:
 
-| Runs | Reward | Count |
+| Item | Estimate | Paid from |
 |---|---|---|
-| 1 | Accuracy-only GRPO | 1 |
-| 2–7 | c of 0.5, 1, and 4, 2 seeds each | 6 |
-| 8, optional | The control model at the best c | 1 |
+| 2B runs: accuracy-only, c of 0.5, 1, and 4, the rounds, the `scale_rewards` check | About $2.45 per 300-step run at the central estimate | The core; Modal credit first |
+| 0.8B and 4B runs, and the extra 2B seeds | Unmeasured until the smoke test | Modal credit first |
+| 3 frontier baselines, batch pricing, reasoning off | About $30 to $60 in all | Cash |
+| Step 3.3: the 4 sizes on at least 200 dev questions | About $1 to $3 | Modal credit |
 
-**Why.** At the central estimate a 300-step run costs about $2.45 on an A100, so the 8-run matrix costs about $16–36 with overhead. Every throughput figure is an estimate: no published benchmark measures GRPO with LoRA and vLLM on a 2B model on one GPU, so the smoke test measures seconds per step before the matrix starts, and the matrix runs only if it fits in about 2/3 of the remaining budget. If money runs short, the control run goes first, then second seeds for all but the best and worst c.
+**Why.** Every throughput figure is an estimate: no published benchmark measures GRPO with LoRA and vLLM on a 2B model on one GPU, so the smoke test measures seconds per step before any matrix starts. Most GPU time should fall inside Modal's $30 monthly credit. Every cloud session and every API batch still needs an explicit go-ahead and a line in the spend log.
 
-**Status:** settled; $0 spent ([results/spend.md](../results/spend.md)).
+**Before 2026-12-13** the plan was a fixed 8-run matrix on the 2B: 1 accuracy-only run, c of 0.5, 1, and 4 with 2 seeds each, and an optional control run, about $16–36 with overhead. The rounds and the size ladder replace it.
+
+**Status:** settled; about $1.05 of Modal credit and $0 cash spent ([results/spend.md](../results/spend.md)). Modal's academic program ($10,000 to $20,000; its 2 pages disagree) is open only to graduate students, postdocs, and professors; Tinker offers $250 per student.
 
 ---
 
-## 13. Open decisions
+## 14. Open decisions
 
 Each has a default, so no step waits on it. The dated outcome goes in [results/decisions.md](../results/decisions.md).
 
 | ID | Decision | Default | Settled at |
 |---|---|---|---|
 | D1 | Reward for correctly declining | +1, so training reward equals RS(c) | Step 4.1 |
-| D2 | Reasoning before the JSON, or JSON only | Allow reasoning, capped by the length limit | Step 4.1 |
+| D2 | Reasoning before the JSON, or JSON only | Settled 2026-12-13: JSON only, thinking off, for every trained size (section 2.6). The earlier default allowed reasoning | Step 3.2 |
 | D3 | Confidence signal | Lowest AURC on dev | Step 8.1 |
 | D4 | Feed BIRD's hints | Match the published small-model setting | Step 11.2 |
-| D5 | Main model | Qwen3.5-2B, if the smoke test passes | Step 5.5 |
+| D5 | Main model | Qwen3.5-2B, if the smoke test passes; SmolLM3-3B if not. The 0.8B and 4B are trained too, and the 9B stays untrained (section 2.1) | Step 5.5 |
 | D6 | Run length | 300 steps; 500 if reward is flat at 300 | Step 6.3 |
-| D7 | License for the synthetic data | Permissive, unless Spider or BIRD content forces share-alike | Step 13.4 |
+| D7 | License for the synthetic data | Permissive, unless Spider or BIRD content forces share-alike | Step 14.4 |
 | D8 | Which BIRD dev to report | Both the original and the 2025-11-06 cleaned release | Step 11.2 |
 | D9 | Rotate the held-out family | Energy only; about 5 extra c = 1 runs with other families held out if budget allows | Step 5.4 |
+| D10 | Each hill-climbing round continues from the last checkpoint or retrains from scratch (added 2026-12-13) | Continue from the last checkpoint, the cheaper option, unless round 1 shows a from-scratch run scores higher on dev | Round 1 |
+| D11 | Which frontier models (added 2026-12-13) | One Claude model, one GPT-6 model, and Gemini 3.1 Pro, prompted normally and told to check for flaws | Before the first API batch |
+| D12 | A NULL-aware question tier (added 2026-12-13) | Not yet | After round 1 |
+| D13 | A difficulty filter per size (added 2026-12-13) | Each size gets its own | Plan step 7.9 |
+| D14 | The main c (added 2026-12-13) | c = 1 | Plan step 7.1 |
 
 ---
 
-## 14. Known limits
+## 15. Known limits
 
-- **The guarantee is conditional.** It assumes new questions resemble calibration questions, holds on average over calibration draws, and is only as strict as the checker. Section 9 measures the first assumption; the write-up states all 3.
-- **Synthetic rows are unrealistic.** Columns are filled independently. This never affects correctness, but it may make the synthetic test easier than real databases; BIRD and TrustSQL check that.
+- **The novelty is a combination, not a method** (2026-12-13). Every piece has an owner (section 1); the paper stands on the combination and the measurements, and a reviewer may still call it "BAR-SQL's templates plus COAL-SQL's failure loop".
+- **The 0.8B may never decline** (2026-12-13). It declined 1 of 14 questions in the test drive, and reward training cannot reinforce a choice a model never makes ([arXiv:2612.00442](https://arxiv.org/abs/2612.00442)). I test it early (section 5.1).
+- **The rounds may teach the templates rather than the skill** (2026-12-13). The test split, the held-out family, and 3 outside benchmarks, none of which any round reads, check that; dev scores across rounds are optimistic.
+- **The frontier comparison is uneven** (2026-12-13). Claude and Gemini give no log-probabilities, so their confidence comes from agreement and stated confidence, never from the certificate's signal; to control cost they run only on the test split and the outside benchmarks; and their cost is an estimate.
+- **Decline behavior is unstable across seeds** (2026-12-13). Only the 2B gets 3 or more seeds; the 0.8B and 4B rest on 1 each unless the budget allows more.
+- **The size ladder stops at 4B for training** (2026-12-13). The 9B is near the ceiling on the current data and stays untrained; the 27B is an optional extension only if a compute grant arrives.
+- **The test drive used 50 questions** (2026-12-13). Every size comparison from it is rough until step 3.3 reruns the 4 sizes on at least 200 dev questions.
+- **A library bug can hide training** (2026-12-13). vLLM 0.32.0 ignores LoRA add-ons on dense Qwen3.5, so until I upgrade, every evaluation of a trained model must run on merged weights (section 2.3).
+- **The penalty sweep can be challenged.** RLEC argues a confidence target beats a fixed penalty; section 3.5 gives my answer, but I read only its abstract.
+- **The guarantee is conditional.** It assumes new questions resemble calibration questions, holds on average over calibration draws, and is only as strict as the checker. Section 10 measures the first assumption; the write-up states all 3.
+- **Synthetic rows are unrealistic.** Columns are filled independently. This never affects correctness, but it may make the synthetic test easier than real databases; BIRD, TrustSQL, EHRSQL, and ABISS check that.
 - **Template English reads stiff.** An LLM paraphrase pass stays an option if the trained model fails to transfer to natural wording.
 - **Averages escape the boundary check.** Only 44 of 906 planted boundary mistakes on averages or subqueries are caught; the audit report states the gap.
 - **The audits so far are automated or AI-run.** A human hand check of a random sample, with counts, belongs in the paper.
 - **Training speed is unmeasured.** Every cost figure is an estimate until the smoke test.
-- **The novelty search has a boundary.** It did not crawl OpenReview; gate G5 reruns it.
-- **BIRD uses one database per question,** so its numbers come from a weaker oracle than the synthetic ones.
+- **The novelty search has a boundary.** The 2026-12-13 sweep covered OpenReview, but each search took about 10 minutes and read abstracts, not PDFs; gate G5 reruns it before submission.
+- **The outside benchmarks use one database per question,** so their numbers come from a weaker oracle than the synthetic ones; I report 1-copy and multi-copy grading side by side on my own data to show the gap.
 - **The held-out result rests on 1 family.** Only energy is held out of training unless decision D9's rotation runs happen.
 
 ---
@@ -644,8 +862,64 @@ I checked every entry's title, authors, year, venue, and link against its arXiv,
 **Models and tools**
 
 - Qwen team. Qwen3.5-2B model card, Apache 2.0. https://huggingface.co/Qwen/Qwen3.5-2B
+- Qwen team. Qwen3.5-4B model card, Apache 2.0 (added 2026-12-13; link from [notes/training_stack.md](notes/training_stack.md)). https://huggingface.co/Qwen/Qwen3.5-4B
 - Hugging Face. SmolLM3-3B model card, Apache 2.0. https://huggingface.co/HuggingFaceTB/SmolLM3-3B
 - Hu, Shen, Wallis, et al. 2021. LoRA: Low-Rank Adaptation of Large Language Models. ICLR 2022. https://arxiv.org/abs/2106.09685
 - Kwon, Li, Zhuang, et al. 2023. Efficient Memory Management for Large Language Model Serving with PagedAttention (vLLM). SOSP 2023. https://arxiv.org/abs/2309.06180
 - Hugging Face. TRL GRPOTrainer documentation. https://huggingface.co/docs/trl/main/en/grpo_trainer
 - Unsloth. Reinforcement learning guide. https://unsloth.ai/docs/basics/reinforcement-learning-rl-guide
+
+### Added 2026-12-13
+
+These entries come from the research notes behind the 4 reports of 11 and 13 December ([reports/](../reports/), [research_notes/](../research_notes/)). The notes give titles, dates, and links, and say which pages were opened; I have not yet rechecked each entry the way I checked the list above. Where the notes give no authors, an entry opens with its title. UNVERIFIED marks a fact the notes could not confirm on the source itself.
+
+**Declining in SQL, and frontier models on it**
+
+- Singh, Sarmah, and Pasquali. 2026. Know When to Abstain: Conformal Confidence Estimation for Text-to-SQL. ICLR 2027 submission. https://arxiv.org/abs/2611.31190; OpenReview: https://openreview.net/forum?id=TFfOE0cToy
+- FINCH 2.0: Knowing When Not to Answer in Conversational Financial Text-to-SQL. 2026. ICLR 2027 submission; same group as Know When to Abstain. https://arxiv.org/abs/2612.14463; OpenReview: https://openreview.net/forum?id=Diu1GMQGNl
+- Lin et al. 2026. PremiseSQL (1,800 flawed-premise SQL questions; 16 models, prompting only). arXiv preprint. https://arxiv.org/abs/2610.22158
+- Trajectory-Derived Confidence for Clinical Text-to-SQL Agents (Sentinel). 2026. NeurIPS 2026 workshop on resource-aware agentic AI. https://arxiv.org/abs/2610.04156
+- SQLConsensus (a confidence score for generated SQL from structural and execution agreement). 2026. arXiv preprint. https://arxiv.org/abs/2612.05176
+- The EHRSQL 2024 shared task paper (clinical questions on MIMIC-IV, ranked by RS(10)). 2024. arXiv preprint. https://arxiv.org/abs/2405.06673; leaderboard: https://www.codabench.org/competitions/1889
+- PLUQ (the winning EHRSQL 2024 system; Table 2 compares fine-tuned Flan-T5-base with prompted GPT-4-Turbo). 2024. arXiv preprint. https://arxiv.org/pdf/2405.11162
+- ABISS: Evaluating Text-to-SQL Systems Through Agent Interaction. 2026. arXiv preprint; EACL 2027 Findings per its GitHub description (UNVERIFIED). https://arxiv.org/html/2607.23340; data, CC BY-SA 4.0: https://huggingface.co/datasets/giosullutrone/ABISS-Spider and https://huggingface.co/datasets/giosullutrone/ABISS-BIRD
+- Akisayo. 2026. halo-ehrsql-null2-lora (a Qwen3-4B LoRA add-on that answers or declines EHRSQL questions; Halo competition entry). Hugging Face model. https://huggingface.co/Akisayo/halo-ehrsql-null2-lora; write-up: https://huggingface.co/spaces/Akisayo/halo-ehrsql-2026-writeup
+- TianSongS. BAR-SQL code. GitHub repository. https://github.com/TianSongS/BAR-SQL
+- ChinaStark. ABSTRAIN-SQL (GRPO with an ABSTAIN answer on Qwen3-4B; no paper linked). GitHub repository. https://github.com/ChinaStark/ABSTRAIN-SQL
+- Rai et al. 2026. Single-Database Rewards Are Hackable (grades SQL on hidden database copies during GRPO). arXiv preprint. https://arxiv.org/abs/2611.34363
+- Zhu, Jin, Choi, and Kang. 2026. Human-Level Text-to-SQL via RL on Verified Data (ReViSQL). arXiv preprint. https://arxiv.org/abs/2603.20004
+- Meta. 2025. AbstentionBench (over 35,000 unanswerable questions across 20 datasets, none of them SQL). arXiv preprint. https://arxiv.org/abs/2506.09038
+
+**Reward design, collapse, and seeds**
+
+- Che, Yuan, Zhao, and Yu. 2026. Abstention as an Action Can Kill Both the Reward Gradient and the KL Anchor: Collapse Law and Repair for Error-Penalized Reinforcement Learning. arXiv preprint. https://arxiv.org/abs/2608.00301
+- Reinforcement Learning Done Right for Explicit Confidence Targets (RLEC). 2026. ICLR 2027 submission; abstract only read. https://openreview.net/forum?id=MTghgiQ5iK
+- When Do Models Admit They Are Wrong? Failure Disclosure Is Unstable Under RL. 2026. ICLR 2027 submission; abstract only read. https://openreview.net/forum?id=uYoWwqqa1f
+- Zhang, Wang, Yang, et al. 2026. Strong yet Controllable LLM Abstention without Learning to Abstain (TAPS). arXiv preprint. https://arxiv.org/abs/2610.16318
+- Chen and Li. 2026. Decoupling Solving from Abstention: Single-Rollout Conformal Risk Control for Hard-Budget LLM Reasoning (Tail-CRC). arXiv preprint. https://arxiv.org/abs/2611.31065
+- Reinforcing Abstention in 3D-LLMs: Why the Starting Checkpoint Matters. 2026. arXiv preprint. https://arxiv.org/abs/2612.00442
+- Huang et al. 2026. Explain First, Abstain Less: How Reasoning RL Bypasses Format-Bound Abstention. arXiv preprint. https://arxiv.org/abs/2612.13306
+
+**Curricula and difficulty filtering**
+
+- SwS: Self-aware Weakness-driven Problem Synthesis. 2025. NeurIPS 2025. https://arxiv.org/abs/2506.08989
+- Self-Evolving Curriculum (SEC). 2025. arXiv preprint. https://arxiv.org/abs/2505.14970
+- MagicBeanStalk. 2026. arXiv preprint. https://arxiv.org/abs/2610.12659
+- Frontier Learning. 2026. arXiv preprint. https://arxiv.org/abs/2609.35426
+- COAL-SQL (GRPO for text-to-SQL with failure-driven learning). 2026. arXiv preprint; v1 listed as 4 August 2026, which the arXiv number does not match. https://arxiv.org/abs/2609.20842
+- RingSQL (schema-independent SQL templates for reward training). 2026. arXiv preprint. https://arxiv.org/abs/2601.05451
+- Reasoning Gym. 2025. NeurIPS 2025. https://arxiv.org/abs/2505.24760
+- ByteDance Seed. 2025. DAPO (dynamic sampling). arXiv preprint. https://arxiv.org/abs/2503.14476
+- SQL-Trail. 2026. arXiv preprint. https://arxiv.org/html/2601.17699
+
+**Providers, costs, and library bugs**
+
+- OpenAI. API deprecations: self-serve fine-tuning closes 15 December 2026; o4-mini reinforcement fine-tuning shut down 23 October 2026. https://developers.openai.com/api/docs/deprecations
+- Anthropic. OpenAI SDK compatibility: `logprobs` ignored, response field "Always empty". https://platform.claude.com/docs/en/api/openai-sdk
+- Google. Gemini reinforcement tuning, preview. https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/reinforcement-tuning
+- Google AI developer forum. Log-probabilities turned off for Gemini 4 models. https://discuss.ai.google.dev/t/logprobs-turned-off-without-notice-for-gemini-4-hydrogen-argon-carbon-and-neon/203009
+- DeepSeek. Open Platform terms of service. https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html
+- Thinking Machines. Tinker pricing. https://thinkingmachines.ai/tinker/pricing/
+- Modal. Academic credits. https://modal.com/academics
+- Hugging Face. TRL pull request #8269, the fix for frozen-weight drift (issue #7423). https://github.com/huggingface/trl/pull/8269
+- vLLM project. Issue #49354: LoRA add-ons silently ignored on dense Qwen3.5. https://github.com/vllm-project/vllm/issues/49354

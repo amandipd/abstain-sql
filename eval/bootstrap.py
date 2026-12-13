@@ -1,4 +1,4 @@
-"""Bootstrap error bars for any metric: over questions, over seeds and questions, and paired. See plan.md step 12.1.
+"""Bootstrap error bars for any metric: over questions, over seeds and questions, and paired. See plan.md step 13.1.
 
 A bootstrap re-draws the test questions with replacement many times, recomputes the metric on each
 re-draw, and reads the error bar off the spread of those values. I use the percentile interval: the 95%
@@ -133,11 +133,11 @@ def hierarchical_ci(
       questions, so a hard question is hard for all of them; sharing the re-draw keeps that, and the
       interval covers both a fresh test set and fresh seeds.
     - "per_seed" re-draws questions separately for each picked seed, the literal reading of plan step
-      12.1. It treats each seed's questions as an independent sample, which they are not here, so its
+      13.1. It treats each seed's questions as an independent sample, which they are not here, so its
       question-level spread shrinks by about the number of seeds and the interval comes out too narrow.
 
     With 2 seeds, a re-draw holds seeds (A, A), (A, B), or (B, B), so the seed part of the interval is
-    coarse; plan step 12.2 reports both seeds as well.
+    coarse; plan step 13.2 reports both seeds as well.
     """
     _check_settings(n_resamples, confidence)
     if questions not in ("shared", "per_seed"):

@@ -63,4 +63,27 @@ An answerable record is kept only if its gold query runs without error, inside t
 
 ## What the model sees
 
-`prompt.py` renders the schema as `CREATE TABLE` statements, minus any `hidden_columns`, followed by the question and the output contract: the model may reason first, then must end with one JSON object, either `{"sql": "...", "abstain": false, "reason": ""}` or `{"sql": null, "abstain": true, "reason": "..."}`. The thinking switch is always set explicitly, through the chat template's `enable_thinking` argument.
+`prompt.py` renders the schema as `CREATE TABLE` statements, minus any `hidden_columns`, followed by the question and the output contract: the model may reason first, then must end with one JSON object, either `{"sql": "...", "abstain": false, "reason": ""}` or `{"sql": null, "abstain": true, "reason": "..."}`. The thinking switch is always set explicitly, through the chat template's `enable_thinking` argument. Every trained model runs with thinking off, so it writes the JSON object only: in the step 3.2 test drive, the 0.8B and 2B never finished their reasoning inside the token cap (`results/zero_shot_test_drive.md`).
+
+## Planned: harder patterns for the hill-climbing rounds
+
+None of this is built yet. The project trains in up to 3 hill-climbing rounds: train, break the dev failures down by `template` and `kind`, add harder question patterns aimed at them, train again. The 4B and 9B already answer 94% of the current answerable questions right, so the harder patterns are also what gives the larger sizes room to improve. Each new pattern must stay correct by construction, SQL first, and pass the keep rules above and the planted-mistake checks of the answer audit.
+
+The candidate answerable patterns:
+
+- **2 join routes to the same table:** 2 different chains of links reach one table, and the question names which one to follow.
+- **3-step join chains:** the answer needs 4 tables linked in a row.
+- **Averages of counts:** a count per group, then the average of those counts, such as the average number of screenings per facility.
+- **Top 1 per group:** the single highest row within each group, such as the largest funding award in each district.
+- **Running totals:** a sum that accumulates in date order.
+- **Days between dates:** the gap between 2 date columns, in days.
+- **Grouping by month:** counts or sums per calendar month.
+- **Fractions:** shares such as "what fraction of screenings were positive", written to avoid integer division (SQLite dividing 2 whole numbers drops the remainder, so 3 / 4 gives 0).
+- **"Both" and "neither" questions:** rows that match 2 conditions across tables, or match neither.
+
+The candidate decline types:
+
+- **Time of day when only dates are stored:** the question asks for an hour or a time, and the columns hold dates only.
+- **Connecting tables with no link:** the question needs 2 tables that no chain of links joins.
+
+Later, and optional: questions about missing values, which need the filler to write NULLs (empty values) first. Today it writes none.

@@ -1,8 +1,8 @@
 # Spend log
 
-Every dollar this project spends goes here, the day it is spent. The budget is $30–50 in total, covering cloud GPU time on Modal or RunPod and the API calls to frontier models in Phase 10. Nothing above $1 gets spent before the smoke test passes (gate G2), and every session gets an explicit go-ahead before it starts.
+Every dollar this project spends goes here, the day it is spent. The core budget is $30–50 of cash, covering cloud GPU time on Modal or RunPod and the API calls to frontier models. The change of direction on 2026-12-13 (`results/decisions.md`) adds training for 2 more model sizes, extra seeds, and 3 frontier baselines; the estimates below include them. Nothing above $1 gets spent before the smoke test passes (gate G2), and every cloud session and API batch gets an explicit go-ahead before it starts.
 
-**Spent so far: about $1.05 of Modal credit (estimate; $0 cash), of $30–50.**
+**Spent so far: about $1.05 of Modal credit (estimate; $0 cash), against a $30–50 core cash budget.**
 
 ## Sessions
 
@@ -16,17 +16,35 @@ One line per cloud session or API batch. Dollars are the list price, even when M
 
 ## Cost estimates
 
-These are the plan's planning estimates, not measurements. Step 5.4 replaces them with costs computed from the smoke test's measured seconds per training step.
+These are planning estimates, not measurements, rewritten on 2026-12-13 for the hill-climbing plan. The smoke test (step 5.4) replaces them with costs computed from its measured seconds per training step.
 
-| What | When | Estimated cost |
+How I got them. A full 2B run (300 training steps) costs about $2.45 at the plan's central estimate, priced at RunPod's Secure A100 rate of $1.79 an hour; Modal's rates differ, which the smoke test settles. Runs for other sizes scale with model size: about $1 a run for the 0.8B and about $4.90 for the 4B. The last column assumes every run takes twice as long as planned. 3 terms recur. c is the penalty for a wrong answer in TrustSQL's Reliability Score, RS(c), which gives +1 for a right answer or a right decline and −c for a wrong one. A seed is one repeat of a run with different randomness. The accuracy-only baseline is a run trained with no reward for declining, for comparison.
+
+GPU time, for training and evaluation:
+
+| What | Size of the job | Central estimate | If runs take twice as long |
+|---|---|---|---|
+| Smoke test | 20 training steps on the 2B | at most $0.60 | at most $0.60 |
+| First 2 runs on the 2B | the accuracy-only baseline and c = 1 | about $5 | about $10 |
+| Hill-climbing rounds on the 2B | up to 3 rounds of 3 seeds each at the main c: 9 runs | about $22 | about $44 |
+| Penalty sweep on the 2B | c = 0.5, c = 4, and c = 4 with rewards scaled by their spread in each group (scale_rewards on); 1 seed each: 3 runs | about $7 | about $15 |
+| 0.8B and 4B | the accuracy-only baseline plus up to 3 rounds each, 1 seed: 8 runs | about $24 | about $47 |
+
+Evaluation passes add about $5–15 (a rough guess; startup time dominates short passes). They cover step 3.3's "before" score, which first reruns the 4 sizes on at least 200 dev questions (about $1–3 of credit, which needs its own go-ahead since it passes the $1 rule above) and then the full 2,240-question dev split for the 3 trained sizes; a dev pass after every round; and the test split, the held-out energy family, and the outside benchmarks for the final models.
+
+**GPU total: about $63–73 at the central estimate, or about $121–131 if every run takes twice as long (estimates).**
+
+API calls to frontier models (cash; Modal's credit does not cover them):
+
+| What | Size of the job | Estimated cost |
 |---|---|---|
-| Smoke test: 20 training steps | Phase 5, week 2 | at most $0.60 |
-| First 2 full runs: the accuracy-only baseline and c = 1 | Phase 6, week 2 | about $5 |
-| The rest of the 8-run matrix | Phase 7, week 3 | about $11–31 |
-| Frontier-model baselines through an API | Phase 10, week 3 | a few dollars |
-| All of it | Weeks 2–3 | about $16–36, plus a few dollars of API calls |
+| 1 pass on the test split | 3 models (one Claude, one GPT-6, Gemini 3.1 Pro), 2,240 questions each, batch pricing (half price), reasoning off | about $8–20 per model; about $24–60 for 3 |
+| 5 samples per question, for answer agreement as a confidence score | up to 4 more passes per model | up to about $32–80 more per model; decided under D11 |
+| Outside benchmarks | TrustSQL, EHRSQL, ABISS, BIRD dev | priced before each batch; ABISS alone has 8,901 test questions, about 4 times a test-split pass |
 
-Modal's $30 Starter credit very likely covers GPU compute: the dashboard calls it "$30.00 included compute credits per month", and GPU time is compute. No page states it for this credit, so it stays unverified until the first GPU job's bill shows $0 in charges. If it holds, the smoke test and early runs cost $0 out of pocket, up to the $30 monthly credit.
+**All of it: about $87–133 at the central GPU estimate plus 1 frontier pass, before the 5-sample agreement and the outside benchmarks (estimates).** Not yet priced: the ablation that trains on LLM-written questions in place of template-built ones inside the same loop, which also pays for the DeepSeek API calls that write them.
+
+Cash, not list price, is what the core $30–50 target limits. Modal's $30 monthly Starter credit very likely covers GPU compute: the dashboard calls it "$30.00 included compute credits per month", and GPU time is compute. No page states it for this credit, so it stays unverified until a GPU session's bill is checked and shows $0 in charges; the 3 sessions above, about $1.05 at list price, are the first to check. If it holds, the GPU work spans several months, so most of the GPU rows should fall within the credit, and the frontier API calls become most of the cash cost.
 
 ## Caps
 
