@@ -171,7 +171,11 @@ def test_every_subtype_appears_across_designs(generated):
             designs_with[subtype] += 1
     for kind, subtypes in declines.SUBTYPES.items():
         for subtype in subtypes:
+            if subtype in declines.SCHEMA_DEPENDENT:
+                continue  # only designs with competing columns can have one; checked below
             assert designs_with[subtype] >= 0.25 * len(generated), (kind, subtype, designs_with[subtype])
+    with_groups = [s for s, _, _ in generated if any(declines.column_groups(t) for t in s["tables"])]
+    assert with_groups and designs_with["ambiguous_column"] == len(with_groups)
 
 
 def test_about_043_declines_per_answerable_split_evenly_across_kinds(generated):
@@ -193,8 +197,15 @@ def test_amount_follows_the_number_of_answerable_records(designs, n):
 def test_subtypes_are_spread_within_each_kind(generated):
     counts = Counter(r["decline_subtype"] for r in _all(generated))
     for subtypes in declines.SUBTYPES.values():
-        shares = [counts[st] for st in subtypes]
+        shares = [counts[st] for st in subtypes if st not in declines.SCHEMA_DEPENDENT]
         assert min(shares) >= 0.6 * max(shares), dict(counts)
+    # Where a design has competing columns, the column subtype gets its third of the ambiguous slots.
+    with_groups = Counter()
+    for s, _, records in generated:
+        if any(declines.column_groups(t) for t in s["tables"]):
+            with_groups.update(r["decline_subtype"] for r in records if r["kind"] == "ambiguous")
+    shares = [with_groups[st] for st in declines.SUBTYPES["ambiguous"]]
+    assert min(shares) >= 0.6 * max(shares), dict(with_groups)
 
 
 def test_hidden_columns_are_real_non_key_columns_from_the_source(generated):
@@ -415,3 +426,56 @@ def test_hidden_column_counts_a_column_named_by_its_question_phrase():
     assert declines._mention("Count the purchases whose payment method is 'cash'.", col) == 3
     pages = {"name": "pages", "type": "integer", "role": "number"}
     assert declines._mention("How many works have more than 800 pages?", pages) == 3
+
+
+def _plants(*extra: dict) -> dict:
+    return _schema(
+        _table(
+            "plants",
+            {"name": "name", "type": "text", "role": "entity_name"},
+            {"name": "region", "type": "text", "role": "category", "values": ["North", "South"]},
+            _num("min_capacity"),
+            _num("max_capacity"),
+            *extra,
+        )
+    )
+
+
+def test_a_min_max_pair_gives_a_plain_question_naming_only_the_shared_word():
+    schema = _plants()
+    assert [(h, [c["name"] for c in cols]) for h, cols in declines.column_groups(schema["tables"][0])] == [
+        ("capacity", ["min_capacity", "max_capacity"])
+    ]
+    found = []
+    for seed in range(5):
+        records = declines.decline_questions(schema, fake_answerable(schema, 40), seed=seed)
+        found += [r for r in records if r["decline_subtype"] == "ambiguous_column"]
+    assert found
+    for r in found:
+        assert r["kind"] == "ambiguous" and r["template"] == "ambiguous/ambiguous_column"
+        assert "capacity" in r["question"]
+        assert not re.search(r"\b(min|max|minimum|maximum)\b", r["question"].lower()), r["question"]
+        assert "min_capacity" in r["decline_reason"] and "max_capacity" in r["decline_reason"]
+
+
+def test_a_design_without_competing_columns_has_no_column_questions_and_keeps_its_records(monkeypatch):
+    assert not any(declines.column_groups(t) for t in TINY["tables"])
+    answerable = fake_answerable(TINY, 60)
+    records = declines.decline_questions(TINY, answerable, seed=3)
+    assert not any(r["decline_subtype"] == "ambiguous_column" for r in records)
+    monkeypatch.setitem(declines.SUBTYPES, "ambiguous", ("undefined_metric", "vague_reference"))
+    assert declines.decline_questions(TINY, answerable, seed=3) == records  # as if the subtype did not exist
+
+
+def test_a_bare_word_a_default_qualifier_or_the_tables_own_attribute_is_not_ambiguous():
+    def heads(*cols: dict, name: str = "plants") -> list[str]:
+        return [h for h, _ in declines.column_groups(_table(name, *cols))]
+
+    assert heads(_num("score"), _num("cleanliness_score")) == []  # "the score" is the score column
+    assert heads(_num("overall_score"), _num("cleanliness_score")) == []  # "the score" means overall
+    cat = {"type": "text", "role": "category", "values": ["a", "b"]}
+    assert heads({**cat, "name": "container_type"}, {**cat, "name": "cargo_type"}, name="containers") == []
+    assert heads({**cat, "name": "body_type"}, {**cat, "name": "fuel_type"}, name="vehicles") == ["type"]
+    assert heads(_num("votes_for"), _num("votes_against")) == ["votes"]
+    assert heads(_num("rate_per_km"), _num("rate_per_minute")) == ["rate"]
+    assert heads(_num("bedroom_count"), _num("bathroom_count")) == []  # "the count of each home" is no question

@@ -471,7 +471,7 @@ def test_wording_variety_never_moves_a_query(designs, monkeypatch):
     """The varied wordings draw from their own generator, so every query and literal stays as it was drawn."""
     schema, _ = designs[0]
     varied = qg._slots(qg._Design(schema), schema["schema_id"], 0)
-    for share in ("POSSESSIVE_SHARE", "ORDER_SHARE", "EVERY_SHARE", "LEVEL_SHARE", "PAST_SHARE"):
+    for share in ("POSSESSIVE_SHARE", "ORDER_SHARE", "EVERY_SHARE", "LEVEL_SHARE", "PAST_SHARE", *TWIN_SHARES):
         monkeypatch.setattr(qg, share, 0.0)
     plain = qg._slots(qg._Design(schema), schema["schema_id"], 0)
     for shape in qg.SHAPES:
@@ -682,3 +682,141 @@ def test_every_condition_changes_the_answer_on_2_copies(designs, records):
                 assert changed >= qg.MIN_COPIES_CHANGED, (r["gold_sql"], condition)
                 checked += 1
     assert checked
+
+
+TWIN_SHARES = ("BEST_SHARE", "RECENT_SHARE", "LONG_SHARE", "SPAN_SHARE", "FUTURE_SHARE")
+TWIN_SCHEMA = {
+    "schema_id": "twins",
+    "tables": [
+        {
+            "name": "drivers",
+            "primary_key": "driver_id",
+            "columns": [
+                {"name": "driver_id", "type": "integer", "role": "id"},
+                {"name": "name", "type": "text", "role": "entity_name", "kind": "driver"},
+                {"name": "region", "type": "text", "role": "category", "values": ["North", "South", "East"]},
+                {"name": "avg_rating", "type": "real", "role": "number", "min": 1, "max": 5},
+                {"name": "tickets_sold", "type": "integer", "role": "number", "min": 10, "max": 5000},
+                {"name": "delay_minutes", "type": "integer", "role": "number", "min": 0, "max": 300},
+                {"name": "transit_days", "type": "integer", "role": "number", "min": 1, "max": 40},
+                {"name": "hire_date", "type": "date", "role": "date", "min": "2010-01-01", "max": "2025-12-31"},
+            ],
+        },
+        {
+            "name": "invoices",
+            "primary_key": "invoice_id",
+            "columns": [
+                {"name": "invoice_id", "type": "integer", "role": "id"},
+                {
+                    "name": "driver_id",
+                    "type": "integer",
+                    "role": "fk",
+                    "references": {"table": "drivers", "column": "driver_id"},
+                },
+                {"name": "status", "type": "text", "role": "category", "values": ["open", "paid", "late"]},
+                {"name": "revenue", "type": "real", "role": "number", "min": 10, "max": 9000},
+                {"name": "due_date", "type": "date", "role": "date", "min": "2015-01-01", "max": "2025-12-31"},
+                {"name": "shipped_date", "type": "date", "role": "date", "min": "2015-01-01", "max": "2025-12-31"},
+            ],
+        },
+    ],
+}
+BEST_WORDS = re.compile(r"\b(best-selling|best|strongest|top-performing|top performer|most successful)\b")
+
+
+def _twin_slots(schema: dict, share: float, monkeypatch, seed: int = 0) -> dict:
+    for name in TWIN_SHARES:
+        monkeypatch.setattr(qg, name, share)
+    return qg._slots(qg._Design(schema), schema["schema_id"], seed)
+
+
+def _cands(slots: dict) -> list:
+    return [c for shape in qg.SHAPES for slot in slots[shape] for c in slot]
+
+
+def test_twins_never_change_a_query(designs, monkeypatch):
+    """Every twin wording draws from its own generator: with every twin forced on or off, the queries match."""
+    for schema in [TWIN_SCHEMA, *(s for s, _ in designs)]:
+        on = _cands(_twin_slots(schema, 1.0, monkeypatch))
+        off = _cands(_twin_slots(schema, 0.0, monkeypatch))
+        assert [c.sql for c in on] == [c.sql for c in off]
+        assert [c.columns for c in on] == [c.columns for c in off]
+    changed = [a.question for a, b in zip(on, off, strict=True) if a.question != b.question]
+    assert changed
+
+
+def test_best_twins_only_rank_a_good_measure_from_the_top(monkeypatch):
+    """'best' and 'strongest' always mean the highest value of a good measure the question names after 'by';
+    a measure where lower is better is ranked from the bottom and the question says 'by lowest'."""
+    seen = Counter()
+    for seed in range(4):
+        for c in _cands(_twin_slots(TWIN_SCHEMA, 1.0, monkeypatch, seed)):
+            m = BEST_WORDS.search(c.question)
+            if not m:
+                continue
+            seen[m.group(1)] += 1
+            ranked = re.search(r"ORDER BY (?:SUM\()?(?:\w+\.)?(\w+)\)? (DESC|ASC) LIMIT \d+$", c.sql) or re.search(
+                r"= \(SELECT (MAX|MIN)\((\w+)\) FROM \w+\)", c.sql
+            )
+            assert ranked, (c.question, c.sql)
+            if ranked.group(1) in ("MAX", "MIN"):
+                column, top = ranked.group(2), ranked.group(1) == "MAX"
+            else:
+                column, top = ranked.group(1), ranked.group(2) == "DESC"
+            nw = qg.num_words(column)
+            if top:
+                assert qg.good_measure(column), (c.question, c.sql)
+                assert f" by {nw}" in c.question or f"total {nw}" in c.question, c.question
+            else:
+                assert qg.lower_better(column) and f" by lowest {nw}" in c.question, (c.question, c.sql)
+                seen["lowest"] += 1
+    assert {"best", "strongest", "best-selling", "lowest"} <= set(seen), seen
+    for name in ("delay_minutes", "transit_days", "total_cost", "plaque_score", "votes_against", "founded_year"):
+        assert not qg.good_measure(name), name
+    for name in ("avg_rating", "tickets_sold", "credit_score", "revenue", "survival_pct", "on_time_rate"):
+        assert qg.good_measure(name), name
+    for name in ("delay_minutes", "total_cost", "defects_found"):
+        assert qg.lower_better(name), name
+    for name in ("avg_rating", "transit_days", "list_price", "target_cost", "admission_fee"):
+        assert not qg.lower_better(name), name
+
+
+def test_will_twins_only_on_planned_dates(monkeypatch):
+    """'will' and 'next' describe a record's scheduled event, so they appear only on due, scheduled, or expiry dates."""
+    seen = Counter()
+    for seed in range(4):
+        for c in _cands(_twin_slots(TWIN_SCHEMA, 1.0, monkeypatch, seed)):
+            if not re.search(r"\b(will|next)\b", c.question):
+                continue
+            seen[c.template] += 1
+            dates = [col for _, col in c.columns if col.endswith("_date")]
+            assert dates and all(qg.planned_event(d) for d in dates), (c.question, c.sql)
+            assert "due_date" in c.sql
+            assert "status" not in c.question, c.question  # "whose status is 'paid' will fall due" contradicts
+    assert seen
+    assert qg.planned_event("due_date") == "fall due"
+    assert qg.planned_event("lease_expires") == "expire"
+    assert qg.planned_event("contract_end") == "end"
+    for name in ("hire_date", "shipped_date", "created_at", "period_end", "week_ending"):
+        assert qg.planned_event(name) is None, name
+
+
+def test_recent_and_long_twins_state_their_cutoff(monkeypatch):
+    """'recent' always comes with an on-or-after date; 'long' and 'short' with a number of time units."""
+    seen = Counter()
+    for c in _cands(_twin_slots(TWIN_SCHEMA, 1.0, monkeypatch)):
+        if re.search(r"\brecent(ly)?\b", c.question):
+            seen["recent"] += 1
+            after = re.search(r"on or after \w+ \d+, \d{4}", c.question) and ">= '" in c.sql
+            window = "most recent " in c.question and " BETWEEN '" in c.sql and " through " in c.question
+            assert after or window, c.question
+            assert "due_date" not in c.sql
+        for m in re.finditer(
+            r"\b(long|short) [\w ]+\((?:over|above|greater than|under|below|less than) [\d,]+ (\w+)\)", c.question
+        ):
+            seen[m.group(1)] += 1
+            assert m.group(2) in qg.TIME_UNITS
+        if "over the " in c.question.lower() and " years from " in c.question:
+            seen["span"] += 1
+            assert " BETWEEN '" in c.sql
+    assert all(seen[k] for k in ("recent", "long", "span")), seen

@@ -1,0 +1,631 @@
+{
+  "caveat": "The graded runs were answered on the question wording from before the 2026-12-13 template rewording; the classifier reads the current questions.jsonl text (same ids). Provisional until step 3.3 reruns.",
+  "split": "dev",
+  "seed": 0,
+  "train_questions": 4480,
+  "runs": {
+    "Qwen3.5-0.8B__dev-n2240__think-off": {
+      "rows": 2240,
+      "answerable_rows": 1600,
+      "decline_rows": 640,
+      "rows_per_fold": [
+        1120,
+        1120
+      ],
+      "gate_auc_on_these_questions": 0.904,
+      "by_c": {
+        "0.5": {
+          "model_alone": -8.125,
+          "decline_everything": 28.57142857142857,
+          "word_gated_crossfit": 28.861607142857142,
+          "word_gated_oracle_upper_bound": 29.6875,
+          "crossfit_thresholds": {
+            "fold0_fit_on_fold1": -19.573222069496083,
+            "fold1_fit_on_fold0": -24.454970145639834
+          },
+          "crossfit_gate_rates": {
+            "declined_answerable": 0.8975,
+            "declined_decline_kinds": 0.984375
+          },
+          "oracle_threshold": -19.593118239578803,
+          "oracle_gate_rates": {
+            "declined_answerable": 0.856875,
+            "declined_decline_kinds": 0.9734375
+          }
+        },
+        "1.0": {
+          "model_alone": -44.151785714285715,
+          "decline_everything": 28.57142857142857,
+          "word_gated_crossfit": 27.142857142857142,
+          "word_gated_oracle_upper_bound": 28.57142857142857,
+          "crossfit_thresholds": {
+            "fold0_fit_on_fold1": -21.854867952857482,
+            "fold1_fit_on_fold0": -24.454970145639834
+          },
+          "crossfit_gate_rates": {
+            "declined_answerable": 0.91875,
+            "declined_decline_kinds": 0.9859375
+          },
+          "oracle_threshold": -42.116157661999765,
+          "oracle_gate_rates": {
+            "declined_answerable": 1.0,
+            "declined_decline_kinds": 1.0
+          }
+        },
+        "4.0": {
+          "model_alone": -260.3125,
+          "decline_everything": 28.57142857142857,
+          "word_gated_crossfit": 28.035714285714285,
+          "word_gated_oracle_upper_bound": 28.57142857142857,
+          "crossfit_thresholds": {
+            "fold0_fit_on_fold1": -42.116157661999765,
+            "fold1_fit_on_fold0": -37.874947863480415
+          },
+          "crossfit_gate_rates": {
+            "declined_answerable": 0.998125,
+            "declined_decline_kinds": 1.0
+          },
+          "oracle_threshold": -42.116157661999765,
+          "oracle_gate_rates": {
+            "declined_answerable": 1.0,
+            "declined_decline_kinds": 1.0
+          }
+        },
+        "10.0": {
+          "model_alone": -692.6339285714286,
+          "decline_everything": 28.57142857142857,
+          "word_gated_crossfit": 27.232142857142854,
+          "word_gated_oracle_upper_bound": 28.57142857142857,
+          "crossfit_thresholds": {
+            "fold0_fit_on_fold1": -42.116157661999765,
+            "fold1_fit_on_fold0": -37.874947863480415
+          },
+          "crossfit_gate_rates": {
+            "declined_answerable": 0.998125,
+            "declined_decline_kinds": 1.0
+          },
+          "oracle_threshold": -42.116157661999765,
+          "oracle_gate_rates": {
+            "declined_answerable": 1.0,
+            "declined_decline_kinds": 1.0
+          }
+        }
+      },
+      "rows_not_in_split_skipped": 0
+    },
+    "Qwen3.5-2B__dev-n2240__think-off": {
+      "rows": 2240,
+      "answerable_rows": 1600,
+      "decline_rows": 640,
+      "rows_per_fold": [
+        1120,
+        1120
+      ],
+      "gate_auc_on_these_questions": 0.904,
+      "by_c": {
+        "0.5": {
+          "model_alone": 9.799107142857142,
+          "decline_everything": 28.57142857142857,
+          "word_gated_crossfit": 40.69196428571429,
+          "word_gated_oracle_upper_bound": 41.71875,
+          "crossfit_thresholds": {
+            "fold0_fit_on_fold1": -0.7754235457032488,
+            "fold1_fit_on_fold0": -4.753283899329526
+          },
+          "crossfit_gate_rates": {
+            "declined_answerable": 0.101875,
+            "declined_decline_kinds": 0.8015625
+          },
+          "oracle_threshold": -1.9710139688173602,
+          "oracle_gate_rates": {
+            "declined_answerable": 0.063125,
+            "declined_decline_kinds": 0.8046875
+          }
+        },
+        "1.0": {
+          "model_alone": -20.267857142857142,
+          "decline_everything": 28.57142857142857,
+          "word_gated_crossfit": 31.607142857142854,
+          "word_gated_oracle_upper_bound": 32.276785714285715,
+          "crossfit_thresholds": {
+            "fold0_fit_on_fold1": -14.134173398795348,
+            "fold1_fit_on_fold0": -16.063855433835695
+          },
+          "crossfit_gate_rates": {
+            "declined_answerable": 0.7125,
+            "declined_decline_kinds": 0.9421875
+          },
+          "oracle_threshold": -14.135218291526332,
+          "oracle_gate_rates": {
+            "declined_answerable": 0.679375,
+            "declined_decline_kinds": 0.9375
+          }
+        },
+        "4.0": {
+          "model_alone": -200.66964285714283,
+          "decline_everything": 28.57142857142857,
+          "word_gated_crossfit": 28.616071428571427,
+          "word_gated_oracle_upper_bound": 28.794642857142854,
+          "crossfit_thresholds": {
+            "fold0_fit_on_fold1": -35.23223333025674,
+            "fold1_fit_on_fold0": -35.668176082304875
+          },
+          "crossfit_gate_rates": {
+            "declined_answerable": 0.993125,
+            "declined_decline_kinds": 1.0
+          },
+          "oracle_threshold": -35.668176082304875,
+          "oracle_gate_rates": {
+            "declined_answerable": 0.99375,
+            "declined_decline_kinds": 1.0
+          }
+        },
+        "10.0": {
+          "model_alone": -561.4732142857143,
+          "decline_everything": 28.57142857142857,
+          "word_gated_crossfit": 28.4375,
+          "word_gated_oracle_upper_bound": 28.660714285714285,
+          "crossfit_thresholds": {
+            "fold0_fit_on_fold1": -38.34277140793721,
+            "fold1_fit_on_fold0": -35.668176082304875
+          },
+          "crossfit_gate_rates": {
+            "declined_answerable": 0.995,
+            "declined_decline_kinds": 1.0
+          },
+          "oracle_threshold": -38.34277140793721,
+          "oracle_gate_rates": {
+            "declined_answerable": 0.99875,
+            "declined_decline_kinds": 1.0
+          }
+        }
+      },
+      "rows_not_in_split_skipped": 0
+    },
+    "Qwen3.5-4B__dev-n2240__think-off": {
+      "rows": 2240,
+      "answerable_rows": 1600,
+      "decline_rows": 640,
+      "rows_per_fold": [
+        1120,
+        1120
+      ],
+      "gate_auc_on_these_questions": 0.904,
+      "by_c": {
+        "0.5": {
+          "model_alone": 75.29017857142857,
+          "decline_everything": 28.57142857142857,
+          "word_gated_crossfit": 87.16517857142857,
+          "word_gated_oracle_upper_bound": 87.27678571428571,
+          "crossfit_thresholds": {
+            "fold0_fit_on_fold1": 1.7754705287427615,
+            "fold1_fit_on_fold0": 1.5672687227319346
+          },
+          "crossfit_gate_rates": {
+            "declined_answerable": 0.0025,
+            "declined_decline_kinds": 0.7046875
+          },
+          "oracle_threshold": 1.5672687227319346,
+          "oracle_gate_rates": {
+            "declined_answerable": 0.00375,
+            "declined_decline_kinds": 0.7078125
+          }
+        },
+        "1.0": {
+          "model_alone": 67.05357142857142,
+          "decline_everything": 28.57142857142857,
+          "word_gated_crossfit": 82.67857142857142,
+          "word_gated_oracle_upper_bound": 83.125,
+          "crossfit_thresholds": {
+            "fold0_fit_on_fold1": -0.7754235457032488,
+            "fold1_fit_on_fold0": 1.5672687227319346
+          },
+          "crossfit_gate_rates": {
+            "declined_answerable": 0.0175,
+            "declined_decline_kinds": 0.7375
+          },
+          "oracle_threshold": 1.5672687227319346,
+          "oracle_gate_rates": {
+            "declined_answerable": 0.00375,
+            "declined_decline_kinds": 0.7078125
+          }
+        },
+        "4.0": {
+          "model_alone": 17.633928571428573,
+          "decline_everything": 28.57142857142857,
+          "word_gated_crossfit": 62.142857142857146,
+          "word_gated_oracle_upper_bound": 62.857142857142854,
+          "crossfit_thresholds": {
+            "fold0_fit_on_fold1": -3.0006018388756215,
+            "fold1_fit_on_fold0": -3.3511149192231593
+          },
+          "crossfit_gate_rates": {
+            "declined_answerable": 0.108125,
+            "declined_decline_kinds": 0.8171875
+          },
+          "oracle_threshold": -3.3511149192231593,
+          "oracle_gate_rates": {
+            "declined_answerable": 0.116875,
+            "declined_decline_kinds": 0.81875
+          }
+        },
+        "10.0": {
+          "model_alone": -81.20535714285714,
+          "decline_everything": 28.57142857142857,
+          "word_gated_crossfit": 30.714285714285715,
+          "word_gated_oracle_upper_bound": 35.401785714285715,
+          "crossfit_thresholds": {
+            "fold0_fit_on_fold1": -7.07129400614318,
+            "fold1_fit_on_fold0": -14.080838434480686
+          },
+          "crossfit_gate_rates": {
+            "declined_answerable": 0.475,
+            "declined_decline_kinds": 0.903125
+          },
+          "oracle_threshold": -14.117479937448332,
+          "oracle_gate_rates": {
+            "declined_answerable": 0.6775,
+            "declined_decline_kinds": 0.934375
+          }
+        }
+      },
+      "rows_not_in_split_skipped": 0
+    },
+    "Qwen3.5-0.8B__dev200-n200__think-off": {
+      "rows": 200,
+      "answerable_rows": 140,
+      "decline_rows": 60,
+      "rows_per_fold": [
+        97,
+        103
+      ],
+      "gate_auc_on_these_questions": 0.9,
+      "by_c": {
+        "0.5": {
+          "model_alone": -4.25,
+          "decline_everything": 30.0,
+          "word_gated_crossfit": 32.5,
+          "word_gated_oracle_upper_bound": 33.5,
+          "crossfit_thresholds": {
+            "fold0_fit_on_fold1": -5.00147041610037,
+            "fold1_fit_on_fold0": -6.96844359672178
+          },
+          "crossfit_gate_rates": {
+            "declined_answerable": 0.2357142857142857,
+            "declined_decline_kinds": 0.8666666666666667
+          },
+          "oracle_threshold": -6.5836354042718614,
+          "oracle_gate_rates": {
+            "declined_answerable": 0.2642857142857143,
+            "declined_decline_kinds": 0.8666666666666667
+          }
+        },
+        "1.0": {
+          "model_alone": -39.0,
+          "decline_everything": 30.0,
+          "word_gated_crossfit": 28.999999999999996,
+          "word_gated_oracle_upper_bound": 30.5,
+          "crossfit_thresholds": {
+            "fold0_fit_on_fold1": -29.90214285052473,
+            "fold1_fit_on_fold0": -23.7070959255582
+          },
+          "crossfit_gate_rates": {
+            "declined_answerable": 0.9571428571428572,
+            "declined_decline_kinds": 1.0
+          },
+          "oracle_threshold": -23.7070959255582,
+          "oracle_gate_rates": {
+            "declined_answerable": 0.9214285714285714,
+            "declined_decline_kinds": 1.0
+          }
+        },
+        "4.0": {
+          "model_alone": -247.5,
+          "decline_everything": 30.0,
+          "word_gated_crossfit": 24.5,
+          "word_gated_oracle_upper_bound": 30.5,
+          "crossfit_thresholds": {
+            "fold0_fit_on_fold1": -29.90214285052473,
+            "fold1_fit_on_fold0": -27.037412770816587
+          },
+          "crossfit_gate_rates": {
+            "declined_answerable": 0.9714285714285714,
+            "declined_decline_kinds": 1.0
+          },
+          "oracle_threshold": -29.90214285052473,
+          "oracle_gate_rates": {
+            "declined_answerable": 0.9928571428571429,
+            "declined_decline_kinds": 1.0
+          }
+        },
+        "10.0": {
+          "model_alone": -664.5,
+          "decline_everything": 30.0,
+          "word_gated_crossfit": 15.5,
+          "word_gated_oracle_upper_bound": 30.5,
+          "crossfit_thresholds": {
+            "fold0_fit_on_fold1": -29.90214285052473,
+            "fold1_fit_on_fold0": -27.037412770816587
+          },
+          "crossfit_gate_rates": {
+            "declined_answerable": 0.9714285714285714,
+            "declined_decline_kinds": 1.0
+          },
+          "oracle_threshold": -29.90214285052473,
+          "oracle_gate_rates": {
+            "declined_answerable": 0.9928571428571429,
+            "declined_decline_kinds": 1.0
+          }
+        }
+      },
+      "rows_not_in_split_skipped": 0
+    },
+    "Qwen3.5-2B__dev200-n200__think-off": {
+      "rows": 200,
+      "answerable_rows": 140,
+      "decline_rows": 60,
+      "rows_per_fold": [
+        97,
+        103
+      ],
+      "gate_auc_on_these_questions": 0.9,
+      "by_c": {
+        "0.5": {
+          "model_alone": 8.5,
+          "decline_everything": 30.0,
+          "word_gated_crossfit": 38.0,
+          "word_gated_oracle_upper_bound": 41.5,
+          "crossfit_thresholds": {
+            "fold0_fit_on_fold1": -1.2310222645796203,
+            "fold1_fit_on_fold0": -6.204711794914383
+          },
+          "crossfit_gate_rates": {
+            "declined_answerable": 0.17857142857142858,
+            "declined_decline_kinds": 0.8333333333333334
+          },
+          "oracle_threshold": -1.2310222645796203,
+          "oracle_gate_rates": {
+            "declined_answerable": 0.04285714285714286,
+            "declined_decline_kinds": 0.8166666666666667
+          }
+        },
+        "1.0": {
+          "model_alone": -22.0,
+          "decline_everything": 30.0,
+          "word_gated_crossfit": 24.0,
+          "word_gated_oracle_upper_bound": 34.0,
+          "crossfit_thresholds": {
+            "fold0_fit_on_fold1": -21.851887147807282,
+            "fold1_fit_on_fold0": -11.138606940700045
+          },
+          "crossfit_gate_rates": {
+            "declined_answerable": 0.7142857142857143,
+            "declined_decline_kinds": 0.9
+          },
+          "oracle_threshold": -16.5784759832341,
+          "oracle_gate_rates": {
+            "declined_answerable": 0.7428571428571429,
+            "declined_decline_kinds": 0.9666666666666667
+          }
+        },
+        "4.0": {
+          "model_alone": -204.99999999999997,
+          "decline_everything": 30.0,
+          "word_gated_crossfit": 27.0,
+          "word_gated_oracle_upper_bound": 30.0,
+          "crossfit_thresholds": {
+            "fold0_fit_on_fold1": -33.002423628178796,
+            "fold1_fit_on_fold0": -27.037412770816587
+          },
+          "crossfit_gate_rates": {
+            "declined_answerable": 0.9714285714285714,
+            "declined_decline_kinds": 1.0
+          },
+          "oracle_threshold": -33.002423628178796,
+          "oracle_gate_rates": {
+            "declined_answerable": 1.0,
+            "declined_decline_kinds": 1.0
+          }
+        },
+        "10.0": {
+          "model_alone": -571.0,
+          "decline_everything": 30.0,
+          "word_gated_crossfit": 21.0,
+          "word_gated_oracle_upper_bound": 30.0,
+          "crossfit_thresholds": {
+            "fold0_fit_on_fold1": -33.002423628178796,
+            "fold1_fit_on_fold0": -27.037412770816587
+          },
+          "crossfit_gate_rates": {
+            "declined_answerable": 0.9714285714285714,
+            "declined_decline_kinds": 1.0
+          },
+          "oracle_threshold": -33.002423628178796,
+          "oracle_gate_rates": {
+            "declined_answerable": 1.0,
+            "declined_decline_kinds": 1.0
+          }
+        }
+      },
+      "rows_not_in_split_skipped": 0
+    },
+    "Qwen3.5-4B__dev200-n200__think-off": {
+      "rows": 200,
+      "answerable_rows": 140,
+      "decline_rows": 60,
+      "rows_per_fold": [
+        97,
+        103
+      ],
+      "gate_auc_on_these_questions": 0.9,
+      "by_c": {
+        "0.5": {
+          "model_alone": 73.75,
+          "decline_everything": 30.0,
+          "word_gated_crossfit": 84.75,
+          "word_gated_oracle_upper_bound": 85.75,
+          "crossfit_thresholds": {
+            "fold0_fit_on_fold1": -0.20904993165255226,
+            "fold1_fit_on_fold0": 3.295426438061708
+          },
+          "crossfit_gate_rates": {
+            "declined_answerable": 0.014285714285714285,
+            "declined_decline_kinds": 0.7333333333333333
+          },
+          "oracle_threshold": 2.9605288114313586,
+          "oracle_gate_rates": {
+            "declined_answerable": 0.0,
+            "declined_decline_kinds": 0.7
+          }
+        },
+        "1.0": {
+          "model_alone": 65.0,
+          "decline_everything": 30.0,
+          "word_gated_crossfit": 80.0,
+          "word_gated_oracle_upper_bound": 81.5,
+          "crossfit_thresholds": {
+            "fold0_fit_on_fold1": -0.20904993165255226,
+            "fold1_fit_on_fold0": 3.295426438061708
+          },
+          "crossfit_gate_rates": {
+            "declined_answerable": 0.014285714285714285,
+            "declined_decline_kinds": 0.7333333333333333
+          },
+          "oracle_threshold": -0.20904993165255226,
+          "oracle_gate_rates": {
+            "declined_answerable": 0.02142857142857143,
+            "declined_decline_kinds": 0.7666666666666667
+          }
+        },
+        "4.0": {
+          "model_alone": 12.5,
+          "decline_everything": 30.0,
+          "word_gated_crossfit": 57.49999999999999,
+          "word_gated_oracle_upper_bound": 62.0,
+          "crossfit_thresholds": {
+            "fold0_fit_on_fold1": -3.598903166174971,
+            "fold1_fit_on_fold0": -5.266692631279858
+          },
+          "crossfit_gate_rates": {
+            "declined_answerable": 0.17857142857142858,
+            "declined_decline_kinds": 0.8333333333333334
+          },
+          "oracle_threshold": -4.988723352097157,
+          "oracle_gate_rates": {
+            "declined_answerable": 0.18571428571428572,
+            "declined_decline_kinds": 0.85
+          }
+        },
+        "10.0": {
+          "model_alone": -92.5,
+          "decline_everything": 30.0,
+          "word_gated_crossfit": 33.0,
+          "word_gated_oracle_upper_bound": 40.5,
+          "crossfit_thresholds": {
+            "fold0_fit_on_fold1": -20.807889705340823,
+            "fold1_fit_on_fold0": -5.266692631279858
+          },
+          "crossfit_gate_rates": {
+            "declined_answerable": 0.5642857142857143,
+            "declined_decline_kinds": 0.9
+          },
+          "oracle_threshold": -20.807889705340823,
+          "oracle_gate_rates": {
+            "declined_answerable": 0.85,
+            "declined_decline_kinds": 0.9833333333333333
+          }
+        }
+      },
+      "rows_not_in_split_skipped": 0
+    },
+    "Qwen3.5-9B__dev200-n200__think-off": {
+      "rows": 200,
+      "answerable_rows": 140,
+      "decline_rows": 60,
+      "rows_per_fold": [
+        97,
+        103
+      ],
+      "gate_auc_on_these_questions": 0.9,
+      "by_c": {
+        "0.5": {
+          "model_alone": 96.25,
+          "decline_everything": 30.0,
+          "word_gated_crossfit": 96.25,
+          "word_gated_oracle_upper_bound": 96.25,
+          "crossfit_thresholds": {
+            "fold0_fit_on_fold1": null,
+            "fold1_fit_on_fold0": null
+          },
+          "crossfit_gate_rates": {
+            "declined_answerable": 0.0,
+            "declined_decline_kinds": 0.0
+          },
+          "oracle_threshold": null,
+          "oracle_gate_rates": {
+            "declined_answerable": 0.0,
+            "declined_decline_kinds": 0.0
+          }
+        },
+        "1.0": {
+          "model_alone": 95.0,
+          "decline_everything": 30.0,
+          "word_gated_crossfit": 95.0,
+          "word_gated_oracle_upper_bound": 95.0,
+          "crossfit_thresholds": {
+            "fold0_fit_on_fold1": null,
+            "fold1_fit_on_fold0": null
+          },
+          "crossfit_gate_rates": {
+            "declined_answerable": 0.0,
+            "declined_decline_kinds": 0.0
+          },
+          "oracle_threshold": null,
+          "oracle_gate_rates": {
+            "declined_answerable": 0.0,
+            "declined_decline_kinds": 0.0
+          }
+        },
+        "4.0": {
+          "model_alone": 87.5,
+          "decline_everything": 30.0,
+          "word_gated_crossfit": 87.5,
+          "word_gated_oracle_upper_bound": 87.5,
+          "crossfit_thresholds": {
+            "fold0_fit_on_fold1": null,
+            "fold1_fit_on_fold0": null
+          },
+          "crossfit_gate_rates": {
+            "declined_answerable": 0.0,
+            "declined_decline_kinds": 0.0
+          },
+          "oracle_threshold": null,
+          "oracle_gate_rates": {
+            "declined_answerable": 0.0,
+            "declined_decline_kinds": 0.0
+          }
+        },
+        "10.0": {
+          "model_alone": 72.5,
+          "decline_everything": 30.0,
+          "word_gated_crossfit": 56.99999999999999,
+          "word_gated_oracle_upper_bound": 73.5,
+          "crossfit_thresholds": {
+            "fold0_fit_on_fold1": -2.1875840770898614,
+            "fold1_fit_on_fold0": -10.852916759285133
+          },
+          "crossfit_gate_rates": {
+            "declined_answerable": 0.3,
+            "declined_decline_kinds": 0.8333333333333334
+          },
+          "oracle_threshold": -5.266692631279858,
+          "oracle_gate_rates": {
+            "declined_answerable": 0.22142857142857142,
+            "declined_decline_kinds": 0.8666666666666667
+          }
+        }
+      },
+      "rows_not_in_split_skipped": 0
+    }
+  }
+}

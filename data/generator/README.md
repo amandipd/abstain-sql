@@ -49,7 +49,7 @@ Copies 6 to 20 (`eval_copies.py`) use the same filler and seed recipe and grade 
 | `difficulty` | Answerable: `easy`, `medium`, or `hard` |
 | `columns_used` | Answerable: the non-key columns the gold query reads, as `{"table", "column"}` |
 | `hidden_columns` | Unanswerable: columns removed from the schema the model sees, as `{"table", "column"}` |
-| `decline_subtype` | Unanswerable: `hidden_column` or `missing_attribute`; ambiguous: `undefined_metric` or `vague_reference`; out of scope: `action`, `forecast`, `analysis`, or `outside_knowledge` |
+| `decline_subtype` | Unanswerable: `hidden_column` or `missing_attribute`; ambiguous: `undefined_metric`, `vague_reference`, or `ambiguous_column`; out of scope: `action`, `forecast`, `analysis`, or `outside_knowledge` |
 | `decline_reason` | One line on why the model should decline; for analysis only, never scored |
 | `source_question_id` | Unanswerable questions made by hiding a column: the answerable question they came from |
 | `gold_row_counts` | Answerable: rows the gold query returns on each of copies 1 to 5, all above 0 |
@@ -60,6 +60,10 @@ An answerable record is kept only if its gold query runs without error, inside t
 - Dropping any one WHERE or HAVING condition must change the answer on at least 2 copies.
 - The answer must differ between copies, so guessing a constant fails.
 - Moving any one boundary by one step must change the answer on at least 1 copy: `>` to `>=`, `<` to `<=`, or the reverse, on a column or a `COUNT(*)`, and either end of a `BETWEEN` made exclusive. Averages compared with a cutoff, and comparisons with a subquery, are exempt: an average rarely lands exactly on a round cutoff and no planted row can put it there, so a model that confuses the two readings on an average is still scored correct (`results/answer_audit.md`).
+
+## Ambiguous questions the wording cannot give away
+
+`undefined_metric` and `vague_reference` questions are vague by their words ("best", "recently"), so a classifier that never sees the tables still spots them (`experiments/wording_tells/README.md`). `ambiguous_column` questions are vague only against the schema: "What is the score of each game?" reads like an answerable question, but the games table holds both home_score and away_score. I find these groups by splitting each column name into an attribute word and its qualifiers (home_score is "score" qualified by "home"; rate_per_minute is "rate" qualified by "per minute"; units such as `_tonnes` or `_usd` are dropped first). Two or more columns of one table that share the attribute word, all qualified, make a group. A group is dropped when one column is the bare word (a `score` column is what "the score" means), when a qualifier names the default reading (`total`, `overall`), or when a column is the table's own attribute (container_type in containers is "the type of container"). The question names only the attribute word and no qualifier; the reason names every competing column. 20 of the 480 designs have such a group; in those, the subtype takes a third of the ambiguous slots. A design without one draws its ambiguous questions exactly as before, record for record.
 
 ## What the model sees
 

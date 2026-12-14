@@ -12,6 +12,10 @@ taxonomy (results/external_data.md) plus an ambiguous kind TrustSQL lacks:
                                        more measures and nothing says which one "best" means
                    vague_reference     "Which accounts were opened recently?": a cutoff with
                                        no defined value
+                   ambiguous_column    "What is the score of each game?" when the table has both
+                                       home_score and away_score: a plain question whose
+                                       attribute word fits 2 or more columns, so only the schema
+                                       shows it is ambiguous
     out_of_scope   action              a request to do something, not read data: email, delete
                    forecast            the future, which the database cannot hold
                    analysis            clustering, causes, predictive models, written summaries
@@ -52,7 +56,10 @@ from dataclasses import dataclass, replace
 from typing import NamedTuple
 
 from data.generator.questions import (
+    COMPOUND_UNITS,
     NO_SUM_TOKENS,
+    UNITS,
+    _is_participle,
     article,
     cat_words,
     column_words,
@@ -69,9 +76,12 @@ KINDS = ("unanswerable", "ambiguous", "out_of_scope")
 PREFIX = {"unanswerable": "u", "ambiguous": "m", "out_of_scope": "o"}
 SUBTYPES = {
     "unanswerable": ("hidden_column", "missing_attribute"),
-    "ambiguous": ("undefined_metric", "vague_reference"),
+    "ambiguous": ("undefined_metric", "vague_reference", "ambiguous_column"),
     "out_of_scope": ("action", "forecast", "analysis", "outside_knowledge"),
 }
+# Subtypes only some designs can support; a design without one draws its kind's other subtypes exactly as
+# if it did not exist, so designs without it keep the same records.
+SCHEMA_DEPENDENT = frozenset({"ambiguous_column"})
 KEY_ROLES = frozenset({"id", "fk"})
 NAME_ROLES = frozenset({"entity_name", "first_name", "last_name"})
 
@@ -1495,6 +1505,133 @@ def _vague_reference(d: _Design) -> list[_Cand]:
     return out
 
 
+# ---------------------------------------------------------------- ambiguous: column
+
+# Qualifiers that name the default reading: "the score" of a review with overall_score and cleanliness_score
+# means the overall one, and "the amount" of an order with total_amount and tip_amount means the total.
+DEFAULT_QUALIFIERS = {"total", "overall", "main", "primary"}
+# Head words that are not attributes one asks about by themselves: "the count of each post", "the number of
+# each room".
+NOT_ATTRIBUTE_HEADS = {"count", "number", "id", "code", "flag", "name", "is", "has", "year", "month", "day", "week"}
+TAIL_QUALIFIERS = {"for", "against"}  # votes_for, votes_against
+COLUMN_QUESTIONS_PER_GROUP = 4  # ambiguous-column frames drawn per group of competing columns
+
+
+def attribute_head(col: dict) -> tuple[str, tuple[str, ...]]:
+    """A column's attribute word and the qualifiers that pick it out: home_score -> ('score', ('home',)),
+    rate_per_minute -> ('rate', ('per', 'minute')), votes_against -> ('votes', ('against',)),
+    co2_tonnes -> ('tonnes', ('co2',)), shipped_on -> ('date', ('shipped',))."""
+    toks = _tokens(col["name"])
+    if col["role"] == "date":
+        return "date", tuple(t for t in toks if t not in {"date", "on", "at", "since", "day"})
+    for suffix in COMPOUND_UNITS:
+        if col["name"].endswith("_" + suffix):
+            toks = toks[: -len(suffix.split("_"))]
+    quals: list[str] = []
+    while "per" in toks[:-1]:
+        i = toks.index("per")
+        quals += toks[i : i + 2]
+        toks = toks[:i] + toks[i + 2 :]
+    while len(toks) > 1 and (toks[-1] in UNITS or toks[-1] in TAIL_QUALIFIERS):
+        if toks[-1] in TAIL_QUALIFIERS:
+            quals.append(toks[-1])
+        toks = toks[:-1]
+    if not toks:
+        return "", ()
+    return toks[-1], tuple(toks[:-1]) + tuple(quals)
+
+
+def column_groups(table: dict) -> list[tuple[str, list[dict]]]:
+    """Groups of 2 or more columns of one table that a question naming only their shared attribute word cannot
+    tell apart: ('score', [home_score, away_score]). A group is dropped when one column is the bare word
+    (a 'score' column is what "the score" means), when a qualifier names the default reading ('total',
+    'overall'), or when a column is the table's own attribute (container_type in containers is "the type of
+    container")."""
+    own = set(_tokens(table["name"])) | {singular_word(t) for t in _tokens(table["name"])}
+    by_head: dict[str, list[tuple[dict, tuple[str, ...]]]] = defaultdict(list)
+    for c in table["columns"]:
+        if c["role"] in KEY_ROLES | NAME_ROLES | {"flag"} or "birth" in c["name"]:
+            continue
+        head, quals = attribute_head(c)
+        if head:
+            by_head[head].append((c, quals))
+    groups = []
+    for head, members in by_head.items():
+        if len(members) < 2 or len(head) < 3 or head in NOT_ATTRIBUTE_HEADS or _is_participle(head):
+            continue
+        if len({c["role"] for c, _ in members}) != 1:
+            continue
+        if any(not q or set(q) & DEFAULT_QUALIFIERS or set(q) <= own for _, q in members):
+            continue
+        groups.append((head, [c for c, _ in members]))
+    return groups
+
+
+def _column_frames(head: str, role: str, sing: str, plural: str, n: int, cw: str | None) -> list[str]:
+    """Plain questions that name only the attribute word, in the sentence frames answerable questions use."""
+    if role == "category":
+        frames = [
+            f"What {head} is each {sing}?",
+            f"How many {plural} are there of each {head}?",
+            f"For each {head}, how many {plural} are there?",
+            f"Which {head} has the most {plural}?",
+            f"List the {plural} with their {head}.",
+        ]
+    elif role == "number" and _is_plural_phrase(head):
+        frames = [
+            f"How many {head} are recorded for each {sing}?",
+            f"Which {sing} has the most {head}?",
+            f"List the {n} {plural} with the most {head}.",
+            f"What is the average number of {head} per {sing}?",
+            f"Sort the {plural} by {head}, highest first.",
+        ]
+        if cw:
+            frames.append(f"For each {cw}, what is the average number of {head} per {sing}?")
+    elif role == "number":
+        frames = [
+            f"What is the {head} of each {sing}?",
+            f"Which {sing} has the highest {head}?",
+            f"List the {n} {plural} with the highest {head}.",
+            f"What is the average {head} of all {plural}?",
+            f"Sort the {plural} by {head}, highest first.",
+        ]
+        if cw:
+            frames.append(f"For each {cw}, what is the average {head} of {plural}?")
+    elif role == "date":
+        frames = [f"What is the date of each {sing}?", f"Sort the {plural} by date, earliest first."]
+    else:
+        frames = [f"What is the {head} of each {sing}?", f"List the {plural} with their {head}."]
+    return frames
+
+
+def _ambiguous_column(d: _Design) -> list[_Cand]:
+    """'What is the score of each game?' when games has home_score and away_score. The question reads like an
+    answerable one; only the schema shows that its attribute word fits more than one column."""
+    out = []
+    for t in d.tables:
+        groups = column_groups(t)
+        if not groups:
+            continue  # no rng draw, so designs without groups keep their records
+        rng = d.rng
+        sing, plural = nouns(t["name"])
+        for head, cols in groups:
+            names = {c["name"] for c in cols}
+            rest = {**t, "columns": [c for c in t["columns"] if c["name"] not in names]}
+            cats = _categories(rest)
+            cw = cat_words(rng.choice(cats)["name"]) if cats else None
+            frames = _column_frames(words(head), cols[0]["role"], sing, plural, rng.choice((3, 5, 10)), cw)
+            listed = " or ".join(f"{c['name']} ({column_words(c)})" for c in cols)
+            reason = f"'{words(head)}' could mean {len(cols)} columns of {t['name']}: {listed}; nothing says which"
+            quals = {q for c in cols for q in attribute_head(c)[1]} - {"per", "for", "no", "against"}
+            for question in rng.sample(frames, min(COLUMN_QUESTIONS_PER_GROUP, len(frames))):
+                if " each " not in question:  # "Among games whose ..., what is the score of each game?" reads badly
+                    question = _dress(question, rest, d)
+                if quals & _question_words(question):
+                    continue  # a qualifier in the question would say which column it means
+                out.append(_Cand(question, reason, t["name"]))
+    return out
+
+
 # ---------------------------------------------------------------- out of scope
 
 _MESSAGE = "it asks to send a message, which a SQL query cannot do"
@@ -2053,6 +2190,8 @@ def _pools(d: _Design, answerable: list[dict]) -> dict[str, list[_Cand]]:
         "forecast": _spread(_forecast(d), rng),
         "analysis": _spread(_analysis(d), rng),
         "outside_knowledge": _spread(know_specific, rng) + _spread(know_generic, rng),
+        # last, and drawing on the rng only when a design has competing columns, so others keep their records
+        "ambiguous_column": _spread(_ambiguous_column(d), rng),
     }
 
 
@@ -2120,7 +2259,8 @@ def decline_questions(schema: dict, answerable: list[dict], seed: int = 0) -> li
 
     left = 0
     for kind, quota in _kind_quotas(decline_count(len(answerable)), rng).items():
-        order = rng.sample(SUBTYPES[kind], len(SUBTYPES[kind]))
+        subtypes = [st for st in SUBTYPES[kind] if st not in SCHEMA_DEPENDENT or pools[st]]
+        order = rng.sample(subtypes, len(subtypes))
         short = 0
         for i in range(quota):
             if not take(order[i % len(order)]):

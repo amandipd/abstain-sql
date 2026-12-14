@@ -1182,6 +1182,8 @@ def _num_cond(t: _Table, col: dict, rng: random.Random, qualify: bool, extreme: 
     num, said = _num(col["name"]), fmt_number(value, col)
     # Sometimes "a high price (above 50)": the vague word of an ambiguous question, with the cutoff that pins it.
     level = num.kind != "year" and _wording_rng("level", sql).random() < LEVEL_SHARE
+    if not level and not num.count and num.kind == "size" and num.noun.endswith(tuple(f"({u})" for u in TIME_UNITS)):
+        level = _wording_rng("long", sql).random() < LONG_SHARE  # more "a long stay (over 5 days)"
     if num.count:  # "more than 800 pages", not "a number of pages above 800"
         how = COUNT_COMPARE[word]
         if how == "fewer than" and col["type"] != "integer":
@@ -1263,6 +1265,140 @@ ORDER_SHARE = 0.3  # "our top 5 ... by ...", "..., highest first", "in order of 
 EVERY_SHARE = 0.25  # "List every region with its number of stores."
 LEVEL_SHARE = 0.2  # "a high price (above 50)", "a low rating (below 2)"
 PAST_SHARE = 0.3  # "How many orders were shipped in 2021?"
+# Twins of the words vague and forecast questions need ("best", "strongest", "recent", "long", "will", "next"),
+# each used with a meaning the question pins down: a named measure, a stated date, a stated cutoff.
+BEST_SHARE = 0.3  # "Which are our 3 best drivers by average rating?" on ORDER BY rating DESC
+RECENT_SHARE = 0.3  # "How many orders were shipped recently, on or after January 1, 2023?"
+LONG_SHARE = 0.3  # "a long transit time (over 16 days)" on a duration column
+SPAN_SHARE = 0.25  # "over the 3 years from January 1, 2021 through December 31, 2023"
+FUTURE_SHARE = 0.35  # "How many invoices will fall due in 2024?" on a due, scheduled, or expiry date
+
+# Measures where a higher value is plainly better, so "best" or "strongest" means the highest. A name needs
+# one of these words and none of the words after it ("plaque score" and "votes against" are not).
+GOOD_MEASURE_TOKENS = {
+    "rating",
+    "stars",
+    "score",
+    "revenue",
+    "sold",
+    "sales",
+    "earnings",
+    "winnings",
+    "attendance",
+    "attendees",
+    "viewers",
+    "views",
+    "view",
+    "pageviews",
+    "likes",
+    "like",
+    "plays",
+    "streams",
+    "stream",
+    "reads",
+    "read",
+    "visits",
+    "ridership",
+    "boardings",
+    "impressions",
+    "reached",
+    "served",
+    "completed",
+    "assists",
+    "points",
+    "survival",
+    "uptime",
+    "yield",
+    "helpful",
+    "followers",
+    "follower",
+    "clicks",
+    "reshares",
+    "engaged",
+    "conversion",
+    "margin",
+    "return",
+    "valuation",
+    "raised",
+    "aum",
+    "assets",
+    "deposits",
+    "punctuality",
+}
+BAD_MEASURE_TOKENS = {
+    "dependency",
+    "plaque",
+    "risk",
+    "pain",
+    "severity",
+    "home",
+    "away",
+    "against",
+    "lost",
+    "fee",
+    "cost",
+    "share",
+    "sharing",
+    "reported",
+    "class",
+    "gcs",
+    "glasgow",
+    "cognitive",
+    "target",
+    "security",
+    "planned",
+    "max",
+    "min",
+}
+# Measures where a lower value is plainly better: "the best line by lowest total delay" means the smallest.
+LOWER_BETTER_TOKENS = {
+    "cost",
+    "costs",
+    "delay",
+    "late",
+    "defect",
+    "defects",
+    "violations",
+    "violation",
+    "complaints",
+    "deficiencies",
+    "deficiency",
+    "downtime",
+    "injuries",
+    "deaths",
+    "lost",
+    "loss",
+    "losses",
+    "damage",
+    "wait",
+    "response",
+    "resolution",
+    "offline",
+}
+# Date columns that record a planned or scheduled event, by the verb "will" takes: "will fall due in 2024".
+PLANNED_DATES = {
+    "due_date": "fall due",
+    "due_on": "fall due",
+    "scheduled_date": "take place",
+    "scheduled_on": "take place",
+    "planned_date": "take place",
+    "booked_for_date": "take place",
+    "estimated_delivery": "be delivered",
+    "expected_delivery": "be delivered",
+    "ships_by": "have to ship",
+    "deadline": "reach their deadline",
+}
+# Category columns that record how a planned event turned out, which "will" cannot sit beside.
+STATUS_TOKENS = {"status", "state", "outcome", "result", "disposition", "stage", "resolution"}
+PLANNED_TOKENS = {
+    "expires": "expire",
+    "expiry": "expire",
+    "expiration": "expire",
+    "maturity": "mature",
+    "matures": "mature",
+    "renewal": "come up for renewal",
+    "renews": "come up for renewal",
+}
 
 
 def _wording_rng(*key: str) -> random.Random:
@@ -1330,6 +1466,85 @@ def _past_verb(name: str) -> str | None:
     if len(tokens) == 2 and tokens[0] not in ("first", "last"):
         return None
     return " ".join(tokens)
+
+
+def good_measure(name: str) -> bool:
+    """True when a higher value of a number column is plainly better, so 'the best' means the highest."""
+    if is_calendar_year({"name": name}):
+        return False
+    tokens = set(name.split("_"))
+    good = tokens & GOOD_MEASURE_TOKENS or "on_time" in name  # on_time_rate: higher is better
+    return bool(good) and not tokens & BAD_MEASURE_TOKENS
+
+
+def lower_better(name: str) -> bool:
+    """True when a lower value of a number column is plainly better: a cost, a delay, a count of defects."""
+    tokens = set(name.split("_"))
+    skip = {"max", "min", "target", "planned", "share", "budget"}
+    return bool(tokens & LOWER_BETTER_TOKENS) and not tokens & skip and not good_measure(name)
+
+
+def _sells(name: str) -> bool:
+    """A count of sales, for 'best-selling': units_sold, copies_sold, tickets_sold."""
+    return bool({"sold", "sales"} & set(name.split("_"))) and good_measure(name)
+
+
+def planned_event(name: str) -> str | None:
+    """The verb 'will' takes for a date column that records a planned event: due_date -> 'fall due',
+    lease_expires -> 'expire'; None for a column that records something that already happened."""
+    if name in PLANNED_DATES:
+        return PLANNED_DATES[name]
+    tokens = name.split("_")
+    for token in tokens:
+        if token in PLANNED_TOKENS:
+            return PLANNED_TOKENS[token]
+    if tokens[0] in ("contract", "lease", "term", "policy", "subscription") and tokens[1:2] in (["end"], ["ends"]):
+        return "end"
+    return None
+
+
+def _best_twins(
+    n: dict, desc: bool, many: int | None, P: str, sing: str, name: str, names: str, poss: str
+) -> list[str]:
+    """Questions that rank by a good measure with 'best', 'strongest', 'top-performing', 'most successful',
+    or 'best-selling', always naming the measure: 'Which are our 3 best drivers by average rating?'. Ranked
+    from the bottom, a measure where lower is better says so: 'the 3 best lines by lowest total delay'.
+
+    `many` is the N of an ORDER BY ... LIMIT N, or None for the single row with the maximum or minimum."""
+    nw = num_words(n["name"])
+    if not desc:
+        if not lower_better(n["name"]):
+            return []
+        if many is None:
+            return [
+                f"Which is our best {sing} by lowest {nw}? Give {poss} {name}.",
+                f"What is the {name} of the best {sing} by lowest {nw}?",
+            ]
+        return [
+            f"Which are our {many} best {P} by lowest {nw}? Give their {names}.",
+            f"List the {names} of the {many} best {P} by lowest {nw}.",
+        ]
+    if not good_measure(n["name"]):
+        return []
+    if many is None:
+        out = [
+            f"Which is our best {sing} by {nw}? Give {poss} {name}.",
+            f"What is the {name} of the strongest {sing} by {nw}?",
+            f"Which {sing} is the top performer by {nw}? Give {poss} {name}.",
+            f"What is the {name} of the most successful {sing} by {nw}?",
+        ]
+        if _sells(n["name"]):
+            out.append(f"Which is the best-selling {sing} by {nw}? Give {poss} {name}.")
+        return out
+    out = [
+        f"Which are our {many} best {P} by {nw}? Give their {names}.",
+        f"List the {names} of the {many} strongest {P} by {nw}.",
+        f"List the {names} of the {many} top-performing {P} by {nw}.",
+        f"Which are the {many} most successful {P} by {nw}? Give their {names}.",
+    ]
+    if _sells(n["name"]):
+        out.append(f"List the {names} of the {many} best-selling {P} by {nw}.")
+    return out
 
 
 # ---------------------------------------------------------------- templates, one function per shape
@@ -1726,6 +1941,8 @@ def _order_limit(d: _Design, rng: random.Random) -> list[_Cand]:
                         f"What are the {t.name_words} of the top {N} {P} by {nw}?",
                     ]
                 question = _vary(question, ordered, ORDER_SHARE, "order")
+                twins = _best_twins(n, desc, N, P, t.sing, t.name_word, t.name_words, t.poss)
+                question = _vary(question, twins, BEST_SHARE, "best")
                 sql = f"SELECT {_names_sql(t)} FROM {T} {order} LIMIT {N}"
                 cols = [*_name_columns(t), (t.name, n["name"])]
                 out.append(_Cand("order_limit", "top", t.name, sql, question, cols, limit=N, tie_sql=tie))
@@ -1751,6 +1968,14 @@ def _order_limit(d: _Design, rng: random.Random) -> list[_Cand]:
                             f"Among {P} {c.whose}, which are the top {N} by {nw}? Give their {t.name_words}."
                         )
                     question = _vary(question, ordered, ORDER_SHARE, "order")
+                    if desc and good_measure(n["name"]):
+                        twins = [
+                            f"Among {P} {c.whose}, which {N} are the best by {nw}? Give their {t.name_words}.",
+                            f"Among {P} {c.whose}, list the {t.name_words} of the {N} strongest by {nw}.",
+                            f"Among {P} {c.whose}, which {N} are the most successful by {nw}? "
+                            f"Give their {t.name_words}.",
+                        ]
+                        question = _vary(question, twins, BEST_SHARE, "best")
                     sql = f"SELECT {_names_sql(t)} FROM {T} WHERE {c.sql} {order} LIMIT {N}"
                     tie_w = f"SELECT {q(n['name'])} FROM {T} WHERE {c.sql} {order} LIMIT {N + 1}"
                     cols = [*_name_columns(t), (t.name, n["name"]), *c.columns]
@@ -1890,6 +2115,12 @@ def _order_limit(d: _Design, rng: random.Random) -> list[_Cand]:
                 "highest first.",
             ]
             question = _vary(question, ordered, ORDER_SHARE, "order")
+            if good_measure(n["name"]):
+                twins = [
+                    f"Which are our {N} best {p.plural} by {total} across their {cP}? Give their {p.name_words}.",
+                    f"List the {p.name_words} of the {N} strongest {p.plural} by {total} across their {cP}.",
+                ]
+                question = _vary(question, twins, BEST_SHARE, "best")
             out.append(
                 _Cand(
                     "order_limit",
@@ -1953,6 +2184,8 @@ def _subquery(d: _Design, rng: random.Random) -> list[_Cand]:
                     f"What is the {t.name_word} of the {t.sing} with the {best}?",
                 ],
             )
+            twins = _best_twins(n, agg == "MAX", None, P, t.sing, t.name_word, t.name_words, t.poss)
+            question = _vary(question, twins, BEST_SHARE, "best")
             top_cond = f"{Nc} = (SELECT {agg}({Nc}) FROM {T})"
             sql = f"SELECT {_names_sql(t)} FROM {T} WHERE {top_cond}"
             out.append(
@@ -2082,6 +2315,12 @@ def _date_range(d: _Design, rng: random.Random) -> list[_Cand]:
             def past(question: str, variants: list[str], pp=pp) -> str:
                 return _vary(question, variants, PAST_SHARE, "past") if pp else question
 
+            ev = planned_event(dc["name"])  # "fall due", for "How many invoices will fall due in 2024?"
+            born = bool({"birth", "born"} & set(dc["name"].split("_")))  # "a recent birth date" reads wrong
+
+            def future(question: str, variants: list[str], ev=ev) -> str:
+                return _vary(question, variants, FUTURE_SHARE, "future") if ev else question
+
             years = _full_years(dc)
             if years and len(years) <= 15:
                 y = rng.choice(years)
@@ -2091,6 +2330,10 @@ def _date_range(d: _Design, rng: random.Random) -> list[_Cand]:
                     [f"How many {P} have {_some(dw)} in {y}?", f"Count the {P} whose {dw} falls in {y}."],
                 )
                 question = past(question, [f"How many {P} were {pp} in {y}?"])
+                question = future(
+                    question,
+                    [f"How many {P} will {ev} in {y}?", f"How many {P} will there be with {_some(dw)} in {y}?"],
+                )
                 out.append(
                     _Cand(
                         "date_range",
@@ -2116,6 +2359,7 @@ def _date_range(d: _Design, rng: random.Random) -> list[_Cand]:
                         ],
                     )
                     question = past(question, [f"What is the {aw} of {P} that were {pp} in {y}?"])
+                    question = future(question, [f"What is the {aw} of {P} that will {ev} in {y}?"])
                     sql = f"SELECT {agg}({q(n['name'])}) FROM {T} WHERE {where}"
                     cols = [(t.name, n["name"]), *col]
                     out.append(_Cand("date_range", "year_agg", t.name, sql, question, cols, conditions=(where,)))
@@ -2133,6 +2377,22 @@ def _date_range(d: _Design, rng: random.Random) -> list[_Cand]:
                 )
                 question = past(
                     question, [f"How many {P} were {pp} between {fmt_date(a)} and {fmt_date(b)}, inclusive?"]
+                )
+                span = int(b[:4]) - int(a[:4]) + 1  # whole years: January 1 of the first through the last
+                span_said = f"over the {span} years from {fmt_date(a)} through {fmt_date(b)}"
+                # The span leads, so "over" cannot be read as "more than": "Over the 3 years from ..., how many ...".
+                in_span = f"how many {P} have {_some(dw)} in that period?"
+                question = _vary(question, [f"{span_said[0].upper()}{span_said[1:]}, {in_span}"], SPAN_SHARE, "span")
+                if int(b[:4]) == years[-1] and not ev and not born:  # the window ends with the last full year
+                    recent_said = f"Over the most recent {span} full years, {fmt_date(a)} through {fmt_date(b)}"
+                    question = _vary(question, [f"{recent_said}, {in_span}"], RECENT_SHARE, "recent")
+                question = future(
+                    question,
+                    [
+                        f"How many {P} will {ev} between {fmt_date(a)} and {fmt_date(b)}, inclusive?",
+                        f"How many {P} will {ev} {span_said}?",
+                        f"How many {P} will {ev} over the next {span} years, from {fmt_date(a)} through {fmt_date(b)}?",
+                    ],
                 )
                 out.append(
                     _Cand(
@@ -2163,6 +2423,22 @@ def _date_range(d: _Design, rng: random.Random) -> list[_Cand]:
                         f"List every {t.sing} whose {dw} {is_} from {start} through {end}, with {t.poss} {t.name_word}."
                     ]
                     question = _vary(question, every, EVERY_SHARE, "every")
+                    span = int(b[:4]) - int(a[:4]) + 1
+                    names = t.name_words
+                    in_span = f"which {P} have {_some(dw)} in that period? Give their {names}."
+                    span_q = f"Over the {span} years from {start} through {end}, {in_span}"
+                    question = _vary(question, [span_q], SPAN_SHARE, "span")
+                    if int(b[:4]) == years[-1] and not ev and not born:
+                        recent_q = f"Over the most recent {span} full years, {start} through {end}, {in_span}"
+                        question = _vary(question, [recent_q], RECENT_SHARE, "recent")
+                    question = future(
+                        question,
+                        [
+                            f"Which {P} will {ev} from {start} through {end}? Give their {names}.",
+                            f"Which {P} will {ev} over the next {span} years, from {start} through {end}? "
+                            f"Give their {names}.",
+                        ],
+                    )
                     sql = f"SELECT {_names_sql(t)} FROM {T} WHERE {where}"
                     cols = [*_name_columns(t), *col]
                     out.append(_Cand("date_range", "between_list", t.name, sql, question, cols, conditions=(where,)))
@@ -2174,6 +2450,12 @@ def _date_range(d: _Design, rng: random.Random) -> list[_Cand]:
                     where, said = f"{D} >= '{cut}'", f"on or after {fmt_date(cut)}"
                 else:
                     where, said = f"{D} < '{cut}'", f"before {fmt_date(cut)}"
+                # "recent" only for a later-than cutoff in the later half of the column's years, never for a plan.
+                recent = ">=" in where and y >= years[len(years) // 2] and not ev and not born
+
+                def lately(question: str, variants: list[str], recent=recent) -> str:
+                    return _vary(question, variants, RECENT_SHARE, "recent") if recent else question
+
                 cats = t.role("category")
                 if cats:
                     c = _cat_cond(t, rng.choice(cats), rng, False)
@@ -2185,6 +2467,19 @@ def _date_range(d: _Design, rng: random.Random) -> list[_Cand]:
                         ],
                     )
                     question = past(question, [f"How many {P} {c.whose} were {pp} {said}?"])
+                    recents = [f"How many {P} {c.whose} have {_a('recent ' + dw)}, meaning {said}?"]
+                    if pp:
+                        recents.append(f"How many {P} {c.whose} were {pp} recently, {said}?")
+                    question = lately(question, recents)
+                    # Not beside a status: "appointments whose status is 'cancelled' will take place" contradicts.
+                    if not set(c.columns[0][1].split("_")) & STATUS_TOKENS:
+                        question = future(
+                            question,
+                            [
+                                f"How many {P} {c.whose} will {ev} {said}?",
+                                f"How many {P} {c.whose} will there be with {_some(dw)} {said}?",
+                            ],
+                        )
                     sql = f"SELECT COUNT(*) FROM {T} WHERE {c.sql} AND {where}"
                     cols, conds = [*c.columns, *col], (c.sql, where)
                     out.append(_Cand("date_range", "cutoff_where", t.name, sql, question, cols, conditions=conds))
@@ -2193,6 +2488,17 @@ def _date_range(d: _Design, rng: random.Random) -> list[_Cand]:
                         rng, [f"How many {P} have {_some(dw)} {said}?", f"Count the {P} whose {dw} {_is(dw)} {said}."]
                     )
                     question = past(question, [f"How many {P} were {pp} {said}?"])
+                    recents = [
+                        f"How many {P} have {_a('recent ' + dw)}, meaning {said}?",
+                        f"Count the recent {P}: those whose {dw} {_is(dw)} {said}.",
+                    ]
+                    if pp:
+                        recents.append(f"How many {P} were {pp} recently, {said}?")
+                    question = lately(question, recents)
+                    question = future(
+                        question,
+                        [f"How many {P} will {ev} {said}?", f"How many {P} will there be with {_some(dw)} {said}?"],
+                    )
                     out.append(
                         _Cand(
                             "date_range",

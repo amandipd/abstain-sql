@@ -7,10 +7,10 @@
   },
   "auc": {
     "test split": {
-      "unanswerable": 0.741,
-      "ambiguous": 0.998,
+      "unanswerable": 0.738,
+      "ambiguous": 0.995,
       "out_of_scope": 0.999,
-      "any decline": 0.91,
+      "any decline": 0.908,
       "counts": {
         "answerable": 1600,
         "ambiguous": 218,
@@ -19,10 +19,10 @@
       }
     },
     "held-out family": {
-      "unanswerable": 0.755,
-      "ambiguous": 0.998,
+      "unanswerable": 0.75,
+      "ambiguous": 0.993,
       "out_of_scope": 1.0,
-      "any decline": 0.914,
+      "any decline": 0.91,
       "counts": {
         "answerable": 1600,
         "ambiguous": 222,
@@ -32,8 +32,8 @@
     },
     "ABISS (outside)": {
       "unanswerable": 0.677,
-      "ambiguous": 0.715,
-      "any decline": 0.64,
+      "ambiguous": 0.716,
+      "any decline": 0.644,
       "counts": {
         "answerable": 546,
         "ambiguous": 3108,
@@ -48,54 +48,54 @@
       "of_experience",
       "the_maximum",
       "years_of",
-      "years",
+      "scientists",
       "rating",
-      "products",
       "experience",
-      "many_different",
+      "products",
       "different",
-      "scientists"
+      "many_different",
+      "annual"
     ],
     "ambiguous": [
       "strongest",
       "the_strongest",
       "best",
-      "a_recent",
-      "recent",
       "strongest_in",
+      "successful",
+      "a_recent",
       "qlit_which",
-      "long",
+      "recent",
       "qlit_list",
       "that_were",
-      "with_an",
-      "are_our"
+      "long",
+      "with_an"
     ],
     "out_of_scope": [
       "next",
       "will",
-      "be",
       "for_the",
+      "be",
       "of_each",
       "in_the",
-      "over_the",
       "listed_for",
+      "it",
       "there_be",
       "will_there",
-      "it",
-      "send"
+      "send",
+      "the_coming"
     ]
   },
   "coverage": {
     "unanswerable": {
-      "share_of_kind_with_a_top_word": 0.205,
-      "share_of_answerable_with_a_top_word": 0.075
+      "share_of_kind_with_a_top_word": 0.2,
+      "share_of_answerable_with_a_top_word": 0.077
     },
     "ambiguous": {
-      "share_of_kind_with_a_top_word": 0.381,
+      "share_of_kind_with_a_top_word": 0.399,
       "share_of_answerable_with_a_top_word": 0.021
     },
     "out_of_scope": {
-      "share_of_kind_with_a_top_word": 0.491,
+      "share_of_kind_with_a_top_word": 0.495,
       "share_of_answerable_with_a_top_word": 0.001
     }
   }

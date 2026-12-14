@@ -59,3 +59,18 @@ I changed only wording, never a gold query. Answerable templates (`data/generato
 **What would lower it further:** answerable twins that use the same words with a defined meaning, such as "the best advisor by client retention" or questions about scheduled future dates the data holds. Until then this stays a stated limitation: decline rates on my own questions overstate the skill, and the outside benchmarks are the honest measure.
 
 **One consequence for earlier results:** the step 3.3 "before" scores ran on the old wording. The 200-question subset keeps the same question ids, but their text changed, so those scores need a rerun (about $0.60 of credit) before they serve as the baseline for training.
+
+## Second round: twins and table-dependent ambiguity (2026-12-13)
+
+I added 2 more kinds of fix, again without changing any gold query, then rebuilt and reran the probe.
+
+- **Ambiguous questions that depend on the tables** (new subtype `ambiguous_column`, `data/generator/declines.py`): a plain question names an attribute that fits 2 columns, such as "What is the score of each game?" when the table has a home score and an away score. Only the schema shows the question is unclear.
+- **Answerable twins** (`data/generator/questions.py`): the vague and future words used with a defined meaning, such as "the 3 top-performing VC firms by AUM", "paid recently, on or after January 1, 2025", or "How many jobs will take place in 2025?" on a scheduled-date column.
+
+**Both work, but reach too few questions to matter.** Only 20 of the 480 designs have 2 columns a question could confuse, so a full build has about 20 `ambiguous_column` questions, 1.4% of ambiguous ones. The twins reach their target share of the questions they fit, but few questions fit: "best" and its kin appear in 0.1% of answerable questions, "will" in 0.07%, because only 5 kinds of planned-date column and a handful of clearly-good measures exist in the table templates. After the rebuild the probe gives unanswerable 0.74, ambiguous 0.995, out of scope 0.999, and 0.64 on ABISS: no real change.
+
+**The lesson:** the remaining shortcut lives in the table designs, not the sentence templates. Closing it means adding columns to `data/generator/templates/*.yaml`: paired columns (minimum and maximum, list and sale price, start and end dates), planned dates (due, expiry, renewal), and clearly-good measures (ratings, on-time rates). That changes every design and every question, so it is a bigger step than rewording.
+
+## A wording-only baseline (2026-12-13)
+
+`eval/wording_baseline.py` puts this probe in front of an untrained model: decline when the words say so, otherwise use the model's own SQL. The threshold is fit on half the dev topics and scored on the other half. On the full dev split at c = 1, the untrained 2B alone scores −20, declining everything 29, and the word-gated 2B 32. At c = 4 the gate declines almost everything and ties declining everything at 29. So a trained 2B must beat 32 at c = 1, not just 29, to show it learned more than word-spotting. Details and every size are in `baseline.md`. These numbers are provisional: the models answered the wording from before the rewording.

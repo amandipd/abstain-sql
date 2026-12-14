@@ -27,6 +27,7 @@ CPU_MODULES = [
     "eval.generate",
     "eval.grade",
     "eval.dev_subset",
+    "eval.wording_baseline",
     "infra.modal_app",
 ]
 
