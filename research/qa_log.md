@@ -461,3 +461,7 @@ Partly. I reworded answerable and decline templates without touching any gold qu
 ### Did answerable twins and table-dependent ambiguity close the wording gap? (2026-12-13)
 
 No, because the table designs lack the columns they need: only 20 of 480 designs have 2 confusable columns, and only a handful of planned-date columns and clearly-good measures exist, so each fix reaches about 1% of questions or less. The probe barely moved (unanswerable 0.74, ambiguous 0.995, out of scope 0.999). Closing the gap means adding paired columns, planned dates, and good measures to the table templates. The new wording-gated baseline sets the bar: an untrained 2B that declines when the words say so scores 32 at c = 1, against 29 for declining everything.
+
+### Did adding template columns close the wording gap? (2026-12-13)
+
+It solved the supply problem but not the shortcut. Schema-dependent ambiguous questions went from about 20 to 399 (31% of ambiguous ones), and all 9,600 gold queries still pass the judge. But the probe barely moved (unanswerable 0.71, ambiguous 0.99, out of scope 1.00; ABISS 0.65), because the new questions name a bare attribute ("the date of each ...") that answerable questions never do. After 3 rounds the lesson is that a template generator always gives each kind its own sentence frames, so a wording-only classifier will separate them; the paper reports it as a limitation and uses the word-gated baseline and the outside benchmarks as the real tests. The step 3.3 before-scores and the baseline need a rerun on the rebuilt questions.
