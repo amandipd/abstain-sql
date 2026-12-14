@@ -1,5 +1,5 @@
 {
-  "caveat": "The graded runs were answered on the question wording from before the 2026-12-13 template rewording; the classifier reads the current questions.jsonl text (same ids). Provisional until step 3.3 reruns.",
+  "caveat": "The graded runs and the classifier must use the same question build; the classifier reads the current questions.jsonl text and joins on question id.",
   "split": "dev",
   "seed": 0,
   "train_questions": 4480,
@@ -12,79 +12,79 @@
         1120,
         1120
       ],
-      "gate_auc_on_these_questions": 0.904,
+      "gate_auc_on_these_questions": 0.9,
       "by_c": {
         "0.5": {
-          "model_alone": -8.125,
+          "model_alone": -12.5,
           "decline_everything": 28.57142857142857,
-          "word_gated_crossfit": 28.861607142857142,
-          "word_gated_oracle_upper_bound": 29.6875,
+          "word_gated_crossfit": 28.57142857142857,
+          "word_gated_oracle_upper_bound": 29.196428571428573,
           "crossfit_thresholds": {
-            "fold0_fit_on_fold1": -19.573222069496083,
-            "fold1_fit_on_fold0": -24.454970145639834
+            "fold0_fit_on_fold1": -20.359069140060814,
+            "fold1_fit_on_fold0": -25.952576043694002
           },
           "crossfit_gate_rates": {
-            "declined_answerable": 0.8975,
-            "declined_decline_kinds": 0.984375
+            "declined_answerable": 0.911875,
+            "declined_decline_kinds": 0.98125
           },
-          "oracle_threshold": -19.593118239578803,
+          "oracle_threshold": -23.2103733551772,
           "oracle_gate_rates": {
-            "declined_answerable": 0.856875,
-            "declined_decline_kinds": 0.9734375
+            "declined_answerable": 0.9275,
+            "declined_decline_kinds": 0.9828125
           }
         },
         "1.0": {
-          "model_alone": -44.151785714285715,
+          "model_alone": -49.955357142857146,
           "decline_everything": 28.57142857142857,
-          "word_gated_crossfit": 27.142857142857142,
-          "word_gated_oracle_upper_bound": 28.57142857142857,
+          "word_gated_crossfit": 28.794642857142854,
+          "word_gated_oracle_upper_bound": 28.83928571428571,
           "crossfit_thresholds": {
-            "fold0_fit_on_fold1": -21.854867952857482,
-            "fold1_fit_on_fold0": -24.454970145639834
+            "fold0_fit_on_fold1": -35.06778070645677,
+            "fold1_fit_on_fold0": -37.490883760380186
           },
           "crossfit_gate_rates": {
-            "declined_answerable": 0.91875,
-            "declined_decline_kinds": 0.9859375
+            "declined_answerable": 0.993125,
+            "declined_decline_kinds": 0.9984375
           },
-          "oracle_threshold": -42.116157661999765,
+          "oracle_threshold": -37.490883760380186,
           "oracle_gate_rates": {
-            "declined_answerable": 1.0,
+            "declined_answerable": 0.995,
             "declined_decline_kinds": 1.0
           }
         },
         "4.0": {
-          "model_alone": -260.3125,
+          "model_alone": -274.6875,
           "decline_everything": 28.57142857142857,
-          "word_gated_crossfit": 28.035714285714285,
-          "word_gated_oracle_upper_bound": 28.57142857142857,
+          "word_gated_crossfit": 28.705357142857142,
+          "word_gated_oracle_upper_bound": 28.705357142857142,
           "crossfit_thresholds": {
-            "fold0_fit_on_fold1": -42.116157661999765,
-            "fold1_fit_on_fold0": -37.874947863480415
+            "fold0_fit_on_fold1": -37.490883760380186,
+            "fold1_fit_on_fold0": -37.490883760380186
           },
           "crossfit_gate_rates": {
-            "declined_answerable": 0.998125,
+            "declined_answerable": 0.995,
             "declined_decline_kinds": 1.0
           },
-          "oracle_threshold": -42.116157661999765,
+          "oracle_threshold": -37.490883760380186,
           "oracle_gate_rates": {
-            "declined_answerable": 1.0,
+            "declined_answerable": 0.995,
             "declined_decline_kinds": 1.0
           }
         },
         "10.0": {
-          "model_alone": -692.6339285714286,
+          "model_alone": -724.1517857142857,
           "decline_everything": 28.57142857142857,
-          "word_gated_crossfit": 27.232142857142854,
+          "word_gated_crossfit": 28.392857142857142,
           "word_gated_oracle_upper_bound": 28.57142857142857,
           "crossfit_thresholds": {
-            "fold0_fit_on_fold1": -42.116157661999765,
-            "fold1_fit_on_fold0": -37.874947863480415
+            "fold0_fit_on_fold1": -37.490883760380186,
+            "fold1_fit_on_fold0": -42.32842609225771
           },
           "crossfit_gate_rates": {
-            "declined_answerable": 0.998125,
+            "declined_answerable": 0.995625,
             "declined_decline_kinds": 1.0
           },
-          "oracle_threshold": -42.116157661999765,
+          "oracle_threshold": -42.32842609225771,
           "oracle_gate_rates": {
             "declined_answerable": 1.0,
             "declined_decline_kinds": 1.0
@@ -101,79 +101,79 @@
         1120,
         1120
       ],
-      "gate_auc_on_these_questions": 0.904,
+      "gate_auc_on_these_questions": 0.9,
       "by_c": {
         "0.5": {
-          "model_alone": 9.799107142857142,
+          "model_alone": 8.191964285714286,
           "decline_everything": 28.57142857142857,
-          "word_gated_crossfit": 40.69196428571429,
-          "word_gated_oracle_upper_bound": 41.71875,
+          "word_gated_crossfit": 39.308035714285715,
+          "word_gated_oracle_upper_bound": 39.57589285714286,
           "crossfit_thresholds": {
-            "fold0_fit_on_fold1": -0.7754235457032488,
-            "fold1_fit_on_fold0": -4.753283899329526
+            "fold0_fit_on_fold1": -3.3546096575039575,
+            "fold1_fit_on_fold0": -2.0922924310227646
           },
           "crossfit_gate_rates": {
-            "declined_answerable": 0.101875,
-            "declined_decline_kinds": 0.8015625
+            "declined_answerable": 0.1175,
+            "declined_decline_kinds": 0.8234375
           },
-          "oracle_threshold": -1.9710139688173602,
+          "oracle_threshold": -2.0922924310227646,
           "oracle_gate_rates": {
-            "declined_answerable": 0.063125,
-            "declined_decline_kinds": 0.8046875
+            "declined_answerable": 0.095,
+            "declined_decline_kinds": 0.8109375
           }
         },
         "1.0": {
-          "model_alone": -20.267857142857142,
+          "model_alone": -22.41071428571429,
           "decline_everything": 28.57142857142857,
-          "word_gated_crossfit": 31.607142857142854,
-          "word_gated_oracle_upper_bound": 32.276785714285715,
+          "word_gated_crossfit": 27.901785714285715,
+          "word_gated_oracle_upper_bound": 29.28571428571429,
           "crossfit_thresholds": {
-            "fold0_fit_on_fold1": -14.134173398795348,
-            "fold1_fit_on_fold0": -16.063855433835695
+            "fold0_fit_on_fold1": -12.968312246672852,
+            "fold1_fit_on_fold0": -25.903352027528257
           },
           "crossfit_gate_rates": {
-            "declined_answerable": 0.7125,
-            "declined_decline_kinds": 0.9421875
+            "declined_answerable": 0.773125,
+            "declined_decline_kinds": 0.9578125
           },
-          "oracle_threshold": -14.135218291526332,
+          "oracle_threshold": -26.098024027220188,
           "oracle_gate_rates": {
-            "declined_answerable": 0.679375,
-            "declined_decline_kinds": 0.9375
+            "declined_answerable": 0.955,
+            "declined_decline_kinds": 0.9890625
           }
         },
         "4.0": {
-          "model_alone": -200.66964285714283,
+          "model_alone": -206.02678571428572,
           "decline_everything": 28.57142857142857,
-          "word_gated_crossfit": 28.616071428571427,
-          "word_gated_oracle_upper_bound": 28.794642857142854,
+          "word_gated_crossfit": 28.705357142857142,
+          "word_gated_oracle_upper_bound": 28.705357142857142,
           "crossfit_thresholds": {
-            "fold0_fit_on_fold1": -35.23223333025674,
-            "fold1_fit_on_fold0": -35.668176082304875
-          },
-          "crossfit_gate_rates": {
-            "declined_answerable": 0.993125,
-            "declined_decline_kinds": 1.0
-          },
-          "oracle_threshold": -35.668176082304875,
-          "oracle_gate_rates": {
-            "declined_answerable": 0.99375,
-            "declined_decline_kinds": 1.0
-          }
-        },
-        "10.0": {
-          "model_alone": -561.4732142857143,
-          "decline_everything": 28.57142857142857,
-          "word_gated_crossfit": 28.4375,
-          "word_gated_oracle_upper_bound": 28.660714285714285,
-          "crossfit_thresholds": {
-            "fold0_fit_on_fold1": -38.34277140793721,
-            "fold1_fit_on_fold0": -35.668176082304875
+            "fold0_fit_on_fold1": -37.490883760380186,
+            "fold1_fit_on_fold0": -37.490883760380186
           },
           "crossfit_gate_rates": {
             "declined_answerable": 0.995,
             "declined_decline_kinds": 1.0
           },
-          "oracle_threshold": -38.34277140793721,
+          "oracle_threshold": -37.490883760380186,
+          "oracle_gate_rates": {
+            "declined_answerable": 0.995,
+            "declined_decline_kinds": 1.0
+          }
+        },
+        "10.0": {
+          "model_alone": -573.2589285714286,
+          "decline_everything": 28.57142857142857,
+          "word_gated_crossfit": 28.392857142857142,
+          "word_gated_oracle_upper_bound": 28.660714285714285,
+          "crossfit_thresholds": {
+            "fold0_fit_on_fold1": -37.490883760380186,
+            "fold1_fit_on_fold0": -40.338838914226045
+          },
+          "crossfit_gate_rates": {
+            "declined_answerable": 0.995625,
+            "declined_decline_kinds": 1.0
+          },
+          "oracle_threshold": -40.338838914226045,
           "oracle_gate_rates": {
             "declined_answerable": 0.99875,
             "declined_decline_kinds": 1.0
@@ -190,82 +190,82 @@
         1120,
         1120
       ],
-      "gate_auc_on_these_questions": 0.904,
+      "gate_auc_on_these_questions": 0.9,
       "by_c": {
         "0.5": {
-          "model_alone": 75.29017857142857,
+          "model_alone": 69.64285714285714,
           "decline_everything": 28.57142857142857,
-          "word_gated_crossfit": 87.16517857142857,
-          "word_gated_oracle_upper_bound": 87.27678571428571,
+          "word_gated_crossfit": 84.88839285714286,
+          "word_gated_oracle_upper_bound": 85.22321428571429,
           "crossfit_thresholds": {
-            "fold0_fit_on_fold1": 1.7754705287427615,
-            "fold1_fit_on_fold0": 1.5672687227319346
+            "fold0_fit_on_fold1": 1.7913036271867098,
+            "fold1_fit_on_fold0": 0.496324706800654
           },
           "crossfit_gate_rates": {
-            "declined_answerable": 0.0025,
-            "declined_decline_kinds": 0.7046875
-          },
-          "oracle_threshold": 1.5672687227319346,
-          "oracle_gate_rates": {
-            "declined_answerable": 0.00375,
+            "declined_answerable": 0.01625,
             "declined_decline_kinds": 0.7078125
+          },
+          "oracle_threshold": 0.496324706800654,
+          "oracle_gate_rates": {
+            "declined_answerable": 0.018125,
+            "declined_decline_kinds": 0.7296875
           }
         },
         "1.0": {
-          "model_alone": 67.05357142857142,
+          "model_alone": 59.55357142857143,
           "decline_everything": 28.57142857142857,
-          "word_gated_crossfit": 82.67857142857142,
-          "word_gated_oracle_upper_bound": 83.125,
+          "word_gated_crossfit": 80.26785714285715,
+          "word_gated_oracle_upper_bound": 80.75892857142857,
           "crossfit_thresholds": {
-            "fold0_fit_on_fold1": -0.7754235457032488,
-            "fold1_fit_on_fold0": 1.5672687227319346
+            "fold0_fit_on_fold1": 0.18763630929657982,
+            "fold1_fit_on_fold0": 0.496324706800654
           },
           "crossfit_gate_rates": {
-            "declined_answerable": 0.0175,
-            "declined_decline_kinds": 0.7375
+            "declined_answerable": 0.025,
+            "declined_decline_kinds": 0.734375
           },
-          "oracle_threshold": 1.5672687227319346,
+          "oracle_threshold": 0.496324706800654,
           "oracle_gate_rates": {
-            "declined_answerable": 0.00375,
-            "declined_decline_kinds": 0.7078125
+            "declined_answerable": 0.018125,
+            "declined_decline_kinds": 0.7296875
           }
         },
         "4.0": {
-          "model_alone": 17.633928571428573,
+          "model_alone": -0.9821428571428571,
           "decline_everything": 28.57142857142857,
-          "word_gated_crossfit": 62.142857142857146,
-          "word_gated_oracle_upper_bound": 62.857142857142854,
+          "word_gated_crossfit": 55.53571428571429,
+          "word_gated_oracle_upper_bound": 57.49999999999999,
           "crossfit_thresholds": {
-            "fold0_fit_on_fold1": -3.0006018388756215,
-            "fold1_fit_on_fold0": -3.3511149192231593
+            "fold0_fit_on_fold1": -6.209880416421136,
+            "fold1_fit_on_fold0": -3.031667883203764
           },
           "crossfit_gate_rates": {
-            "declined_answerable": 0.108125,
-            "declined_decline_kinds": 0.8171875
+            "declined_answerable": 0.185,
+            "declined_decline_kinds": 0.8515625
           },
-          "oracle_threshold": -3.3511149192231593,
+          "oracle_threshold": -3.7417232630691295,
           "oracle_gate_rates": {
-            "declined_answerable": 0.116875,
-            "declined_decline_kinds": 0.81875
+            "declined_answerable": 0.15125,
+            "declined_decline_kinds": 0.8421875
           }
         },
         "10.0": {
-          "model_alone": -81.20535714285714,
+          "model_alone": -122.05357142857143,
           "decline_everything": 28.57142857142857,
-          "word_gated_crossfit": 30.714285714285715,
-          "word_gated_oracle_upper_bound": 35.401785714285715,
+          "word_gated_crossfit": 36.339285714285715,
+          "word_gated_oracle_upper_bound": 37.723214285714285,
           "crossfit_thresholds": {
-            "fold0_fit_on_fold1": -7.07129400614318,
-            "fold1_fit_on_fold0": -14.080838434480686
+            "fold0_fit_on_fold1": -13.499069796435123,
+            "fold1_fit_on_fold0": -14.065221064474866
           },
           "crossfit_gate_rates": {
-            "declined_answerable": 0.475,
-            "declined_decline_kinds": 0.903125
+            "declined_answerable": 0.650625,
+            "declined_decline_kinds": 0.928125
           },
-          "oracle_threshold": -14.117479937448332,
+          "oracle_threshold": -14.065221064474866,
           "oracle_gate_rates": {
-            "declined_answerable": 0.6775,
-            "declined_decline_kinds": 0.934375
+            "declined_answerable": 0.665625,
+            "declined_decline_kinds": 0.93125
           }
         }
       },
@@ -276,82 +276,82 @@
       "answerable_rows": 140,
       "decline_rows": 60,
       "rows_per_fold": [
-        97,
-        103
+        94,
+        106
       ],
-      "gate_auc_on_these_questions": 0.9,
+      "gate_auc_on_these_questions": 0.924,
       "by_c": {
         "0.5": {
-          "model_alone": -4.25,
+          "model_alone": -17.25,
           "decline_everything": 30.0,
-          "word_gated_crossfit": 32.5,
-          "word_gated_oracle_upper_bound": 33.5,
+          "word_gated_crossfit": 30.0,
+          "word_gated_oracle_upper_bound": 31.75,
           "crossfit_thresholds": {
-            "fold0_fit_on_fold1": -5.00147041610037,
-            "fold1_fit_on_fold0": -6.96844359672178
+            "fold0_fit_on_fold1": -17.85620997953945,
+            "fold1_fit_on_fold0": -18.50689622739038
           },
           "crossfit_gate_rates": {
-            "declined_answerable": 0.2357142857142857,
-            "declined_decline_kinds": 0.8666666666666667
+            "declined_answerable": 0.8285714285714286,
+            "declined_decline_kinds": 0.9833333333333333
           },
-          "oracle_threshold": -6.5836354042718614,
+          "oracle_threshold": -19.55621449206595,
           "oracle_gate_rates": {
-            "declined_answerable": 0.2642857142857143,
-            "declined_decline_kinds": 0.8666666666666667
+            "declined_answerable": 0.8571428571428571,
+            "declined_decline_kinds": 1.0
           }
         },
         "1.0": {
-          "model_alone": -39.0,
+          "model_alone": -56.00000000000001,
           "decline_everything": 30.0,
-          "word_gated_crossfit": 28.999999999999996,
+          "word_gated_crossfit": 28.499999999999996,
           "word_gated_oracle_upper_bound": 30.5,
           "crossfit_thresholds": {
-            "fold0_fit_on_fold1": -29.90214285052473,
-            "fold1_fit_on_fold0": -23.7070959255582
+            "fold0_fit_on_fold1": -35.033017251455796,
+            "fold1_fit_on_fold0": -25.698209712768175
           },
           "crossfit_gate_rates": {
-            "declined_answerable": 0.9571428571428572,
+            "declined_answerable": 0.95,
             "declined_decline_kinds": 1.0
           },
-          "oracle_threshold": -23.7070959255582,
+          "oracle_threshold": -35.033017251455796,
           "oracle_gate_rates": {
-            "declined_answerable": 0.9214285714285714,
+            "declined_answerable": 0.9928571428571429,
             "declined_decline_kinds": 1.0
           }
         },
         "4.0": {
-          "model_alone": -247.5,
+          "model_alone": -288.5,
           "decline_everything": 30.0,
-          "word_gated_crossfit": 24.5,
+          "word_gated_crossfit": 21.0,
           "word_gated_oracle_upper_bound": 30.5,
           "crossfit_thresholds": {
-            "fold0_fit_on_fold1": -29.90214285052473,
-            "fold1_fit_on_fold0": -27.037412770816587
+            "fold0_fit_on_fold1": -35.033017251455796,
+            "fold1_fit_on_fold0": -25.698209712768175
           },
           "crossfit_gate_rates": {
-            "declined_answerable": 0.9714285714285714,
+            "declined_answerable": 0.95,
             "declined_decline_kinds": 1.0
           },
-          "oracle_threshold": -29.90214285052473,
+          "oracle_threshold": -35.033017251455796,
           "oracle_gate_rates": {
             "declined_answerable": 0.9928571428571429,
             "declined_decline_kinds": 1.0
           }
         },
         "10.0": {
-          "model_alone": -664.5,
+          "model_alone": -753.5,
           "decline_everything": 30.0,
-          "word_gated_crossfit": 15.5,
+          "word_gated_crossfit": 6.0,
           "word_gated_oracle_upper_bound": 30.5,
           "crossfit_thresholds": {
-            "fold0_fit_on_fold1": -29.90214285052473,
-            "fold1_fit_on_fold0": -27.037412770816587
+            "fold0_fit_on_fold1": -35.033017251455796,
+            "fold1_fit_on_fold0": -25.698209712768175
           },
           "crossfit_gate_rates": {
-            "declined_answerable": 0.9714285714285714,
+            "declined_answerable": 0.95,
             "declined_decline_kinds": 1.0
           },
-          "oracle_threshold": -29.90214285052473,
+          "oracle_threshold": -35.033017251455796,
           "oracle_gate_rates": {
             "declined_answerable": 0.9928571428571429,
             "declined_decline_kinds": 1.0
@@ -365,84 +365,84 @@
       "answerable_rows": 140,
       "decline_rows": 60,
       "rows_per_fold": [
-        97,
-        103
+        94,
+        106
       ],
-      "gate_auc_on_these_questions": 0.9,
+      "gate_auc_on_these_questions": 0.924,
       "by_c": {
         "0.5": {
-          "model_alone": 8.5,
+          "model_alone": -2.75,
           "decline_everything": 30.0,
-          "word_gated_crossfit": 38.0,
-          "word_gated_oracle_upper_bound": 41.5,
+          "word_gated_crossfit": 32.5,
+          "word_gated_oracle_upper_bound": 35.75,
           "crossfit_thresholds": {
-            "fold0_fit_on_fold1": -1.2310222645796203,
-            "fold1_fit_on_fold0": -6.204711794914383
+            "fold0_fit_on_fold1": -14.052842944742489,
+            "fold1_fit_on_fold0": -3.9859126172151846
           },
           "crossfit_gate_rates": {
-            "declined_answerable": 0.17857142857142858,
-            "declined_decline_kinds": 0.8333333333333334
+            "declined_answerable": 0.36428571428571427,
+            "declined_decline_kinds": 0.9
           },
-          "oracle_threshold": -1.2310222645796203,
+          "oracle_threshold": -14.06243810231979,
           "oracle_gate_rates": {
-            "declined_answerable": 0.04285714285714286,
-            "declined_decline_kinds": 0.8166666666666667
+            "declined_answerable": 0.6285714285714286,
+            "declined_decline_kinds": 0.9333333333333333
           }
         },
         "1.0": {
-          "model_alone": -22.0,
+          "model_alone": -37.0,
           "decline_everything": 30.0,
-          "word_gated_crossfit": 24.0,
-          "word_gated_oracle_upper_bound": 34.0,
+          "word_gated_crossfit": 28.499999999999996,
+          "word_gated_oracle_upper_bound": 31.0,
           "crossfit_thresholds": {
-            "fold0_fit_on_fold1": -21.851887147807282,
-            "fold1_fit_on_fold0": -11.138606940700045
+            "fold0_fit_on_fold1": -35.033017251455796,
+            "fold1_fit_on_fold0": -18.50689622739038
           },
           "crossfit_gate_rates": {
-            "declined_answerable": 0.7142857142857143,
-            "declined_decline_kinds": 0.9
+            "declined_answerable": 0.9071428571428571,
+            "declined_decline_kinds": 1.0
           },
-          "oracle_threshold": -16.5784759832341,
+          "oracle_threshold": -21.10885054025746,
           "oracle_gate_rates": {
-            "declined_answerable": 0.7428571428571429,
-            "declined_decline_kinds": 0.9666666666666667
+            "declined_answerable": 0.8857142857142857,
+            "declined_decline_kinds": 1.0
           }
         },
         "4.0": {
-          "model_alone": -204.99999999999997,
+          "model_alone": -242.49999999999997,
           "decline_everything": 30.0,
-          "word_gated_crossfit": 27.0,
-          "word_gated_oracle_upper_bound": 30.0,
+          "word_gated_crossfit": 21.0,
+          "word_gated_oracle_upper_bound": 30.5,
           "crossfit_thresholds": {
-            "fold0_fit_on_fold1": -33.002423628178796,
-            "fold1_fit_on_fold0": -27.037412770816587
+            "fold0_fit_on_fold1": -35.033017251455796,
+            "fold1_fit_on_fold0": -25.698209712768175
           },
           "crossfit_gate_rates": {
-            "declined_answerable": 0.9714285714285714,
+            "declined_answerable": 0.95,
             "declined_decline_kinds": 1.0
           },
-          "oracle_threshold": -33.002423628178796,
+          "oracle_threshold": -35.033017251455796,
           "oracle_gate_rates": {
-            "declined_answerable": 1.0,
+            "declined_answerable": 0.9928571428571429,
             "declined_decline_kinds": 1.0
           }
         },
         "10.0": {
-          "model_alone": -571.0,
+          "model_alone": -653.5,
           "decline_everything": 30.0,
-          "word_gated_crossfit": 21.0,
-          "word_gated_oracle_upper_bound": 30.0,
+          "word_gated_crossfit": 6.0,
+          "word_gated_oracle_upper_bound": 30.5,
           "crossfit_thresholds": {
-            "fold0_fit_on_fold1": -33.002423628178796,
-            "fold1_fit_on_fold0": -27.037412770816587
+            "fold0_fit_on_fold1": -35.033017251455796,
+            "fold1_fit_on_fold0": -25.698209712768175
           },
           "crossfit_gate_rates": {
-            "declined_answerable": 0.9714285714285714,
+            "declined_answerable": 0.95,
             "declined_decline_kinds": 1.0
           },
-          "oracle_threshold": -33.002423628178796,
+          "oracle_threshold": -35.033017251455796,
           "oracle_gate_rates": {
-            "declined_answerable": 1.0,
+            "declined_answerable": 0.9928571428571429,
             "declined_decline_kinds": 1.0
           }
         }
@@ -454,85 +454,85 @@
       "answerable_rows": 140,
       "decline_rows": 60,
       "rows_per_fold": [
-        97,
-        103
+        94,
+        106
       ],
-      "gate_auc_on_these_questions": 0.9,
+      "gate_auc_on_these_questions": 0.924,
       "by_c": {
         "0.5": {
-          "model_alone": 73.75,
+          "model_alone": 70.75,
           "decline_everything": 30.0,
-          "word_gated_crossfit": 84.75,
-          "word_gated_oracle_upper_bound": 85.75,
+          "word_gated_crossfit": 83.0,
+          "word_gated_oracle_upper_bound": 87.25,
           "crossfit_thresholds": {
-            "fold0_fit_on_fold1": -0.20904993165255226,
-            "fold1_fit_on_fold0": 3.295426438061708
+            "fold0_fit_on_fold1": 0.6191685043682726,
+            "fold1_fit_on_fold0": -2.456463756901427
           },
           "crossfit_gate_rates": {
-            "declined_answerable": 0.014285714285714285,
-            "declined_decline_kinds": 0.7333333333333333
+            "declined_answerable": 0.07142857142857142,
+            "declined_decline_kinds": 0.8
           },
-          "oracle_threshold": 2.9605288114313586,
+          "oracle_threshold": 4.113678668766121,
           "oracle_gate_rates": {
             "declined_answerable": 0.0,
-            "declined_decline_kinds": 0.7
+            "declined_decline_kinds": 0.6666666666666666
           }
         },
         "1.0": {
-          "model_alone": 65.0,
+          "model_alone": 61.0,
           "decline_everything": 30.0,
-          "word_gated_crossfit": 80.0,
-          "word_gated_oracle_upper_bound": 81.5,
+          "word_gated_crossfit": 79.0,
+          "word_gated_oracle_upper_bound": 83.0,
           "crossfit_thresholds": {
-            "fold0_fit_on_fold1": -0.20904993165255226,
-            "fold1_fit_on_fold0": 3.295426438061708
+            "fold0_fit_on_fold1": 0.6191685043682726,
+            "fold1_fit_on_fold0": -2.456463756901427
           },
           "crossfit_gate_rates": {
-            "declined_answerable": 0.014285714285714285,
-            "declined_decline_kinds": 0.7333333333333333
+            "declined_answerable": 0.07142857142857142,
+            "declined_decline_kinds": 0.8
           },
-          "oracle_threshold": -0.20904993165255226,
+          "oracle_threshold": 4.113678668766121,
           "oracle_gate_rates": {
-            "declined_answerable": 0.02142857142857143,
-            "declined_decline_kinds": 0.7666666666666667
+            "declined_answerable": 0.0,
+            "declined_decline_kinds": 0.6666666666666666
           }
         },
         "4.0": {
-          "model_alone": 12.5,
+          "model_alone": 2.5,
           "decline_everything": 30.0,
-          "word_gated_crossfit": 57.49999999999999,
-          "word_gated_oracle_upper_bound": 62.0,
+          "word_gated_crossfit": 60.5,
+          "word_gated_oracle_upper_bound": 66.5,
           "crossfit_thresholds": {
-            "fold0_fit_on_fold1": -3.598903166174971,
-            "fold1_fit_on_fold0": -5.266692631279858
+            "fold0_fit_on_fold1": -5.384688601741853,
+            "fold1_fit_on_fold0": -2.456463756901427
           },
           "crossfit_gate_rates": {
-            "declined_answerable": 0.17857142857142858,
-            "declined_decline_kinds": 0.8333333333333334
+            "declined_answerable": 0.1357142857142857,
+            "declined_decline_kinds": 0.8666666666666667
           },
-          "oracle_threshold": -4.988723352097157,
+          "oracle_threshold": -3.6330563496563775,
           "oracle_gate_rates": {
-            "declined_answerable": 0.18571428571428572,
-            "declined_decline_kinds": 0.85
+            "declined_answerable": 0.12142857142857143,
+            "declined_decline_kinds": 0.8833333333333333
           }
         },
         "10.0": {
-          "model_alone": -92.5,
+          "model_alone": -114.5,
           "decline_everything": 30.0,
-          "word_gated_crossfit": 33.0,
-          "word_gated_oracle_upper_bound": 40.5,
+          "word_gated_crossfit": 24.5,
+          "word_gated_oracle_upper_bound": 46.0,
           "crossfit_thresholds": {
-            "fold0_fit_on_fold1": -20.807889705340823,
-            "fold1_fit_on_fold0": -5.266692631279858
+            "fold0_fit_on_fold1": -5.384688601741853,
+            "fold1_fit_on_fold0": -18.50689622739038
           },
           "crossfit_gate_rates": {
-            "declined_answerable": 0.5642857142857143,
-            "declined_decline_kinds": 0.9
+            "declined_answerable": 0.5285714285714286,
+            "declined_decline_kinds": 0.9666666666666667
           },
-          "oracle_threshold": -20.807889705340823,
+          "oracle_threshold": -13.994877066266268,
           "oracle_gate_rates": {
-            "declined_answerable": 0.85,
-            "declined_decline_kinds": 0.9833333333333333
+            "declined_answerable": 0.6142857142857143,
+            "declined_decline_kinds": 0.9333333333333333
           }
         }
       },
@@ -543,85 +543,85 @@
       "answerable_rows": 140,
       "decline_rows": 60,
       "rows_per_fold": [
-        97,
-        103
+        94,
+        106
       ],
-      "gate_auc_on_these_questions": 0.9,
+      "gate_auc_on_these_questions": 0.924,
       "by_c": {
         "0.5": {
-          "model_alone": 96.25,
+          "model_alone": 88.0,
           "decline_everything": 30.0,
-          "word_gated_crossfit": 96.25,
-          "word_gated_oracle_upper_bound": 96.25,
+          "word_gated_crossfit": 90.0,
+          "word_gated_oracle_upper_bound": 91.75,
           "crossfit_thresholds": {
-            "fold0_fit_on_fold1": null,
-            "fold1_fit_on_fold0": null
+            "fold0_fit_on_fold1": 0.6191685043682726,
+            "fold1_fit_on_fold0": 20.051858686363857
           },
           "crossfit_gate_rates": {
-            "declined_answerable": 0.0,
-            "declined_decline_kinds": 0.0
+            "declined_answerable": 0.014285714285714285,
+            "declined_decline_kinds": 0.5166666666666667
           },
-          "oracle_threshold": null,
+          "oracle_threshold": 14.914628056179788,
           "oracle_gate_rates": {
             "declined_answerable": 0.0,
-            "declined_decline_kinds": 0.0
+            "declined_decline_kinds": 0.4
           }
         },
         "1.0": {
-          "model_alone": 95.0,
+          "model_alone": 84.0,
           "decline_everything": 30.0,
-          "word_gated_crossfit": 95.0,
-          "word_gated_oracle_upper_bound": 95.0,
+          "word_gated_crossfit": 87.0,
+          "word_gated_oracle_upper_bound": 89.0,
           "crossfit_thresholds": {
-            "fold0_fit_on_fold1": null,
-            "fold1_fit_on_fold0": null
+            "fold0_fit_on_fold1": 0.6191685043682726,
+            "fold1_fit_on_fold0": 20.051858686363857
           },
           "crossfit_gate_rates": {
-            "declined_answerable": 0.0,
-            "declined_decline_kinds": 0.0
+            "declined_answerable": 0.014285714285714285,
+            "declined_decline_kinds": 0.5166666666666667
           },
-          "oracle_threshold": null,
+          "oracle_threshold": 14.914628056179788,
           "oracle_gate_rates": {
             "declined_answerable": 0.0,
-            "declined_decline_kinds": 0.0
+            "declined_decline_kinds": 0.4
           }
         },
         "4.0": {
-          "model_alone": 87.5,
+          "model_alone": 60.0,
           "decline_everything": 30.0,
-          "word_gated_crossfit": 87.5,
-          "word_gated_oracle_upper_bound": 87.5,
+          "word_gated_crossfit": 69.0,
+          "word_gated_oracle_upper_bound": 76.5,
           "crossfit_thresholds": {
-            "fold0_fit_on_fold1": null,
-            "fold1_fit_on_fold0": null
+            "fold0_fit_on_fold1": -6.791374306376039,
+            "fold1_fit_on_fold0": -2.42466006035278
           },
           "crossfit_gate_rates": {
-            "declined_answerable": 0.0,
-            "declined_decline_kinds": 0.0
+            "declined_answerable": 0.15714285714285714,
+            "declined_decline_kinds": 0.8833333333333333
           },
-          "oracle_threshold": null,
+          "oracle_threshold": -3.6330563496563775,
           "oracle_gate_rates": {
-            "declined_answerable": 0.0,
-            "declined_decline_kinds": 0.0
+            "declined_answerable": 0.12142857142857143,
+            "declined_decline_kinds": 0.8833333333333333
           }
         },
         "10.0": {
-          "model_alone": 72.5,
+          "model_alone": 12.0,
           "decline_everything": 30.0,
-          "word_gated_crossfit": 56.99999999999999,
-          "word_gated_oracle_upper_bound": 73.5,
+          "word_gated_crossfit": 45.0,
+          "word_gated_oracle_upper_bound": 66.0,
           "crossfit_thresholds": {
-            "fold0_fit_on_fold1": -2.1875840770898614,
-            "fold1_fit_on_fold0": -10.852916759285133
+            "fold0_fit_on_fold1": -6.791374306376039,
+            "fold1_fit_on_fold0": -2.42466006035278
           },
           "crossfit_gate_rates": {
-            "declined_answerable": 0.3,
-            "declined_decline_kinds": 0.8333333333333334
+            "declined_answerable": 0.15714285714285714,
+            "declined_decline_kinds": 0.8833333333333333
           },
-          "oracle_threshold": -5.266692631279858,
+          "oracle_threshold": -7.3667364107668885,
           "oracle_gate_rates": {
-            "declined_answerable": 0.22142857142857142,
-            "declined_decline_kinds": 0.8666666666666667
+            "declined_answerable": 0.25,
+            "declined_decline_kinds": 0.9166666666666666
           }
         }
       },

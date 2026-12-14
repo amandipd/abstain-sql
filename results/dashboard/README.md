@@ -1,6 +1,6 @@
 # Results dashboard: untrained Qwen3.5 on SQL
 
-This folder holds the data and page behind the dashboard "Untrained Qwen3.5 SQL results". It covers every Modal run of steps 3.2 and 3.3: 16 runs of the untrained 0.8B, 2B, 4B, and 9B models on 3 question sets, graded by `eval/grade.py`.
+This folder holds the data and page behind the dashboard "Untrained Qwen3.5 SQL results". It covers every Modal run of steps 3.2 and 3.3: 16 runs of the untrained 0.8B, 2B, 4B, and 9B models on 3 question sets, graded by `eval/grade.py`. The step 3.3 runs (200 and 2,240 questions) are the 2026-12-14 reruns on the rebuilt questions; the 50-question test drive of step 3.2 ran on the questions from before the rebuild and stays as a record.
 
 | File | What it holds |
 |---|---|

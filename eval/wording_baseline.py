@@ -16,9 +16,9 @@ maximizes RS(c) on one half and apply it to the other, then swap; no question is
 fit on its own half. I also report the oracle threshold, fit on all evaluation questions at once: an
 upper bound, not a fair baseline.
 
-Caveat: the graded runs were answered on the question wording from before the template rewording of
-2026-12-13, while the classifier reads the current data/instances/questions.jsonl. The ids are the same,
-so the join works, but the numbers are provisional until step 3.3 reruns on the new wording.
+The graded runs must come from the same question build as data/instances/questions.jsonl: the classifier
+reads the current question text and joins it to the graded rows by id, so a rebuild means rerunning the
+model before rerunning this baseline.
 
 Run from the repo root (seconds):
 
@@ -43,8 +43,8 @@ from experiments.wording_tells.probe import DECLINE_KINDS, NaiveBayes, auc
 C_VALUES = (0.5, 1.0, 4.0, 10.0)
 SEED = 0
 CAVEAT = (
-    "The graded runs were answered on the question wording from before the 2026-12-13 template rewording; "
-    "the classifier reads the current questions.jsonl text (same ids). Provisional until step 3.3 reruns."
+    "The graded runs and the classifier must use the same question build; the classifier reads the current "
+    "questions.jsonl text and joins on question id."
 )
 
 

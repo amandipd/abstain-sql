@@ -151,11 +151,11 @@ So frontier models appear only as baselines (section 11.1), never as the trained
 
 **Rejected.** Unsloth: its own [guide](https://unsloth.ai/docs/basics/reinforcement-learning-rl-guide) says to turn off its built-in vLLM for Qwen3.5, which removes its main speed advantage. The `verifiers` library: its training API was replaced twice in one year, and its Qwen3.5 support is unverified.
 
-**Why.** TRL accepts async reward functions, so one slow SQL query cannot stall a whole group of answers. LoRA cuts memory and cost. I pinned TRL 1.17.1, vLLM 0.32.0, torch 2.13.0, transformers 5.19.0, and PEFT 0.21.2 in one lock file, so the laptop and the GPU run identical code; vLLM 0.32.0 is the newest release TRL 1.17.1 accepts.
+**Why.** TRL accepts async reward functions, so one slow SQL query cannot stall a whole group of answers. LoRA cuts memory and cost. I pinned TRL 1.19.0, vLLM 0.32.0, torch 2.13.0, transformers 5.19.0, and PEFT 0.22.0 in one lock file, so the laptop and the GPU run identical code. The first pins (2026-11-04) were TRL 1.17.1 and PEFT 0.21.2; I moved both up on 2026-12-14 for the fix below.
 
 **2 library bugs to fix before any training** (2026-12-13; [open-weight report](../reports/Open%20weight%20frontier%20models.md)):
 
-- **TRL 1.17.1 slowly shifts the frozen weights.** At every copy of the model into vLLM, it merges the LoRA add-on into the base weights and un-merges it again, and that round trip drifts the weights that should stay frozen (TRL issue #7423). TRL 1.19.0 fixed it by merging into a separate copy ([PR #8269](https://github.com/huggingface/trl/pull/8269)). I upgrade to TRL 1.19.x and PEFT 0.22.
+- **TRL 1.17.1 slowly shifts the frozen weights.** At every copy of the model into vLLM, it merges the LoRA add-on into the base weights and un-merges it again, and that round trip drifts the weights that should stay frozen (TRL issue #7423). TRL 1.19.0 fixed it by merging into a separate copy ([PR #8269](https://github.com/huggingface/trl/pull/8269)). I upgraded to TRL 1.19.0 and PEFT 0.22.0 on 2026-12-14.
 - **vLLM 0.32.0 silently ignores LoRA add-ons on dense Qwen3.5 models** ([issue #49354](https://github.com/vllm-project/vllm/issues/49354), fixed after 0.32.1rc0), so a trained model would answer exactly like the untrained one. Until I upgrade vLLM, and only if the new TRL accepts it, I merge the add-on into the model before every evaluation.
 
 The upgrade must keep every pin compatible with every other, so I recheck the lock file and rerun CI after it.

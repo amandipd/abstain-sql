@@ -122,13 +122,13 @@ Newest entries sit near the top. A decision from the plan's table keeps its ID i
 - **Why:** TRL merges the adapter into the weights to hand them to vLLM during training, then takes it out again; TRL issue #7423 shows this round trip drifts the frozen weights, the ones training should leave alone. vLLM 0.32.0 silently ignores LoRA adapters on dense Qwen3.5 models (issue #49354, fixed after 0.32.1rc0), so it would score the untrained model while I report it as trained, with no error to warn me.
 - **Rejected:** staying on the 2026-11-04 pins, which carry both bugs.
 - **Cost:** a new lock file, and a check that the new pins still fit together: the vLLM range TRL accepts, torch, and transformers.
-- **Status:** to apply in Phase 4, before any training. `pyproject.toml` still pins TRL 1.17.1, PEFT 0.21.2, and vLLM 0.32.0.
+- **Status:** half applied on 2026-12-14. `pyproject.toml` now pins TRL 1.19.0 and PEFT 0.22.0; the lock resolves with vLLM 0.32.0, torch 2.13.0, and transformers 5.19.0 unchanged, since TRL 1.19.0 accepts vLLM from 0.23 up to 0.35. Both import on the laptop. The merge-before-evaluation step is still to build. vLLM 0.33.0 and 0.34.0 now exist inside TRL's range; moving to one would change the engine the "before" scores ran on, so I keep 0.32.0 and merge instead.
 
 ### Exact versions for the training stack (2026-11-04)
 
 - **Choice:** TRL 1.17.1, vLLM 0.32.0, torch 2.13.0, transformers 5.19.0, PEFT 0.21.2, with every other package pinned in `uv.lock`.
 - **Why:** vLLM 0.32.0 is the newest release TRL 1.17.1 accepts, and it fixes torch and caps transformers. One lock for the laptop and the GPU keeps runs comparable.
-- **Superseded in part (2026-12-13):** TRL and PEFT move up before any training; see "Library fixes before training" above.
+- **Superseded in part (2026-12-14):** TRL is now 1.19.0 and PEFT 0.22.0; see "Library fixes before training" above.
 
 ### Set the thinking switch explicitly (2026-11-04)
 
@@ -191,6 +191,7 @@ Newest entries sit near the top. A decision from the plan's table keeps its ID i
 - **Cost:** the test drives cost little; the 9B needs a 48 GB card (an L40S, about $1.99 an hour at Modal's list price) because its weights alone take about 20 GB. The 6 extra training runs cost about $35 at the plan's central estimate, scaled by model size, and up to about $70 if runs are twice as slow; the user agreed to raise the budget for this. The smoke test (step 5.4) replaces these estimates.
 - **Revisit:** at step 5.4, with measured cost; and after gate G3, before any extra-size training.
 - **Changed (2026-12-13):** the 9B is now an untrained reference only; I train the 0.8B, 2B, and 4B. The step 3.2 test drive put the 9B near the ceiling of the current data: it got 94% of answerable questions right and declined 100% of the questions it should decline, so training it would show little, and its L40S runs were the costliest on the ladder, about $22 of the $35 estimate above. The 0.8B and 4B now go through the hill-climbing rounds at 1 seed each, in place of the 2 fixed runs above (see "Research question" at the top of this list).
+- **New evidence (2026-12-14), not yet acted on:** on the rebuilt questions the 9B is no longer at the ceiling. On the 200-question subset it declines 87% of the questions it should, down from 98%, and 70% of vague ones, down from 100%; its reliability is 84 at c = 1 and 12 at c = 10, down from 95 and 73 (`results/before_scores.md`). Training it would now show something, at the L40S cost above. The choice stays as written until I revisit it at step 5.4.
 
 ### Splits: whole topics, energy held out (2026-12-11)
 

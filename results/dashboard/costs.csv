@@ -4,3 +4,5 @@ date,step,gpu,cost_usd
 2026-12-12,"2B thinking on, 4,096-token cap (50)",L4,0.08
 2026-12-13,"Balanced 200, 4 sizes",L4 and L40S,0.25
 2026-12-13,"Full practice set, 3 sizes (2,240)",L4,0.33
+2026-12-14,"Balanced 200 rerun, rebuilt questions",L4 and L40S,0.28
+2026-12-14,"Full practice set rerun, rebuilt questions (2,240)",L4,0.34

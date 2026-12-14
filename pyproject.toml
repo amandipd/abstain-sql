@@ -16,11 +16,11 @@ dependencies = [
 # The cloud GPU image installs this extra. The laptop installs it only for the
 # CPU dry run in plan step 4.7; vLLM ships Linux wheels only, so it is skipped there.
 train = [
-    "trl==1.17.1",                            # newest release, 2026-10-30
-    "vllm==0.32.0; sys_platform == 'linux'",  # newest vLLM that TRL 1.17.1 accepts (<0.33)
+    "trl==1.19.0",                            # fixes the LoRA merge/unmerge drift in 1.17.1 (TRL issue 7423)
+    "vllm==0.32.0; sys_platform == 'linux'",  # TRL 1.19.0 accepts vLLM >=0.23,<0.35
     "torch==2.13.0",                          # vLLM 0.32.0 requires exactly this
     "transformers==5.19.0",                   # newest under vLLM 0.32.0's cap of <5.20
-    "peft==0.21.2",
+    "peft==0.22.0",                           # paired with TRL 1.19.0
     "accelerate==1.15.0",
     "datasets==5.1.0",
 ]

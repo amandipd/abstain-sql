@@ -58,7 +58,7 @@ I changed only wording, never a gold query. Answerable templates (`data/generato
 
 **What would lower it further:** answerable twins that use the same words with a defined meaning, such as "the best advisor by client retention" or questions about scheduled future dates the data holds. Until then this stays a stated limitation: decline rates on my own questions overstate the skill, and the outside benchmarks are the honest measure.
 
-**One consequence for earlier results:** the step 3.3 "before" scores ran on the old wording. The 200-question subset keeps the same question ids, but their text changed, so those scores need a rerun (about $0.60 of credit) before they serve as the baseline for training.
+**One consequence for earlier results:** the step 3.3 "before" scores ran on the old wording. The 200-question subset keeps the same question ids, but their text changed, so those scores needed a rerun. I reran them on 2026-12-14 for about $0.62 of credit; `results/before_scores.md` has the new numbers.
 
 ## Second round: twins and table-dependent ambiguity (2026-12-13)
 
