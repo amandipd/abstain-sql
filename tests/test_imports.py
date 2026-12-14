@@ -26,6 +26,7 @@ CPU_MODULES = [
     "eval.local_gguf",
     "eval.generate",
     "eval.grade",
+    "eval.dev_subset",
     "infra.modal_app",
 ]
 

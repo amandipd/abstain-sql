@@ -1,0 +1,6 @@
+date,step,gpu,cost_usd
+2026-12-11,Failed or stopped test-drive attempts,L4,0.25
+2026-12-12,"Test drive, 4 sizes, thinking on and off (50)",L4 and L40S,0.72
+2026-12-12,"2B thinking on, 4,096-token cap (50)",L4,0.08
+2026-12-13,"Balanced 200, 4 sizes",L4 and L40S,0.25
+2026-12-13,"Full practice set, 3 sizes (2,240)",L4,0.33

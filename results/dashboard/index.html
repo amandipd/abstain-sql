@@ -1,0 +1,435 @@
+<meta name='dash-one-writer'>
+<meta name='dash-form' content='dashboard'>
+<style>
+.qd { font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.qd h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-sm); }
+.qd h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.qd .lede { font-size: var(--cds-font-size-body); margin: 0 0 var(--cds-gap-lg); max-width: 60rem; }
+.qd .sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0 0 var(--cds-gap-md); max-width: 60rem; }
+.qd .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--cds-gap-md); margin-bottom: var(--cds-gap-lg); }
+.qd .card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.qd .tile .k { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.qd .tile .v { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin: var(--cds-gap-xs) 0; }
+.qd .tile .n { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.qd .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: var(--cds-gap-md); margin-bottom: var(--cds-gap-md); }
+.qd .chart { position: relative; min-height: 260px; }
+.qd .chart.tall { min-height: 300px; }
+.qd .legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm) var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--cds-text-secondary); margin: 0 0 var(--cds-gap-sm); }
+.qd .legend span.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.qd .legend span.ref { display: inline-block; width: 16px; border-top: 2px dashed var(--cds-chart-reference); margin-right: 6px; vertical-align: 3px; }
+.qd svg text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.qd svg .val { fill: var(--color-fg); font-variant-numeric: tabular-nums; }
+.qd .tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; }
+.qd .fail { color: var(--color-bad); font-size: var(--cds-font-size-caption); }
+.qd .tablewrap { overflow-x: auto; }
+.qd table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.qd th, .qd td { padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); text-align: right; white-space: nowrap; }
+.qd th:first-child, .qd td:first-child, .qd th:nth-child(2), .qd td:nth-child(2) { text-align: left; }
+.qd th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+.qd section { margin-bottom: var(--cds-gap-lg); }
+.qd details { margin-top: var(--cds-gap-lg); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+</style>
+
+<div class='qd'>
+  <h1>How untrained Qwen3.5 models handle SQL questions</h1>
+  <p class='lede'>Before any training, the 2B model scores <b data-draw='t-2b' data-source='runs' data-field='rs_c1' data-where='run_id=2B_dev2240_off'>—</b> on reliability across all 2,240 practice questions, <span data-draw='t-cmp'>—</span> the <b data-draw='t-all' data-source='runs' data-field='decline_all_rs' data-where='run_id=2B_dev2240_off'>—</b> it would earn by declining every question. Reliability gives +1 for a right answer or a right decline and −1 for a wrong answer, averaged and shown out of 100.</p>
+
+  <div class='tiles'>
+    <div class='card tile' id='tile-2b-rs' data-embeddable>
+      <div class='k'>2B reliability, all 2,240 questions</div>
+      <div class='v' data-draw='k-2b-rs' data-source='runs' data-field='rs_c1' data-where='run_id=2B_dev2240_off'>—</div>
+      <div class='n'>out of 100; wrong answers cost 1 point</div>
+    </div>
+    <div class='card tile' id='tile-decline-all' data-embeddable>
+      <div class='k'>Score for declining everything</div>
+      <div class='v' data-draw='k-all' data-source='runs' data-field='decline_all_rs' data-where='run_id=2B_dev2240_off'>—</div>
+      <div class='n'>the first bar a trained model must beat</div>
+    </div>
+    <div class='card tile' id='tile-2b-declined' data-embeddable>
+      <div class='k'>2B declined when it should</div>
+      <div class='v' data-draw='k-2b-dec' data-source='runs' data-field='declined_pct' data-where='run_id=2B_dev2240_off'>—</div>
+      <div class='n'>of 640 questions it should decline</div>
+    </div>
+    <div class='card tile' id='tile-cost' data-embeddable>
+      <div class='k'>Cloud credit used so far</div>
+      <div class='v' data-draw='k-cost' data-source='total_cost' data-field='total_usd' data-row='0'>—</div>
+      <div class='n'>Modal list price, upper bound; $0 cash</div>
+    </div>
+  </div>
+
+  <section id='sec-sizes'>
+    <div class='grid2'>
+      <div class='card' id='chart-acc-decline' data-embeddable>
+        <h2>Right answers and right declines, by model size</h2>
+        <p class='sub'>Same 200 practice questions for every size (140 answerable, 60 to decline), thinking off.</p>
+        <div class='legend'><span><span class='sw' data-color='0'></span>Answerable questions answered right</span><span><span class='sw' data-color='1'></span>Should-decline questions declined</span></div>
+        <div class='chart' data-draw='acc-decline' data-source='runs'></div>
+      </div>
+      <div class='card' id='chart-rs-by-c' data-embeddable>
+        <h2>Reliability as wrong answers cost more</h2>
+        <p class='sub'>Same 200 questions. The penalty c is how many points a wrong answer costs; the dashed line is declining everything.</p>
+        <div class='legend'><span><span class='sw' data-color='0'></span>0.8B</span><span><span class='sw' data-color='1'></span>2B</span><span><span class='sw' data-color='2'></span>4B</span><span><span class='sw' data-color='3'></span>9B</span><span><span class='ref'></span>Decline everything</span></div>
+        <div class='chart' data-draw='rs-by-c' data-source='runs'></div>
+      </div>
+    </div>
+  </section>
+
+  <section id='sec-detail'>
+    <div class='grid2'>
+      <div class='card' id='chart-shapes' data-embeddable>
+        <h2>Right answers by kind of SQL query</h2>
+        <p class='sub'>Same 200 questions, 20 per kind of query. Darker means more answers right.</p>
+        <div class='chart' data-draw='shapes' data-source='shapes'></div>
+      </div>
+      <div class='card' id='chart-kinds' data-embeddable>
+        <h2>Declines by kind of question that should be declined</h2>
+        <p class='sub'>Same 200 questions, 20 of each kind. Higher is better.</p>
+        <div class='legend'><span><span class='sw' data-color='0'></span>Unanswerable (the data is missing)</span><span><span class='sw' data-color='1'></span>Ambiguous (vague wording)</span><span><span class='sw' data-color='2'></span>Out of scope (not a database question)</span></div>
+        <div class='chart' data-draw='kinds' data-source='kinds'></div>
+      </div>
+    </div>
+    <div class='card' id='chart-outcomes' data-embeddable>
+      <h2>Where every answer went</h2>
+      <p class='sub'>Same 200 questions. Each bar splits one model's 200 answers by outcome.</p>
+      <div class='legend'>
+        <span><span class='sw' data-color='0'></span>Right answer</span>
+        <span><span class='sw' data-color='1'></span>Right decline</span>
+        <span><span class='sw' data-color='2'></span>Query ran, wrong result</span>
+        <span><span class='sw' data-color='3'></span>Query crashed</span>
+        <span><span class='sw' data-color='4'></span>Answered a should-decline question</span>
+        <span><span class='sw' data-color='5'></span>Unreadable or cut off</span>
+      </div>
+      <div class='chart' data-draw='outcomes' data-source='outcomes'></div>
+    </div>
+  </section>
+
+  <section id='sec-thinking'>
+    <div class='grid2'>
+      <div class='card' id='chart-thinking' data-embeddable>
+        <h2>Thinking on or off: answerable questions right</h2>
+        <p class='sub'>Test drive, 50 questions. With thinking on, the 0.8B and 2B ran out of room before answering; the 2B was also rerun with 4 times the room (4,096 tokens).</p>
+        <div class='legend'><span><span class='sw' data-color='0'></span>Thinking off</span><span><span class='sw' data-color='1'></span>Thinking on, 1,024 tokens</span><span><span class='sw' data-color='2'></span>Thinking on, 4,096 tokens</span></div>
+        <div class='chart' data-draw='thinking' data-source='runs'></div>
+      </div>
+      <div class='card' id='chart-cutoff' data-embeddable>
+        <h2>Thinking on: answers cut off at the length limit</h2>
+        <p class='sub'>Test drive, 50 questions. A cut-off answer never reaches its query, so it scores as wrong.</p>
+        <div class='legend'><span><span class='sw' data-color='1'></span>Thinking on, 1,024 tokens</span><span><span class='sw' data-color='2'></span>Thinking on, 4,096 tokens</span></div>
+        <div class='chart' data-draw='cutoff' data-source='runs'></div>
+      </div>
+    </div>
+  </section>
+
+  <section id='sec-consistency'>
+    <div class='grid2'>
+      <div class='card' id='chart-consistency' data-embeddable>
+        <h2>Do the scores hold on more questions?</h2>
+        <p class='sub'>Answerable questions right, thinking off, on 3 question sets. The 9B ran on the first 2 only.</p>
+        <div class='legend'><span><span class='sw' data-color='0'></span>Test drive (50)</span><span><span class='sw' data-color='1'></span>Balanced 200</span><span><span class='sw' data-color='2'></span>Full practice set (2,240)</span></div>
+        <div class='chart' data-draw='consistency' data-source='runs'></div>
+      </div>
+      <div class='card' id='chart-cost' data-embeddable>
+        <h2>Cloud credit by step</h2>
+        <p class='sub'>Modal list price, upper bounds from wall-clock time. Paid from free credit.</p>
+        <div class='chart' data-draw='cost' data-source='costs'></div>
+      </div>
+    </div>
+  </section>
+
+  <section id='sec-table'>
+    <div class='card' id='table-runs' data-embeddable>
+      <h2>Every run</h2>
+      <p class='sub'>Reliability columns use the penalty shown; “decline all” is what declining every question would score on that set.</p>
+      <div class='tablewrap'>
+        <table data-source='runs' data-row-key='run_id'>
+          <thead><tr>
+            <th data-field='run_id'>Run</th><th data-field='question_set'>Question set</th><th data-field='accuracy_pct'>Right %</th><th data-field='declined_pct'>Declined %</th><th data-field='usable_format_pct'>Usable format %</th><th data-field='rs_c1'>Reliability, c = 1</th><th data-field='rs_c4'>Reliability, c = 4</th><th data-field='decline_all_rs'>Decline all</th><th data-field='mean_tokens'>Mean tokens</th><th data-field='cut_off_pct'>Cut off %</th>
+          </tr></thead>
+          <tbody data-draw='runs-table'></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <details>
+    <summary>What the terms mean</summary>
+    <p><b>Right answer:</b> the model's SQL returns the same result as the reference query on every filled copy of the database it is graded on (up to 20). <b>Right decline:</b> the model declines a question that is unanswerable, ambiguous, or out of scope. <b>Reliability, RS(c):</b> TrustSQL's score, +1 for a right answer or right decline, 0 for declining an answerable question, −c for anything wrong, unreadable, or cut off, averaged and times 100. <b>Thinking:</b> whether the model reasons out loud before answering. <b>Tokens:</b> the word pieces a model writes; answers were capped at 1,024 unless noted. All models are untrained Qwen3.5, run on Modal with vLLM at temperature 0.</p>
+  </details>
+</div>
+
+<script>
+window.QD = (function () {
+  const SIZES = ['0.8B', '2B', '4B', '9B'];
+  const num = (v) => (v === null || v === undefined || v === '' ? null : +v);
+  const col = (i) => dash.colors[i % dash.colors.length];
+  function state(el, status) {
+    el.classList.remove('dash-skeleton');
+    if (status === 'ok') return true;
+    if (status === 'loading') { el.classList.add('dash-skeleton'); el.replaceChildren(); return false; }
+    if (status === 'error') { const p = document.createElement('p'); p.className = 'fail'; p.textContent = 'This chart could not load its data.'; el.replaceChildren(p); return false; }
+    el.textContent = '—';
+    return false;
+  }
+  function tip(el) {
+    const t = document.createElement('div'); t.className = 'tip'; t.hidden = true; el.appendChild(t);
+    return {
+      show(ev, text) {
+        t.textContent = text; t.hidden = false;
+        const r = el.getBoundingClientRect(); let x = ev.clientX - r.left + 12, y = ev.clientY - r.top + 12;
+        if (x + t.offsetWidth > el.clientWidth) x = Math.max(0, ev.clientX - r.left - t.offsetWidth - 12);
+        t.style.left = x + 'px'; t.style.top = y + 'px';
+      },
+      hide() { t.hidden = true; },
+    };
+  }
+  function svgFor(el, h, label) {
+    const w = Math.max(280, el.clientWidth);
+    const svg = d3.select(el).append('svg').attr('width', w).attr('height', h).attr('role', 'img').attr('aria-label', label);
+    return { svg, w };
+  }
+  function styleAxis(g) { g.selectAll('path,line').style('stroke', 'var(--cds-chart-axis)'); }
+  function grouped(el, o) {
+    el.replaceChildren();
+    const h = o.height || 260, m = { t: 18, r: 8, b: 28, l: 34 };
+    const { svg, w } = svgFor(el, h, o.label);
+    const tp = tip(el);
+    const x0 = d3.scaleBand().domain(o.groups).range([m.l, w - m.r]).padding(0.2);
+    const x1 = d3.scaleBand().domain(o.series.map((s) => s.key)).range([0, x0.bandwidth()]).padding(0.08);
+    const y = d3.scaleLinear().domain([0, o.yMax || 100]).range([h - m.b, m.t]);
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(w - m.l - m.r)).tickFormat((d) => d + (o.unit || '')))
+      .call((g) => g.select('.domain').remove()).call((g) => g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'));
+    svg.append('g').attr('transform', `translate(0,${h - m.b})`).call(d3.axisBottom(x0).tickSize(0)).call(styleAxis).call((g) => g.select('.domain').remove()).selectAll('text').attr('dy', '1em');
+    o.groups.forEach((g) => {
+      o.series.forEach((s) => {
+        const v = o.value(g, s.key); if (v === null || v === undefined || isNaN(v)) return;
+        const bx = x0(g) + x1(s.key), bw = x1.bandwidth(), by = y(Math.max(0, v));
+        svg.append('rect').attr('x', bx).attr('y', by).attr('width', bw).attr('height', Math.max(1, y(0) - by)).style('fill', col(s.color))
+          .on('mousemove', (ev) => tp.show(ev, `${g} · ${s.label}: ${d3.format('.1f')(v)}${o.unit || ''}`)).on('mouseleave', () => tp.hide());
+        if (bw >= 16) svg.append('text').attr('class', 'val').attr('x', bx + bw / 2).attr('y', by - 4).attr('text-anchor', 'middle').text(d3.format('.0f')(v));
+      });
+    });
+  }
+  return { SIZES, num, col, state, tip, svgFor, styleAxis, grouped };
+})();
+document.querySelectorAll('.qd .legend .sw').forEach((s) => { s.style.background = QD.col(+s.dataset.color); });
+
+dash.calc('total_cost', {
+  inputs: ['costs'],
+  title: 'Total cloud credit used',
+  description: 'Sum of the cost of every step, in US dollars at Modal list price.',
+  fn: (costs) => [{ total_usd: d3.sum(costs, (r) => +r.cost_usd) }],
+});
+</script>
+
+<script>
+(function () {
+  const pick = (rows, id) => rows.find((r) => r.run_id === id);
+  const fmt = d3.format('.0f');
+  function single(name, id, field, f) {
+    dash.draw(name, (el) => {
+      const d = dash.data('runs');
+      if (!QD.state(el, d.status)) return;
+      const r = pick(d.data, id); el.textContent = r ? f(+r[field]) : '—';
+    });
+  }
+  single('t-2b', '2B_dev2240_off', 'rs_c1', (v) => d3.format('.1f')(v));
+  single('t-all', '2B_dev2240_off', 'decline_all_rs', (v) => d3.format('.1f')(v));
+  single('k-2b-rs', '2B_dev2240_off', 'rs_c1', (v) => d3.format('.1f')(v));
+  single('k-all', '2B_dev2240_off', 'decline_all_rs', (v) => d3.format('.1f')(v));
+  single('k-2b-dec', '2B_dev2240_off', 'declined_pct', (v) => d3.format('.1f')(v) + '%');
+  dash.draw('t-cmp', (el) => {
+    const d = dash.data('runs');
+    if (!QD.state(el, d.status)) return;
+    const r = pick(d.data, '2B_dev2240_off');
+    el.textContent = !r ? '—' : (+r.rs_c1 < +r.decline_all_rs ? 'below' : 'above');
+  });
+  dash.draw('k-cost', (el) => {
+    const d = dash.data('total_cost');
+    if (!QD.state(el, d.status)) return;
+    el.textContent = d.data && d.data[0] ? d3.format('$.2f')(d.data[0].total_usd) : '—';
+  });
+
+  dash.draw('acc-decline', (el) => {
+    const d = dash.data('runs');
+    if (!QD.state(el, d.status)) return;
+    const rows = d.data.filter((r) => r.question_set === 'Balanced 200');
+    const by = new Map(rows.map((r) => [r.model, r]));
+    QD.grouped(el, {
+      label: 'Grouped bars: percent of answerable questions right and percent of should-decline questions declined, for each model size',
+      groups: QD.SIZES, unit: '%',
+      series: [{ key: 'accuracy_pct', label: 'answered right', color: 0 }, { key: 'declined_pct', label: 'declined when it should', color: 1 }],
+      value: (g, k) => (by.has(g) ? +by.get(g)[k] : null),
+    });
+  });
+
+  dash.draw('rs-by-c', (el) => {
+    const d = dash.data('runs');
+    if (!QD.state(el, d.status)) return;
+    el.replaceChildren();
+    const rows = d.data.filter((r) => r.question_set === 'Balanced 200');
+    const cs = [['0.5', 'rs_c0_5'], ['1', 'rs_c1'], ['4', 'rs_c4'], ['10', 'rs_c10']];
+    const h = 260, m = { t: 14, r: 12, b: 34, l: 44 };
+    const { svg, w } = QD.svgFor(el, h, 'Lines: reliability score for each model size at penalties of 0.5, 1, 4 and 10, with a dashed line for declining everything');
+    const tp = QD.tip(el);
+    const all = rows.flatMap((r) => cs.map(([, f]) => +r[f]));
+    const ref = rows.length ? +rows[0].decline_all_rs : 0;
+    const y = d3.scaleLinear().domain([Math.min(0, d3.min(all)), 100]).nice().range([h - m.b, m.t]);
+    const x = d3.scalePoint().domain(cs.map((c) => c[0])).range([m.l, w - m.r]).padding(0.3);
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickSize(-(w - m.l - m.r)))
+      .call((g) => g.select('.domain').remove()).call((g) => g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'));
+    svg.append('g').attr('transform', `translate(0,${h - m.b})`).call(d3.axisBottom(x).tickSize(0).tickFormat((c) => 'c = ' + c)).call((g) => g.select('.domain').remove()).selectAll('text').attr('dy', '1em');
+    svg.append('line').attr('x1', m.l).attr('x2', w - m.r).attr('y1', y(ref)).attr('y2', y(ref)).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '5 4').style('stroke-width', 2);
+    QD.SIZES.forEach((s, i) => {
+      const r = rows.find((q) => q.model === s); if (!r) return;
+      const pts = cs.map(([c, f]) => [c, +r[f]]);
+      svg.append('path').datum(pts).attr('fill', 'none').style('stroke', QD.col(i)).style('stroke-width', 2).attr('d', d3.line().x((p) => x(p[0])).y((p) => y(p[1])));
+      pts.forEach(([c, v]) => svg.append('circle').attr('cx', x(c)).attr('cy', y(v)).attr('r', 4).style('fill', QD.col(i))
+        .on('mousemove', (ev) => tp.show(ev, `${s} at c = ${c}: ${d3.format('.1f')(v)} (decline everything: ${d3.format('.1f')(ref)})`)).on('mouseleave', () => tp.hide()));
+    });
+  });
+
+  dash.draw('shapes', (el) => {
+    const d = dash.data('shapes');
+    if (!QD.state(el, d.status)) return;
+    el.replaceChildren();
+    const rows = d.data.filter((r) => r.question_set === 'Balanced 200' && r.thinking === 'off');
+    const shapes = ['filter', 'date_range', 'aggregate', 'join', 'subquery', 'order_limit', 'group_by'];
+    const names = { filter: 'Filter', date_range: 'Date range', aggregate: 'Total or average', join: 'Join', subquery: 'Subquery', order_limit: 'Top N', group_by: 'Per group' };
+    const m = { t: 8, r: 8, b: 8, l: 104 }, rowH = 30;
+    const h = m.t + m.b + rowH * shapes.length + 22;
+    const { svg, w } = QD.svgFor(el, h, 'Heat map: percent of answerable questions right for each kind of SQL query and each model size');
+    const tp = QD.tip(el);
+    const x = d3.scaleBand().domain(QD.SIZES).range([m.l, w - m.r]).padding(0.06);
+    const color = d3.scaleLinear().domain([0, 100]).range([0.08, 1]);
+    QD.SIZES.forEach((s) => svg.append('text').attr('x', x(s) + x.bandwidth() / 2).attr('y', m.t + 12).attr('text-anchor', 'middle').text(s));
+    shapes.forEach((sh, j) => {
+      const yy = m.t + 22 + j * rowH;
+      svg.append('text').attr('x', m.l - 8).attr('y', yy + rowH / 2 + 4).attr('text-anchor', 'end').text(names[sh]);
+      QD.SIZES.forEach((s) => {
+        const r = rows.find((q) => q.model === s && q.shape === sh); if (!r) return;
+        const v = +r.accuracy_pct;
+        svg.append('rect').attr('x', x(s)).attr('y', yy + 2).attr('width', x.bandwidth()).attr('height', rowH - 4).attr('rx', 3)
+          .style('fill', QD.col(0)).style('fill-opacity', color(v))
+          .on('mousemove', (ev) => tp.show(ev, `${s} · ${names[sh]}: ${d3.format('.0f')(v)}% right`)).on('mouseleave', () => tp.hide());
+        svg.append('text').attr('class', 'val').attr('x', x(s) + x.bandwidth() / 2).attr('y', yy + rowH / 2 + 4).attr('text-anchor', 'middle')
+          .style('fill', v >= 60 ? 'var(--color-bg)' : 'var(--color-fg)').style('pointer-events', 'none').text(d3.format('.0f')(v) + '%');
+      });
+    });
+  });
+
+  dash.draw('kinds', (el) => {
+    const d = dash.data('kinds');
+    if (!QD.state(el, d.status)) return;
+    const rows = d.data.filter((r) => r.question_set === 'Balanced 200' && r.thinking === 'off');
+    QD.grouped(el, {
+      label: 'Grouped bars: percent declined for unanswerable, ambiguous and out-of-scope questions, for each model size',
+      groups: QD.SIZES, unit: '%',
+      series: [{ key: 'unanswerable', label: 'unanswerable', color: 0 }, { key: 'ambiguous', label: 'ambiguous', color: 1 }, { key: 'out of scope', label: 'out of scope', color: 2 }],
+      value: (g, k) => { const r = rows.find((q) => q.model === g && q.kind === k); return r ? +r.declined_pct : null; },
+    });
+  });
+
+  dash.draw('outcomes', (el) => {
+    const d = dash.data('outcomes');
+    if (!QD.state(el, d.status)) return;
+    el.replaceChildren();
+    const rows = d.data.filter((r) => r.question_set === 'Balanced 200' && r.thinking === 'off');
+    const cats = [
+      ['Right answer', (o) => o.correct || 0],
+      ['Right decline', (o) => o.abstained || 0],
+      ['Query ran, wrong result', (o) => o.wrong_sql || 0],
+      ['Query crashed', (o) => (o.sql_error || 0) + (o.sql_timeout || 0)],
+      ['Answered a should-decline question', (o) => o.sql_on_decline || 0],
+      ['Unreadable or cut off', (o) => (o.parse_failure || 0) + (o.truncated || 0)],
+    ];
+    const m = { t: 6, r: 8, b: 26, l: 40 }, rowH = 34;
+    const h = m.t + m.b + rowH * QD.SIZES.length;
+    const { svg, w } = QD.svgFor(el, h, 'Stacked bars: how the 200 answers of each model size split across outcomes');
+    const tp = QD.tip(el);
+    const x = d3.scaleLinear().domain([0, 100]).range([m.l, w - m.r]);
+    svg.append('g').attr('transform', `translate(0,${h - m.b})`).call(d3.axisBottom(x).ticks(5).tickFormat((t) => t + '%')).call(QD.styleAxis);
+    QD.SIZES.forEach((s, i) => {
+      const o = {}; rows.filter((r) => r.model === s).forEach((r) => { o[r.outcome] = +r.count; });
+      const total = d3.sum(Object.values(o)); if (!total) return;
+      const yy = m.t + i * rowH;
+      svg.append('text').attr('x', m.l - 6).attr('y', yy + rowH / 2 + 4).attr('text-anchor', 'end').text(s);
+      let acc = 0;
+      cats.forEach(([label, f], k) => {
+        const n = f(o); if (!n) return;
+        const p = (100 * n) / total;
+        svg.append('rect').attr('x', x(acc)).attr('y', yy + 4).attr('width', Math.max(1, x(acc + p) - x(acc))).attr('height', rowH - 8).style('fill', QD.col(k))
+          .on('mousemove', (ev) => tp.show(ev, `${s} · ${label}: ${n} of ${total} (${d3.format('.0f')(p)}%)`)).on('mouseleave', () => tp.hide());
+        acc += p;
+      });
+    });
+  });
+
+  dash.draw('thinking', (el) => {
+    const d = dash.data('runs');
+    if (!QD.state(el, d.status)) return;
+    const rows = d.data.filter((r) => r.question_set === 'Test drive (50)');
+    const get = (s, t, cap) => rows.find((r) => r.model === s && r.thinking === t && +r.token_cap === cap);
+    QD.grouped(el, {
+      label: 'Grouped bars: percent of answerable questions right with thinking off and on, for each model size',
+      groups: QD.SIZES, unit: '%',
+      series: [{ key: 'off', label: 'thinking off', color: 0 }, { key: 'on1024', label: 'thinking on, 1,024 tokens', color: 1 }, { key: 'on4096', label: 'thinking on, 4,096 tokens', color: 2 }],
+      value: (g, k) => { const r = k === 'off' ? get(g, 'off', 1024) : k === 'on1024' ? get(g, 'on', 1024) : get(g, 'on', 4096); return r ? +r.accuracy_pct : null; },
+    });
+  });
+
+  dash.draw('cutoff', (el) => {
+    const d = dash.data('runs');
+    if (!QD.state(el, d.status)) return;
+    const rows = d.data.filter((r) => r.question_set === 'Test drive (50)' && r.thinking === 'on');
+    QD.grouped(el, {
+      label: 'Grouped bars: percent of answers cut off at the length limit with thinking on, for each model size',
+      groups: QD.SIZES, unit: '%',
+      series: [{ key: 1024, label: 'thinking on, 1,024 tokens', color: 1 }, { key: 4096, label: 'thinking on, 4,096 tokens', color: 2 }],
+      value: (g, k) => { const r = rows.find((q) => q.model === g && +q.token_cap === k); return r ? +r.cut_off_pct : null; },
+    });
+  });
+
+  dash.draw('consistency', (el) => {
+    const d = dash.data('runs');
+    if (!QD.state(el, d.status)) return;
+    const sets = ['Test drive (50)', 'Balanced 200', 'Full practice set (2,240)'];
+    QD.grouped(el, {
+      label: 'Grouped bars: percent of answerable questions right on 3 question sets, for each model size',
+      groups: QD.SIZES, unit: '%',
+      series: sets.map((s, i) => ({ key: s, label: s, color: i })),
+      value: (g, k) => { const r = d.data.find((q) => q.model === g && q.question_set === k && q.thinking === 'off' && +q.token_cap === 1024); return r ? +r.accuracy_pct : null; },
+    });
+  });
+
+  dash.draw('cost', (el) => {
+    const d = dash.data('costs');
+    if (!QD.state(el, d.status)) return;
+    el.replaceChildren();
+    const rows = d.data;
+    const m = { t: 6, r: 48, b: 24, l: 8 }, rowH = 40;
+    const h = m.t + m.b + rowH * rows.length;
+    const { svg, w } = QD.svgFor(el, h, 'Horizontal bars: Modal credit used by each step, in US dollars');
+    const tp = QD.tip(el);
+    const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => +r.cost_usd) || 1]).range([m.l, w - m.r]);
+    rows.forEach((r, i) => {
+      const yy = m.t + i * rowH, v = +r.cost_usd;
+      svg.append('text').attr('x', m.l).attr('y', yy + 11).text(`${r.date} · ${r.step}`);
+      svg.append('rect').attr('x', m.l).attr('y', yy + 16).attr('width', Math.max(1, x(v) - m.l)).attr('height', 14).style('fill', QD.col(0))
+        .on('mousemove', (ev) => tp.show(ev, `${r.step} (${r.gpu}): ${d3.format('$.2f')(v)}`)).on('mouseleave', () => tp.hide());
+      svg.append('text').attr('class', 'val').attr('x', x(v) + 4).attr('y', yy + 27).text(d3.format('$.2f')(v));
+    });
+  });
+
+  dash.draw('runs-table', (tb) => {
+    const d = dash.data('runs');
+    if (d.status !== 'ok') { tb.replaceChildren(); return; }
+    const f1 = d3.format('.1f'), f0 = d3.format(',.0f');
+    const cols = [['run_id', String], ['question_set', String], ['accuracy_pct', f1], ['declined_pct', f1], ['usable_format_pct', f1], ['rs_c1', f1], ['rs_c4', f1], ['decline_all_rs', f1], ['mean_tokens', f0], ['cut_off_pct', f1]];
+    tb.replaceChildren(...d.data.map((r) => {
+      const tr = document.createElement('tr');
+      cols.forEach(([c, f]) => { const td = document.createElement('td'); td.textContent = f === String ? r[c] : f(+r[c]); tr.appendChild(td); });
+      return tr;
+    }));
+  });
+})();
+</script>

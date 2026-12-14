@@ -1,6 +1,6 @@
-"""Download the external evaluation data into data/external/ (plan step 0.4).
+"""Download the external evaluation data into data/external/ (plan steps 0.4 and 3.4).
 
-Fetches 3 files from their official sources, checks each against a pinned
+Fetches 11 files from their official sources, checks each against a pinned
 SHA-256 fingerprint, and unpacks them:
 
 - BIRD dev (the original package): questions, gold SQL, and the 11 SQLite
@@ -11,12 +11,20 @@ SHA-256 fingerprint, and unpacks them:
   Spider, from the authors' Google Drive link. Its EHRSQL portion runs on a
   94-patient MIMIC-IV demo database, which is open access (ODbL v1.0), so no
   PhysioNet credentialed account is needed.
+- EHRSQL 2024 (step 3.4): the shared task's test questions, gold SQL, and its
+  own preprocessed MIMIC-IV demo database (37 MB), from the organizers'
+  GitHub repo. Also open access: no PhysioNet account.
+- ABISS (step 3.4): the ABISS-BIRD, Qwen-only ABISS-BIRD, and ABISS-Spider
+  question files, from the authors' Hugging Face repos. They ship no
+  databases. ABISS-BIRD runs on BIRD dev's 11 databases; ABISS-Spider runs on
+  11 Spider databases, so the script also fetches Spider 1.0 (206 MB) and
+  unpacks only those 11 from its test_database folder.
 
 data/external/ is gitignored, so none of this data is republished from the
 repo. A fingerprint mismatch stops the script: it means the upstream file
 changed, and results would no longer be comparable.
 
-Run from the repo root (about 470 MB):
+Run from the repo root (about 725 MB):
 
     uv run python data/download_external.py
 """
@@ -32,6 +40,30 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent / "external"
 DOWNLOADS = ROOT / "_downloads"
+
+EHRSQL_2024 = (
+    "https://raw.githubusercontent.com/glee4810/ehrsql-2024/f9e1aa02160d39e3f8df52bf5c69c5cf2e472499/data/mimic_iv"
+)
+ABISS_BIRD = "https://huggingface.co/datasets/giosullutrone/ABISS-BIRD/resolve/f3dcbe4221a30ecfb254877effbf988eaa07376d"
+ABISS_SPIDER = (
+    "https://huggingface.co/datasets/giosullutrone/ABISS-Spider/resolve/fe708582aad66808d764174e9f44b4160100aa79"
+)
+
+# ABISS-Spider's databases: 9 from Spider's training split and 2 (customers_and_orders,
+# e_commerce) from its test split, all read from Spider's test_database folder.
+ABISS_SPIDER_DBS = [
+    "company_1",
+    "company_employee",
+    "company_office",
+    "customer_complaints",
+    "customer_deliveries",
+    "customers_and_orders",
+    "customers_card_transactions",
+    "department_store",
+    "e_commerce",
+    "hr_1",
+    "store_product",
+]
 
 SOURCES = [
     {
@@ -56,6 +88,58 @@ SOURCES = [
         "file": "trustsql.zip",
         "sha256": "d5ab772244bba13247669d19039258b0e68d6870ea6996c11ccf6463627d2aff",
         "unpack_to": "trustsql",
+    },
+    # EHRSQL 2024 shared task (plan step 3.4), pinned to one commit of the organizers' repo.
+    # The repo ships its preprocessed MIMIC-IV demo database, so nothing comes from PhysioNet.
+    *(
+        {
+            "name": f"EHRSQL 2024 {part}",
+            "url": f"{EHRSQL_2024}/{part}",
+            "file": f"ehrsql2024_{part.replace('/', '_')}",
+            "sha256": sha,
+            "unpack_to": "ehrsql2024",
+        }
+        for part, sha in [
+            ("test/data.json", "b141da1fd5fa7e7ba8179ce87528653daa8eaa68d5510662e7a65b51cc626b42"),
+            ("test/label.json", "307d8666440e45d35aa7852e19d32160844025592352f47a2aa0325178005450"),
+            ("tables.json", "8f6db5cd6a19ab1b343a9e46d073057877b841abae4f53a1e0c9b9d1021c826d"),
+            ("mimic_iv.sqlite", "a26a60261d7e3bbf1869ffd92efe1803abdbce3eb256a2883fc0439c63427796"),
+        ]
+    ),
+    # ABISS (plan step 3.4), pinned to one revision of each Hugging Face repo. The question
+    # files hold no databases: ABISS-BIRD runs on BIRD dev's databases (above), and
+    # ABISS-Spider on 11 Spider databases, 2 of them only in Spider's test_database folder.
+    {
+        "name": "ABISS-BIRD",
+        "url": f"{ABISS_BIRD}/runs/generation_v1.0.0/questions/bird_dev_three_models.json",
+        "file": "abiss_bird_dev_three_models.json",
+        "sha256": "283b69c1654a2542d298013a32dfe1fe9fa0c35663181426462f277a6931b5f4",
+        "unpack_to": "abiss",
+    },
+    {
+        "name": "ABISS-BIRD, Qwen-only variant",
+        "url": f"{ABISS_BIRD}/qwen_only/bird_dev_qwen_only.json",
+        "file": "abiss_bird_dev_qwen_only.json",
+        "sha256": "826512cb749acdb588424e06359a322f472365aed325832df00903732b4a3894",
+        "unpack_to": "abiss",
+    },
+    {
+        "name": "ABISS-Spider",
+        "url": f"{ABISS_SPIDER}/runs/generation_v1.0.0/questions/spider_test_three_models.json",
+        "file": "abiss_spider_test_three_models.json",
+        "sha256": "ff5e5668410b99e53758595003f62e0c1dd1aea900d3f80426d5bcabc4b9b9a5",
+        "unpack_to": "abiss",
+    },
+    {
+        # The link on yale-lily.github.io/spider. Unpacked whole it takes 1.8 GB, so only
+        # the README and the 11 databases ABISS-Spider uses come out of the zip.
+        "name": "Spider 1.0 (databases for ABISS-Spider)",
+        "url": "https://drive.usercontent.google.com/download"
+        "?id=1403EGqzIDoHMdQF4c9Bkyl7dZLZ5Wt6J&export=download&confirm=t",
+        "file": "spider_data.zip",
+        "sha256": "00636695dabed6b5f4b8328a16b13e069a2f16591d5efcce57660669c85b121b",
+        "unpack_to": "spider",
+        "only": ["spider_data/README.txt", *(f"spider_data/test_database/{db}/" for db in ABISS_SPIDER_DBS)],
     },
 ]
 
@@ -88,14 +172,19 @@ def fetch(url: str, dest: Path) -> None:
     tmp.replace(dest)
 
 
-def safe_extract(zip_path: Path, dest: Path) -> None:
-    """Unzip, refusing any entry that would land outside dest, and skipping macOS metadata."""
+def safe_extract(zip_path: Path, dest: Path, only: list[str] | None = None) -> None:
+    """Unzip, refusing any entry that would land outside dest, and skipping macOS metadata.
+
+    With `only`, extract just the entries whose path starts with one of its prefixes.
+    """
     dest.mkdir(parents=True, exist_ok=True)
     root = dest.resolve()
     with zipfile.ZipFile(zip_path) as z:
         for member in z.infolist():
             name = member.filename
             if name.startswith("__MACOSX/") or "/__MACOSX/" in name or name.endswith(".DS_Store"):
+                continue
+            if only is not None and not name.startswith(tuple(only)):
                 continue
             target = (dest / name).resolve()
             if root != target and root not in target.parents:
@@ -139,7 +228,7 @@ def main() -> int:
         dest = ROOT / src["unpack_to"]
         if path.suffix == ".zip":
             print(f"  unpacking to {dest.relative_to(ROOT.parent)}")
-            safe_extract(path, dest)
+            safe_extract(path, dest, src.get("only"))
             unpack_nested(dest)
         else:
             dest.mkdir(parents=True, exist_ok=True)

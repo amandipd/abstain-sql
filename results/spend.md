@@ -2,7 +2,7 @@
 
 Every dollar this project spends goes here, the day it is spent. The core budget is $30–50 of cash, covering cloud GPU time on Modal or RunPod and the API calls to frontier models. The estimates below include training 3 model sizes, extra seeds, and 3 frontier baselines. Nothing above $1 gets spent before the smoke test passes (gate G2), and every cloud session and API batch gets an explicit go-ahead before it starts.
 
-**Spent so far: about $1.05 of Modal credit (estimate; $0 cash), against a $30–50 core cash budget.**
+**Spent so far: about $1.63 of Modal credit (estimate; $0 cash), against a $30–50 core cash budget.**
 
 ## Sessions
 
@@ -13,6 +13,8 @@ One line per cloud session or API batch. Dollars are the list price, even when M
 | 2026-12-11 | Modal, L4 | about 15 | about 0.25 (credit, estimate) | Step 3.2 test drive, 0.8B and 4B, stopped before finishing: 1 failed install, 1 failed engine start (FlashInfer sampler needs nvcc; fixed with VLLM_USE_FLASHINFER_SAMPLER=0), then stopped by hand. No answers saved. Dollars estimated from Modal list prices; check the dashboard. |
 | 2026-12-12 | Modal, L4 (0.8B, 2B, 4B) and L40S (9B) | about 34 | about 0.72 (credit, upper bound) | Step 3.2 test drive: 4 Qwen3.5 sizes, 50 dev questions each, thinking on and off. All finished. Results in results/zero_shot_test_drive.md. |
 | 2026-12-12 | Modal, L4 | about 5 | about 0.08 (credit, upper bound) | Step 3.2: 2B with thinking on at a 4,096-token cap, 50 dev questions. |
+| 2026-12-13 | Modal, L4 (0.8B, 2B, 4B) and L40S (9B) | about 12 | about 0.25 (credit, upper bound) | Step 3.3 part 1: 4 Qwen3.5 sizes on the fixed 200-question dev subset, thinking off. Results in results/before_scores.md. |
+| 2026-12-13 | Modal, L4 | about 21 | about 0.33 (credit, upper bound) | Step 3.3 part 2: 0.8B, 2B, 4B on the full 2,240-question dev split, thinking off. Results in results/before_scores.md. |
 
 ## Cost estimates
 
@@ -40,7 +42,7 @@ API calls to frontier models (cash; Modal's credit does not cover them):
 |---|---|---|
 | 1 pass on the test split | 3 models (one Claude, one GPT-6, Gemini 3.1 Pro), 2,240 questions each, batch pricing (half price), reasoning off | about $8–20 per model; about $24–60 for 3 |
 | 5 samples per question, for answer agreement as a confidence score | up to 4 more passes per model | up to about $32–80 more per model; decided under D11 |
-| Outside benchmarks | TrustSQL, EHRSQL, ABISS, BIRD dev | priced before each batch; ABISS alone has 8,901 test questions, about 4 times a test-split pass |
+| Outside benchmarks | TrustSQL, EHRSQL, ABISS, BIRD dev | priced before each batch; ABISS alone has 5,855 test records, about 4 times a test-split pass |
 
 **All of it: about $87–133 at the central GPU estimate plus 1 frontier pass, before the 5-sample agreement and the outside benchmarks (estimates).** Not yet priced: the ablation that trains on LLM-written questions in place of template-built ones inside the same loop, which also pays for the DeepSeek API calls that write them.
 

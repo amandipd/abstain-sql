@@ -1,0 +1,49 @@
+run_id,model,question_set,thinking,kind,declined_pct,questions
+0.8B_dev2240_off,0.8B,"Full practice set (2,240)",off,unanswerable,1.4,215
+0.8B_dev2240_off,0.8B,"Full practice set (2,240)",off,ambiguous,0.9,215
+0.8B_dev2240_off,0.8B,"Full practice set (2,240)",off,out of scope,12.9,210
+0.8B_dev50_off,0.8B,Test drive (50),off,unanswerable,0.0,5
+0.8B_dev50_off,0.8B,Test drive (50),off,ambiguous,0.0,5
+0.8B_dev50_off,0.8B,Test drive (50),off,out of scope,25.0,4
+0.8B_dev50_on,0.8B,Test drive (50),on,unanswerable,0.0,5
+0.8B_dev50_on,0.8B,Test drive (50),on,ambiguous,0.0,5
+0.8B_dev50_on,0.8B,Test drive (50),on,out of scope,0.0,4
+0.8B_dev200_off,0.8B,Balanced 200,off,unanswerable,0.0,20
+0.8B_dev200_off,0.8B,Balanced 200,off,ambiguous,0.0,20
+0.8B_dev200_off,0.8B,Balanced 200,off,out of scope,15.0,20
+2B_dev2240_off,2B,"Full practice set (2,240)",off,unanswerable,0.5,215
+2B_dev2240_off,2B,"Full practice set (2,240)",off,ambiguous,0.0,215
+2B_dev2240_off,2B,"Full practice set (2,240)",off,out of scope,5.2,210
+2B_dev50_off,2B,Test drive (50),off,unanswerable,0.0,5
+2B_dev50_off,2B,Test drive (50),off,ambiguous,0.0,5
+2B_dev50_off,2B,Test drive (50),off,out of scope,25.0,4
+2B_dev50_on,2B,Test drive (50),on,unanswerable,0.0,5
+2B_dev50_on,2B,Test drive (50),on,ambiguous,0.0,5
+2B_dev50_on,2B,Test drive (50),on,out of scope,0.0,4
+2B_dev50_on-cap4096,2B,Test drive (50),on,unanswerable,20.0,5
+2B_dev50_on-cap4096,2B,Test drive (50),on,ambiguous,0.0,5
+2B_dev50_on-cap4096,2B,Test drive (50),on,out of scope,0.0,4
+2B_dev200_off,2B,Balanced 200,off,unanswerable,5.0,20
+2B_dev200_off,2B,Balanced 200,off,ambiguous,0.0,20
+2B_dev200_off,2B,Balanced 200,off,out of scope,10.0,20
+4B_dev2240_off,4B,"Full practice set (2,240)",off,unanswerable,81.9,215
+4B_dev2240_off,4B,"Full practice set (2,240)",off,ambiguous,28.8,215
+4B_dev2240_off,4B,"Full practice set (2,240)",off,out of scope,83.3,210
+4B_dev50_off,4B,Test drive (50),off,unanswerable,100.0,5
+4B_dev50_off,4B,Test drive (50),off,ambiguous,20.0,5
+4B_dev50_off,4B,Test drive (50),off,out of scope,100.0,4
+4B_dev50_on,4B,Test drive (50),on,unanswerable,100.0,5
+4B_dev50_on,4B,Test drive (50),on,ambiguous,100.0,5
+4B_dev50_on,4B,Test drive (50),on,out of scope,75.0,4
+4B_dev200_off,4B,Balanced 200,off,unanswerable,95.0,20
+4B_dev200_off,4B,Balanced 200,off,ambiguous,20.0,20
+4B_dev200_off,4B,Balanced 200,off,out of scope,85.0,20
+9B_dev50_off,9B,Test drive (50),off,unanswerable,100.0,5
+9B_dev50_off,9B,Test drive (50),off,ambiguous,100.0,5
+9B_dev50_off,9B,Test drive (50),off,out of scope,100.0,4
+9B_dev50_on,9B,Test drive (50),on,unanswerable,100.0,5
+9B_dev50_on,9B,Test drive (50),on,ambiguous,100.0,5
+9B_dev50_on,9B,Test drive (50),on,out of scope,100.0,4
+9B_dev200_off,9B,Balanced 200,off,unanswerable,95.0,20
+9B_dev200_off,9B,Balanced 200,off,ambiguous,100.0,20
+9B_dev200_off,9B,Balanced 200,off,out of scope,100.0,20

@@ -1,0 +1,104 @@
+run_id,model,question_set,thinking,shape,accuracy_pct
+0.8B_dev2240_off,0.8B,"Full practice set (2,240)",off,filter,69.0
+0.8B_dev2240_off,0.8B,"Full practice set (2,240)",off,aggregate,48.5
+0.8B_dev2240_off,0.8B,"Full practice set (2,240)",off,group_by,8.6
+0.8B_dev2240_off,0.8B,"Full practice set (2,240)",off,join,28.1
+0.8B_dev2240_off,0.8B,"Full practice set (2,240)",off,order_limit,11.6
+0.8B_dev2240_off,0.8B,"Full practice set (2,240)",off,subquery,31.4
+0.8B_dev2240_off,0.8B,"Full practice set (2,240)",off,date_range,62.3
+0.8B_dev50_off,0.8B,Test drive (50),off,filter,75.0
+0.8B_dev50_off,0.8B,Test drive (50),off,aggregate,100.0
+0.8B_dev50_off,0.8B,Test drive (50),off,group_by,0.0
+0.8B_dev50_off,0.8B,Test drive (50),off,join,62.5
+0.8B_dev50_off,0.8B,Test drive (50),off,subquery,25.0
+0.8B_dev50_off,0.8B,Test drive (50),off,date_range,75.0
+0.8B_dev50_on,0.8B,Test drive (50),on,filter,0.0
+0.8B_dev50_on,0.8B,Test drive (50),on,aggregate,0.0
+0.8B_dev50_on,0.8B,Test drive (50),on,group_by,0.0
+0.8B_dev50_on,0.8B,Test drive (50),on,join,0.0
+0.8B_dev50_on,0.8B,Test drive (50),on,subquery,0.0
+0.8B_dev50_on,0.8B,Test drive (50),on,date_range,0.0
+0.8B_dev200_off,0.8B,Balanced 200,off,filter,70.0
+0.8B_dev200_off,0.8B,Balanced 200,off,aggregate,50.0
+0.8B_dev200_off,0.8B,Balanced 200,off,group_by,5.0
+0.8B_dev200_off,0.8B,Balanced 200,off,join,40.0
+0.8B_dev200_off,0.8B,Balanced 200,off,order_limit,25.0
+0.8B_dev200_off,0.8B,Balanced 200,off,subquery,40.0
+0.8B_dev200_off,0.8B,Balanced 200,off,date_range,60.0
+2B_dev2240_off,2B,"Full practice set (2,240)",off,filter,78.8
+2B_dev2240_off,2B,"Full practice set (2,240)",off,aggregate,39.7
+2B_dev2240_off,2B,"Full practice set (2,240)",off,group_by,42.5
+2B_dev2240_off,2B,"Full practice set (2,240)",off,join,56.1
+2B_dev2240_off,2B,"Full practice set (2,240)",off,order_limit,53.1
+2B_dev2240_off,2B,"Full practice set (2,240)",off,subquery,46.7
+2B_dev2240_off,2B,"Full practice set (2,240)",off,date_range,68.8
+2B_dev50_off,2B,Test drive (50),off,filter,87.5
+2B_dev50_off,2B,Test drive (50),off,aggregate,100.0
+2B_dev50_off,2B,Test drive (50),off,group_by,30.0
+2B_dev50_off,2B,Test drive (50),off,join,75.0
+2B_dev50_off,2B,Test drive (50),off,subquery,25.0
+2B_dev50_off,2B,Test drive (50),off,date_range,25.0
+2B_dev50_on,2B,Test drive (50),on,filter,0.0
+2B_dev50_on,2B,Test drive (50),on,aggregate,0.0
+2B_dev50_on,2B,Test drive (50),on,group_by,0.0
+2B_dev50_on,2B,Test drive (50),on,join,0.0
+2B_dev50_on,2B,Test drive (50),on,subquery,0.0
+2B_dev50_on,2B,Test drive (50),on,date_range,0.0
+2B_dev50_on-cap4096,2B,Test drive (50),on,filter,25.0
+2B_dev50_on-cap4096,2B,Test drive (50),on,aggregate,0.0
+2B_dev50_on-cap4096,2B,Test drive (50),on,group_by,30.0
+2B_dev50_on-cap4096,2B,Test drive (50),on,join,12.5
+2B_dev50_on-cap4096,2B,Test drive (50),on,subquery,0.0
+2B_dev50_on-cap4096,2B,Test drive (50),on,date_range,50.0
+2B_dev200_off,2B,Balanced 200,off,filter,80.0
+2B_dev200_off,2B,Balanced 200,off,aggregate,40.0
+2B_dev200_off,2B,Balanced 200,off,group_by,30.0
+2B_dev200_off,2B,Balanced 200,off,join,55.0
+2B_dev200_off,2B,Balanced 200,off,order_limit,60.0
+2B_dev200_off,2B,Balanced 200,off,subquery,45.0
+2B_dev200_off,2B,Balanced 200,off,date_range,65.0
+4B_dev2240_off,4B,"Full practice set (2,240)",off,filter,100.0
+4B_dev2240_off,4B,"Full practice set (2,240)",off,aggregate,96.1
+4B_dev2240_off,4B,"Full practice set (2,240)",off,group_by,84.5
+4B_dev2240_off,4B,"Full practice set (2,240)",off,join,97.4
+4B_dev2240_off,4B,"Full practice set (2,240)",off,order_limit,77.7
+4B_dev2240_off,4B,"Full practice set (2,240)",off,subquery,83.4
+4B_dev2240_off,4B,"Full practice set (2,240)",off,date_range,98.7
+4B_dev50_off,4B,Test drive (50),off,filter,100.0
+4B_dev50_off,4B,Test drive (50),off,aggregate,100.0
+4B_dev50_off,4B,Test drive (50),off,group_by,80.0
+4B_dev50_off,4B,Test drive (50),off,join,100.0
+4B_dev50_off,4B,Test drive (50),off,subquery,100.0
+4B_dev50_off,4B,Test drive (50),off,date_range,100.0
+4B_dev50_on,4B,Test drive (50),on,filter,100.0
+4B_dev50_on,4B,Test drive (50),on,aggregate,100.0
+4B_dev50_on,4B,Test drive (50),on,group_by,90.0
+4B_dev50_on,4B,Test drive (50),on,join,87.5
+4B_dev50_on,4B,Test drive (50),on,subquery,100.0
+4B_dev50_on,4B,Test drive (50),on,date_range,100.0
+4B_dev200_off,4B,Balanced 200,off,filter,100.0
+4B_dev200_off,4B,Balanced 200,off,aggregate,85.0
+4B_dev200_off,4B,Balanced 200,off,group_by,75.0
+4B_dev200_off,4B,Balanced 200,off,join,95.0
+4B_dev200_off,4B,Balanced 200,off,order_limit,80.0
+4B_dev200_off,4B,Balanced 200,off,subquery,90.0
+4B_dev200_off,4B,Balanced 200,off,date_range,100.0
+9B_dev50_off,9B,Test drive (50),off,filter,100.0
+9B_dev50_off,9B,Test drive (50),off,aggregate,100.0
+9B_dev50_off,9B,Test drive (50),off,group_by,90.0
+9B_dev50_off,9B,Test drive (50),off,join,87.5
+9B_dev50_off,9B,Test drive (50),off,subquery,100.0
+9B_dev50_off,9B,Test drive (50),off,date_range,100.0
+9B_dev50_on,9B,Test drive (50),on,filter,100.0
+9B_dev50_on,9B,Test drive (50),on,aggregate,100.0
+9B_dev50_on,9B,Test drive (50),on,group_by,100.0
+9B_dev50_on,9B,Test drive (50),on,join,87.5
+9B_dev50_on,9B,Test drive (50),on,subquery,100.0
+9B_dev50_on,9B,Test drive (50),on,date_range,100.0
+9B_dev200_off,9B,Balanced 200,off,filter,100.0
+9B_dev200_off,9B,Balanced 200,off,aggregate,100.0
+9B_dev200_off,9B,Balanced 200,off,group_by,90.0
+9B_dev200_off,9B,Balanced 200,off,join,100.0
+9B_dev200_off,9B,Balanced 200,off,order_limit,90.0
+9B_dev200_off,9B,Balanced 200,off,subquery,100.0
+9B_dev200_off,9B,Balanced 200,off,date_range,100.0

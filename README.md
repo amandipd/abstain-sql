@@ -10,7 +10,7 @@ The score is TrustSQL's reliability score, RS(c): +1 for a right answer or a rig
 
 The chart plots that score across hill-climbing rounds (train, find the question types the model still fails, add harder questions aimed at them, train again) for Qwen3.5 0.8B, 2B, and 4B. Frontier models and the "decline everything" baseline sit on it as flat lines, at c = 0.5, 1, and 4. A trained model wins only if it beats both at several values of c.
 
-Every model is scored with the same grader on my own test split, on the energy and natural resources family that training never sees, and on 3 outside benchmarks that include questions to decline: TrustSQL, EHRSQL (hospital records, the 2024 shared task), and ABISS (8,901 test questions over 22 databases). BIRD dev measures plain accuracy.
+Every model is scored with the same grader on my own test split, on the energy and natural resources family that training never sees, and on 3 outside benchmarks that include questions to decline: TrustSQL, EHRSQL (hospital records, the 2024 shared task), and ABISS (5,855 test records over 22 databases). BIRD dev measures plain accuracy.
 
 ## What I train
 
@@ -54,7 +54,7 @@ uv sync                          # laptop: data generation, checker, calibration
 uv sync --frozen --extra train   # cloud GPU: adds TRL, vLLM, torch, transformers, PEFT
 uv run python -m pytest                   # runs the tests (works even where Windows blocks pytest.exe)
 uv run ruff check . && uv run ruff format .   # style check, then auto-format
-uv run python data/download_external.py   # BIRD dev and TrustSQL, about 470 MB
+uv run python data/download_external.py   # BIRD dev, TrustSQL, EHRSQL 2024, ABISS: about 725 MB
 uv run python data/check_external.py      # recount and rerun them; a few minutes
 uv run python -m data.generator.build      # all of Phase 1: designs, filled copies, questions; under a minute
 uv run python -m data.make_splits          # step 3.1: whole topics to splits; writes data/splits/splits.json
@@ -136,7 +136,7 @@ abstain-sql/
   reports/                   # research reports: 2 novelty checks, frontier vs small models, open-weight models I could train
   research_notes/            # the search notes behind each report, one folder per report, with every source link
   data/
-    download_external.py     # fetches BIRD dev and TrustSQL, checks pinned fingerprints
+    download_external.py     # fetches BIRD dev, TrustSQL, EHRSQL 2024, ABISS; checks pinned fingerprints
     check_external.py        # recounts both and reruns every gold query; writes the numbers
     generator/               # synthetic schemas, data, questions, declines (Phase 1)
       families.yaml          # 6 schema families of 10 topics each (step 1.1)

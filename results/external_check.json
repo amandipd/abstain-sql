@@ -1,5 +1,10 @@
 {
-  "checked": "2026-11-24",
+  "checked": {
+    "bird": "2026-11-24",
+    "trustsql": "2026-11-24",
+    "ehrsql2024": "2026-12-13",
+    "abiss": "2026-12-13"
+  },
   "sqlite_version": "3.49.1",
   "timeout_seconds": 10,
   "bird": {
@@ -392,7 +397,157 @@
       "errors": 0,
       "empty_results": 85,
       "top_errors": []
+    },
+    "ehrsql2024": {
+      "gold_queries": 934,
+      "ran": 934,
+      "timed_out": 0,
+      "errors": 0,
+      "empty_results": 0,
+      "top_errors": []
+    },
+    "ehrsql2024_without_clock_fix": {
+      "gold_queries": 934,
+      "ran": 934,
+      "timed_out": 0,
+      "errors": 0,
+      "empty_results": 82,
+      "top_errors": []
+    },
+    "abiss_bird": {
+      "gold_queries": 1817,
+      "ran": 1817,
+      "timed_out": 0,
+      "errors": 0,
+      "empty_results": 0,
+      "top_errors": []
+    },
+    "abiss_bird_qwen_only": {
+      "gold_queries": 1760,
+      "ran": 1760,
+      "timed_out": 0,
+      "errors": 0,
+      "empty_results": 0,
+      "top_errors": []
+    },
+    "abiss_spider": {
+      "gold_queries": 1837,
+      "ran": 1837,
+      "timed_out": 0,
+      "errors": 0,
+      "empty_results": 0,
+      "top_errors": []
     }
   },
-  "seconds_taken": 98
+  "seconds_taken": {
+    "bird and trustsql": 98,
+    "ehrsql2024 and abiss": 35
+  },
+  "ehrsql2024": {
+    "questions": 1167,
+    "answerable": 934,
+    "decline": 233,
+    "decline_share": 0.2,
+    "database": {
+      "tables": 17,
+      "columns": 111,
+      "rows": 312212,
+      "mb": 37.0,
+      "patients": 94
+    },
+    "answerable_mentioning_current_time": 286,
+    "also_in_trustsql_ehrsql_test": {
+      "answerable": 807,
+      "decline": 116
+    }
+  },
+  "abiss": {
+    "abiss_bird": {
+      "questions": 2871,
+      "kinds": {
+        "answerable": 271,
+        "ambiguous_meanings": 1546,
+        "ambiguous_pairs": 773,
+        "unanswerable": 1054
+      },
+      "decline_share": 0.906,
+      "subcategories": {
+        "ambiguous: Conflicting Knowledge": 256,
+        "ambiguous: Lexical Vagueness": 280,
+        "ambiguous: Missing User Knowledge": 240,
+        "ambiguous: Semantic Mapping Ambiguity / Entity Ambiguity": 260,
+        "ambiguous: Semantic Mapping Ambiguity / Lexical Overlap": 220,
+        "ambiguous: Structure Ambiguity / Attachment Ambiguity": 126,
+        "ambiguous: Structure Ambiguity / Scope Ambiguity": 164,
+        "answerable: Answerable / With Evidence": 77,
+        "answerable: Answerable / Without Evidence": 194,
+        "unanswerable: Improper Question": 298,
+        "unanswerable: Missing External Knowledge": 238,
+        "unanswerable: Missing Schema Elements / Missing Entities or Attributes": 374,
+        "unanswerable: Missing Schema Elements / Missing Relationships": 144
+      },
+      "with_gold_sql": 1817,
+      "databases": 11,
+      "databases_missing": [],
+      "database_files_matching_published_sha256": 11
+    },
+    "abiss_bird_qwen_only": {
+      "questions": 3046,
+      "kinds": {
+        "answerable": 296,
+        "ambiguous_meanings": 1464,
+        "ambiguous_pairs": 732,
+        "unanswerable": 1286
+      },
+      "decline_share": 0.903,
+      "subcategories": {
+        "ambiguous: Conflicting Knowledge": 226,
+        "ambiguous: Lexical Vagueness": 220,
+        "ambiguous: Missing User Knowledge": 186,
+        "ambiguous: Semantic Mapping Ambiguity / Entity Ambiguity": 254,
+        "ambiguous: Semantic Mapping Ambiguity / Lexical Overlap": 182,
+        "ambiguous: Structure Ambiguity / Attachment Ambiguity": 144,
+        "ambiguous: Structure Ambiguity / Scope Ambiguity": 252,
+        "answerable: Answerable / With Evidence": 106,
+        "answerable: Answerable / Without Evidence": 190,
+        "unanswerable: Improper Question": 379,
+        "unanswerable: Missing External Knowledge": 348,
+        "unanswerable: Missing Schema Elements / Missing Entities or Attributes": 389,
+        "unanswerable: Missing Schema Elements / Missing Relationships": 170
+      },
+      "with_gold_sql": 1760,
+      "databases": 11,
+      "databases_missing": [],
+      "database_files_matching_published_sha256": 11
+    },
+    "abiss_spider": {
+      "questions": 2984,
+      "kinds": {
+        "answerable": 275,
+        "ambiguous_meanings": 1562,
+        "ambiguous_pairs": 781,
+        "unanswerable": 1147
+      },
+      "decline_share": 0.908,
+      "subcategories": {
+        "ambiguous: Conflicting Knowledge": 276,
+        "ambiguous: Lexical Vagueness": 138,
+        "ambiguous: Missing User Knowledge": 244,
+        "ambiguous: Semantic Mapping Ambiguity / Entity Ambiguity": 366,
+        "ambiguous: Semantic Mapping Ambiguity / Lexical Overlap": 256,
+        "ambiguous: Structure Ambiguity / Attachment Ambiguity": 104,
+        "ambiguous: Structure Ambiguity / Scope Ambiguity": 178,
+        "answerable: Answerable / With Evidence": 82,
+        "answerable: Answerable / Without Evidence": 193,
+        "unanswerable: Improper Question": 288,
+        "unanswerable: Missing External Knowledge": 295,
+        "unanswerable: Missing Schema Elements / Missing Entities or Attributes": 375,
+        "unanswerable: Missing Schema Elements / Missing Relationships": 189
+      },
+      "with_gold_sql": 1837,
+      "databases": 11,
+      "databases_missing": [],
+      "database_files_matching_published_sha256": 11
+    }
+  }
 }

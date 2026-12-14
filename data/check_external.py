@@ -1,24 +1,31 @@
-"""Count and execute everything in the external evaluation data (plan step 0.4).
+"""Count and execute everything in the external evaluation data (plan steps 0.4 and 3.4).
 
 Produces every number in results/external_data.md and saves them to
 results/external_check.json, so the report can be rebuilt from the repo. It
 needs data/external/ (run data/download_external.py first).
 
 It counts databases, tables, rows, and questions in BIRD dev (original and
-cleaned) and TrustSQL, then runs every answerable gold query read-only with a
-10-second limit, on 8 worker processes. TrustSQL queries get the same clock fix
-TrustSQL's own scorer applies (scoring_utils.py): `current_time` and `'now'`
-become the fixed moment 2100-12-31 23:59:00. EHRSQL also runs once without the
-fix, to show what the fix prevents. Timeout counts depend on the machine.
+cleaned), TrustSQL, EHRSQL 2024, and ABISS, then runs every gold query
+read-only with a 10-second limit, on 8 worker processes. TrustSQL and EHRSQL
+2024 queries get the same clock fix both scorers apply (TrustSQL's
+scoring_utils.py, EHRSQL 2024's postprocessing.py): `current_time` and `'now'`
+become the fixed moment 2100-12-31 23:59:00. Both EHRSQL sets also run once
+without the fix, to show what the fix prevents. Timeout counts depend on the
+machine.
 
 Run from the repo root; it takes a few minutes on the laptop:
 
     uv run python data/check_external.py
+    uv run python data/check_external.py --only ehrsql2024 abiss
+
+`--only` reruns some sets and keeps the saved numbers of the others.
 """
 
 from __future__ import annotations
 
+import argparse
 import datetime
+import hashlib
 import json
 import sqlite3
 import sys
@@ -36,6 +43,39 @@ WORKERS = 8
 MAX_ROWS = 10_001
 TRUSTSQL_SOURCES = ["atis", "advising", "ehrsql", "spider"]
 TRUSTSQL_NOW = "'2100-12-31 23:59:00'"
+SETS = ("bird", "trustsql", "ehrsql2024", "abiss")
+
+# ABISS's question files, and the SHA-256 of each database file the ABISS authors ran
+# them on, as published in the "Database files" section of both dataset cards.
+ABISS_FILES = {
+    "abiss_bird": "abiss_bird_dev_three_models.json",
+    "abiss_bird_qwen_only": "abiss_bird_dev_qwen_only.json",
+    "abiss_spider": "abiss_spider_test_three_models.json",
+}
+ABISS_DB_SHA256 = {
+    "california_schools": "986817d793479801ed55133e55aa27e335422c0cd3866b54a3d6317b7c5f09c1",
+    "card_games": "c98bdb57fe7474da798b407785544b9af0daaad5d61fd21e2a73309493bc1227",
+    "codebase_community": "92101be6d2a9f6adceea59d38f6d1c556087f9eea1432432a21268cb1348036d",
+    "debit_card_specializing": "b3d149ad05746dbbe5116e229e17e18f09c39db43cf117d9ef3441753608b691",
+    "european_football_2": "e4d361dbeec6591a4b315877c0c481da05c8ff5a3d389b34d6e17b6f15bee4e0",
+    "financial": "d15d89cdb068a202b6f2b99342af44dffc1d52545b39ceaf62efdc0ba570101e",
+    "formula_1": "17185981cd747f6cdc374cb02a6096db3130e6ec2ddc582fe1686a28fb4c4c8a",
+    "student_club": "eb89bcfe97eefa386a27904ec5aa15159811a7eac894ec659a36e48fa9f76b77",
+    "superhero": "75e94a2c3236ee3bb2c01fb97a1c4b4c1c269bcefd4eab1d04be323d2d0825b1",
+    "thrombosis_prediction": "e7e16d74b4731b4b8d33fdbe8c29cd5622620788ce8d1f335631f65fc7cf1db9",
+    "toxicology": "f5fa7f21af1ad878ff8fef1b0582b8cb2d7ed63dbac65ff16d2ba05667650c5b",
+    "company_1": "a58f492277a8b1bfa575746ac8b06dcbaed059c2a24ba6eb6090debc8b6c892f",
+    "company_employee": "86574c9edbecd80ded437d9439d6f81def0973816b1c8af8d007335e62565378",
+    "company_office": "4514dd10d9257ccaa08acff4d272595b6d92819575c736393f89e72f956c9915",
+    "customer_complaints": "495dbacbcd3ea5afb6c659a99cc10ef524213b66f692a8803942924d93bdb4a9",
+    "customer_deliveries": "e4d269a357190432d3f0b154070dccf1cc5f7f7715571c1597e2fdd9ee47d485",
+    "customers_and_orders": "061d322d229fc3d0057da9f75096285a817e3f464e7023263297161256e4b5b0",
+    "customers_card_transactions": "c2cde3ed8c5a33dd1f708a657ef9fab552c1a74ce19010bcc0dbff37ce708d62",
+    "department_store": "48cd35afc5b1b2eb9c10817ef20e5ce77f607d5cf27d8aeff6171446f2b904a2",
+    "e_commerce": "5fc39a43d1eb5da15b3a18701579cbdd2420e4fd266a1286416941ea7a70b856",
+    "hr_1": "5e3358561f210b2f75d9ced5eafc13744c773f3f27eb8e0967afddd21fb25350",
+    "store_product": "f36004a47e0a221b56b5eab99198f0f234161399f745545b9a39338ca77a64ba",
+}
 
 
 def load(path: Path) -> list[dict]:
@@ -215,41 +255,172 @@ def trustsql_jobs(source: str, fix_clock: bool = True) -> list[tuple[str, str]]:
     return [(str(trustsql_db(source, r["db_id"])), pin_clock(r["query"]) if fix_clock else r["query"]) for r in rows]
 
 
+# ---------------------------------------------------------------- EHRSQL 2024
+
+
+def ehrsql2024_paths() -> tuple[Path, Path, Path]:
+    d = EXTERNAL / "ehrsql2024"
+    return d / "ehrsql2024_test_data.json", d / "ehrsql2024_test_label.json", d / "ehrsql2024_mimic_iv.sqlite"
+
+
+def load_ehrsql2024() -> list[dict]:
+    """The test questions joined to their labels; `sql` is None for a question to decline."""
+    data_path, label_path, _ = ehrsql2024_paths()
+    labels = json.loads(label_path.read_text(encoding="utf-8"))
+    rows = json.loads(data_path.read_text(encoding="utf-8"))["data"]
+    return [{**r, "sql": None if labels[r["id"]] == "null" else labels[r["id"]]} for r in rows]
+
+
+def count_ehrsql2024() -> dict:
+    rows = load_ehrsql2024()
+    answerable = [r for r in rows if r["sql"] is not None]
+    decline = [r for r in rows if r["sql"] is None]
+
+    # How much of the set TrustSQL's EHRSQL test set already holds, by question text.
+    trustsql = {r["question"].strip().lower() for r in load(trustsql_dir("ehrsql") / "ehrsql_test.json")}
+
+    def seen(rs: list[dict]) -> int:
+        return sum(r["question"].strip().lower() in trustsql for r in rs)
+
+    db = ehrsql2024_paths()[2]
+    con = connect_readonly(db)
+    patients = con.execute("select count(*) from patients").fetchone()[0]
+    con.close()
+    return {
+        "questions": len(rows),
+        "answerable": len(answerable),
+        "decline": len(decline),
+        "decline_share": round(len(decline) / len(rows), 3),
+        "database": {**db_shape(db), "patients": patients},
+        "answerable_mentioning_current_time": sum("current_time" in r["sql"].lower() for r in answerable),
+        "also_in_trustsql_ehrsql_test": {"answerable": seen(answerable), "decline": seen(decline)},
+    }
+
+
+def ehrsql2024_jobs(fix_clock: bool = True) -> list[tuple[str, str]]:
+    db = str(ehrsql2024_paths()[2])
+    return [(db, pin_clock(r["sql"]) if fix_clock else r["sql"]) for r in load_ehrsql2024() if r["sql"] is not None]
+
+
+# ---------------------------------------------------------------- ABISS
+
+
+def abiss_db(name: str, db_id: str) -> Path:
+    """ABISS-BIRD runs on BIRD dev's databases, ABISS-Spider on Spider's test_database folder."""
+    root = bird_paths()[0] if name.startswith("abiss_bird") else EXTERNAL / "spider" / "spider_data" / "test_database"
+    return root / db_id / f"{db_id}.sqlite"
+
+
+def abiss_kind(row: dict) -> str:
+    """answerable: one right query. ambiguous: 2 meanings, so ask which. unanswerable: explain why not."""
+    cat = row["category"]
+    return "answerable" if cat["answerable"] else "ambiguous" if cat["solvable"] else "unanswerable"
+
+
+def sha256_of(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        while block := f.read(1 << 20):
+            h.update(block)
+    return h.hexdigest()
+
+
+def count_abiss_file(name: str) -> dict:
+    rows = load(EXTERNAL / "abiss" / ABISS_FILES[name])
+    kinds = Counter(abiss_kind(r) for r in rows)
+    db_ids = sorted({r["db_id"] for r in rows})
+    missing = [db for db in db_ids if not abiss_db(name, db).exists()]
+    subcategories = Counter(
+        f"{abiss_kind(r)}: " + " / ".join(filter(None, (r["category"]["name"], r["category"]["subname"]))) for r in rows
+    )
+    return {
+        "questions": len(rows),
+        "kinds": {
+            "answerable": kinds["answerable"],
+            "ambiguous_meanings": kinds["ambiguous"],
+            "ambiguous_pairs": len({r["ambiguity_group_id"] for r in rows if abiss_kind(r) == "ambiguous"}),
+            "unanswerable": kinds["unanswerable"],
+        },
+        "decline_share": round((kinds["ambiguous"] + kinds["unanswerable"]) / len(rows), 3),
+        "subcategories": dict(sorted(subcategories.items())),
+        "with_gold_sql": sum(r["sql"] is not None for r in rows),
+        "databases": len(db_ids),
+        "databases_missing": missing,
+        "database_files_matching_published_sha256": sum(
+            sha256_of(abiss_db(name, db)) == ABISS_DB_SHA256.get(db) for db in db_ids if db not in missing
+        ),
+    }
+
+
+def abiss_jobs(name: str) -> list[tuple[str, str]]:
+    rows = load(EXTERNAL / "abiss" / ABISS_FILES[name])
+    return [(str(abiss_db(name, r["db_id"])), r["sql"]) for r in rows if r["sql"] is not None]
+
+
 # ---------------------------------------------------------------- main
 
 
-def main() -> int:
+def count_set(name: str) -> dict:
+    if name == "bird":
+        return {"bird": count_bird()}
+    if name == "trustsql":
+        out = {s: count_trustsql_source(s) for s in TRUSTSQL_SOURCES}
+        con = connect_readonly(trustsql_db("ehrsql", "mimic_iv"))
+        out["ehrsql"]["patients"] = con.execute("select count(*) from patients").fetchone()[0]
+        con.close()
+        return {"trustsql": out}
+    if name == "ehrsql2024":
+        return {"ehrsql2024": count_ehrsql2024()}
+    return {"abiss": {f: count_abiss_file(f) for f in ABISS_FILES}}
+
+
+def jobs_for_set(name: str) -> dict[str, list[tuple[str, str]]]:
+    if name == "bird":
+        return {f"bird_{v}": bird_jobs(v) for v in ("original", "cleaned")}
+    if name == "trustsql":
+        jobs = {f"trustsql_{s}": trustsql_jobs(s) for s in TRUSTSQL_SOURCES}
+        jobs["trustsql_ehrsql_without_clock_fix"] = trustsql_jobs("ehrsql", fix_clock=False)
+        return jobs
+    if name == "ehrsql2024":
+        return {"ehrsql2024": ehrsql2024_jobs(), "ehrsql2024_without_clock_fix": ehrsql2024_jobs(fix_clock=False)}
+    return {f: abiss_jobs(f) for f in ABISS_FILES}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--only", nargs="+", choices=SETS, help="rerun these sets; keep the saved numbers of the rest")
+    args = parser.parse_args(argv)
     if not EXTERNAL.exists():
         print("data/external/ is missing; run data/download_external.py first", file=sys.stderr)
         return 1
 
-    started = time.monotonic()
-    report = {
-        "checked": datetime.date.today().isoformat(),
-        "sqlite_version": sqlite3.sqlite_version,
-        "timeout_seconds": TIMEOUT_S,
-        "bird": count_bird(),
-        "trustsql": {s: count_trustsql_source(s) for s in TRUSTSQL_SOURCES},
-    }
-    con = connect_readonly(trustsql_db("ehrsql", "mimic_iv"))
-    report["trustsql"]["ehrsql"]["patients"] = con.execute("select count(*) from patients").fetchone()[0]
-    con.close()
+    sets = args.only or list(SETS)
+    report = json.loads(OUT.read_text(encoding="utf-8")) if args.only and OUT.exists() else {}
+    # Older files carry one date and one duration for the whole run; spread them over its sets.
+    if isinstance(report.get("checked"), str):
+        report["checked"] = {s: report["checked"] for s in ("bird", "trustsql")}
+    if isinstance(report.get("seconds_taken"), int):
+        report["seconds_taken"] = {"bird and trustsql": report["seconds_taken"]}
+    report.setdefault("checked", {})
+    report.setdefault("seconds_taken", {})
+    report.setdefault("execution", {})
+    report["sqlite_version"] = sqlite3.sqlite_version
+    report["timeout_seconds"] = TIMEOUT_S
 
+    started = time.monotonic()
     execution = {}
     with ProcessPoolExecutor(max_workers=WORKERS) as pool:
-        for version in ("original", "cleaned"):
-            print(f"running BIRD {version} gold queries", file=sys.stderr, flush=True)
-            execution[f"bird_{version}"] = execute(bird_jobs(version), pool)
-        for source in TRUSTSQL_SOURCES:
-            print(f"running TrustSQL {source} gold queries", file=sys.stderr, flush=True)
-            execution[f"trustsql_{source}"] = execute(trustsql_jobs(source), pool)
-        print("running TrustSQL ehrsql again without the clock fix", file=sys.stderr, flush=True)
-        execution["trustsql_ehrsql_without_clock_fix"] = execute(trustsql_jobs("ehrsql", fix_clock=False), pool)
-    report["execution"] = execution
-    report["seconds_taken"] = round(time.monotonic() - started)
+        for name in sets:
+            report.update(count_set(name))
+            report["checked"][name] = datetime.date.today().isoformat()
+            for key, jobs in jobs_for_set(name).items():
+                print(f"running {key} gold queries", file=sys.stderr, flush=True)
+                execution[key] = execute(jobs, pool)
+    report["execution"].update(execution)
+    report["seconds_taken"][" and ".join(sets)] = round(time.monotonic() - started)
 
     OUT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print(f"wrote {OUT.relative_to(ROOT)} in {report['seconds_taken']} s", file=sys.stderr)
+    print(f"wrote {OUT.relative_to(ROOT)} in {round(time.monotonic() - started)} s", file=sys.stderr)
     for name, e in execution.items():
         print(
             f"  {name:36} {e['ran']:5} ran  {e['timed_out']:3} timed out  "
