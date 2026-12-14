@@ -16,6 +16,9 @@ topics:
           - {names: [city], type: text, role: category, values: [Charlotte, Phoenix, Minneapolis, Pittsburgh, Tampa, Sacramento, Kansas City, Richmond]}
           - {names: [opened_date], type: date, role: date, min: "1970-01-01", max: "2024-12-31"}
           - {names: [total_deposits, deposits_total], type: real, role: number, min: 5000000, max: 900000000, optional: true}
+          - {names: [customer_rating, satisfaction_score], type: real, role: number, min: 1, max: 5}
+          - {names: [weekday_visitors], type: integer, role: number, min: 50, max: 2500}
+          - {names: [weekend_visitors], type: integer, role: number, min: 0, max: 900}
 
       - key: customers
         names: [customers, clients]
@@ -57,6 +60,9 @@ topics:
           - {names: [network, card_network], type: text, role: category, values: [Visa, Mastercard, Amex, Discover]}
           - {names: [issued_date, issue_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
           - {names: [credit_limit, spending_limit], type: real, role: number, min: 0, max: 50000, optional: true}
+          - {names: [expiration_date, expiry_date], type: date, role: date, min: "2020-01-01", max: "2031-12-31"}
+          - {names: [purchase_apr], type: real, role: number, min: 0, max: 29.99}
+          - {names: [cash_advance_apr], type: real, role: number, min: 18, max: 29.99}
 
       - key: merchants
         names: [merchants]
@@ -95,6 +101,7 @@ topics:
           - {names: [job_title, position], type: text, role: category, values: [teller, personal banker, branch manager, loan officer, financial advisor]}
           - {names: [hire_date], type: date, role: date, min: "1995-01-01", max: "2025-12-31"}
           - {names: [annual_salary, salary], type: real, role: number, min: 32000, max: 240000, optional: true}
+          - {names: [performance_rating, review_score], type: real, role: number, min: 1, max: 5}
 
       - key: atms
         names: [atms, cash_machines]
@@ -105,6 +112,7 @@ topics:
           - {names: [installed_date, install_date], type: date, role: date, min: "2005-01-01", max: "2025-12-31"}
           - {names: [cash_capacity, max_cash_load], type: real, role: number, min: 50000, max: 400000}
           - {names: [accepts_deposits, is_deposit_enabled], type: integer, role: flag, optional: true}
+          - {names: [uptime_pct, uptime_percent], type: real, role: number, min: 85, max: 100}
 
       - key: service_requests
         names: [service_requests, support_tickets]
@@ -116,6 +124,8 @@ topics:
           - {names: [contact_channel, channel], type: text, role: category, values: [phone, branch, chat, email]}
           - {names: [days_to_resolve, resolution_days], type: integer, role: number, min: 0, max: 30}
           - {names: [credit_issued, goodwill_credit], type: real, role: number, min: 0, max: 500, optional: true}
+          - {names: [due_date], type: date, role: date, min: "2020-01-01", max: "2029-12-31"}
+          - {names: [satisfaction_score, customer_rating], type: integer, role: number, min: 1, max: 5}
 
   finance:
     tables:
@@ -137,6 +147,8 @@ topics:
           - {names: [name, product_name], type: text, role: entity_name, values: [30-year fixed mortgage, 15-year fixed mortgage, auto loan, personal loan, student loan, small business loan, home equity line]}
           - {names: [loan_type, category], type: text, role: category, values: [mortgage, auto, personal, student, business]}
           - {names: [base_rate, base_apr], type: real, role: number, min: 2.5, max: 14}
+          - {names: [min_amount], type: real, role: number, min: 500, max: 50000}
+          - {names: [max_amount], type: real, role: number, min: 50000, max: 2000000}
 
       - key: loan_officers
         names: [loan_officers, underwriters]
@@ -146,6 +158,7 @@ topics:
           - {names: [last_name], type: text, role: last_name}
           - {names: [region, territory], type: text, role: category, values: [Northeast, Southeast, Midwest, Southwest, West]}
           - {names: [hire_date], type: date, role: date, min: "2000-01-01", max: "2025-12-31"}
+          - {names: [customer_rating, satisfaction_score], type: real, role: number, min: 1, max: 5}
 
       - key: applications
         names: [applications, loan_applications]
@@ -168,15 +181,17 @@ topics:
           - {names: [term_months], type: integer, role: number, min: 12, max: 360}
           - {names: [originated_date, origination_date], type: date, role: date, min: "2019-01-01", max: "2025-12-31"}
           - {names: [status, loan_status], type: text, role: category, values: [current, late, defaulted, paid off, charged off]}
+          - {names: [maturity_date], type: date, role: date, min: "2024-01-01", max: "2038-12-31"}
 
       - key: repayments
         names: [repayments, payments]
         id: [repayment_id, payment_id]
         columns:
           - {role: fk, ref: loans, type: integer}
-          - {names: [due_date], type: date, role: date, min: "2019-02-01", max: "2025-12-31"}
+          - {names: [due_date], type: date, role: date, min: "2019-01-01", max: "2029-12-31"}
           - {names: [amount_paid, payment_amount], type: real, role: number, min: 0, max: 9000}
           - {names: [days_late], type: integer, role: number, min: 0, max: 120}
+          - {names: [paid_date, payment_date], type: date, role: date, min: "2019-02-01", max: "2025-12-31"}
 
       - key: collateral
         names: [collateral, collateral_items]
@@ -186,6 +201,7 @@ topics:
           - {names: [collateral_type, asset_type], type: text, role: category, values: [house, vehicle, equipment, savings deposit, inventory]}
           - {names: [appraised_value, valuation], type: real, role: number, min: 2000, max: 2500000}
           - {names: [appraisal_date, valued_on], type: date, role: date, min: "2019-01-01", max: "2025-12-31"}
+          - {names: [insurance_expiry_date, insurance_expiration_date], type: date, role: date, min: "2024-01-01", max: "2030-12-31"}
 
       - key: credit_checks
         names: [credit_checks, credit_reports]
@@ -224,6 +240,7 @@ topics:
           - {role: fk, ref: loan_products, type: integer}
           - {names: [effective_date, changed_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
           - {names: [new_rate, new_apr], type: real, role: number, min: 2.5, max: 14}
+          - {names: [old_rate, previous_rate], type: real, role: number, min: 2.5, max: 14}
           - {names: [reason, change_reason], type: text, role: category, values: [Fed rate change, competitive adjustment, risk repricing, promotion]}
 
   insurance:
@@ -247,6 +264,7 @@ topics:
           - {names: [agency, firm], type: text, role: category, values: [direct, Harbor Insurance Group, Keystone Brokers, Pinnacle Agency]}
           - {names: [license_state], type: text, role: category, values: [CA, TX, FL, NY, IL, OH, GA, WA]}
           - {names: [commission_rate, commission_pct], type: real, role: number, min: 2, max: 15}
+          - {names: [customer_rating, satisfaction_score], type: real, role: number, min: 1, max: 5}
 
       - key: products
         names: [products, coverage_plans]
@@ -255,6 +273,8 @@ topics:
           - {names: [name, plan_name], type: text, role: entity_name, values: [Auto Standard, Auto Premium, Homeowners Basic, Homeowners Plus, Renters Essential, Term Life 20, Whole Life, Personal Umbrella]}
           - {names: [line_of_business, coverage_line], type: text, role: category, values: [auto, home, renters, life, umbrella]}
           - {names: [base_premium, list_premium], type: real, role: number, min: 120, max: 6000}
+          - {names: [min_deductible], type: integer, role: number, min: 0, max: 1000}
+          - {names: [max_deductible], type: integer, role: number, min: 1000, max: 10000}
 
       - key: policies
         names: [policies]
@@ -267,6 +287,7 @@ topics:
           - {names: [annual_premium, premium], type: real, role: number, min: 150, max: 12000}
           - {names: [deductible], type: integer, role: number, min: 0, max: 5000}
           - {names: [status, policy_status], type: text, role: category, values: [active, lapsed, cancelled, expired]}
+          - {names: [expiration_date, renewal_date], type: date, role: date, min: "2020-01-01", max: "2030-12-31"}
 
       - key: vehicles
         names: [insured_vehicles, vehicles]
@@ -296,6 +317,7 @@ topics:
           - {names: [last_name], type: text, role: last_name}
           - {names: [specialty], type: text, role: category, values: [auto, property, liability, life]}
           - {names: [years_experience], type: integer, role: number, min: 1, max: 35}
+          - {names: [customer_rating, satisfaction_score], type: real, role: number, min: 1, max: 5}
 
       - key: claims
         names: [claims]
@@ -307,6 +329,8 @@ topics:
           - {names: [claim_type, cause_of_loss], type: text, role: category, values: [collision, theft, water damage, fire, liability, windstorm, death benefit]}
           - {names: [amount_claimed, claimed_amount], type: real, role: number, min: 200, max: 500000}
           - {names: [status, claim_status], type: text, role: category, values: [open, approved, denied, paid, in litigation]}
+          - {names: [reported_date, filed_date], type: date, role: date, min: "2016-01-01", max: "2025-12-31"}
+          - {names: [approved_amount, settled_amount], type: real, role: number, min: 0, max: 500000}
 
       - key: claim_payments
         names: [claim_payments, payouts]
@@ -322,9 +346,10 @@ topics:
         id: [premium_payment_id, billing_payment_id]
         columns:
           - {role: fk, ref: policies, type: integer}
-          - {names: [due_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
+          - {names: [due_date], type: date, role: date, min: "2015-01-01", max: "2029-12-31"}
           - {names: [amount, amount_due], type: real, role: number, min: 20, max: 2000}
           - {names: [status, payment_status], type: text, role: category, values: [paid, late, missed]}
+          - {names: [paid_date, payment_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
 
       - key: quotes
         names: [quotes, premium_quotes]
@@ -335,6 +360,7 @@ topics:
           - {names: [quoted_date, quote_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
           - {names: [quoted_premium, quoted_amount], type: real, role: number, min: 150, max: 12000}
           - {names: [outcome, quote_status], type: text, role: category, values: [accepted, declined, expired, open]}
+          - {names: [expiration_date, expiry_date], type: date, role: date, min: "2015-01-01", max: "2029-12-31"}
           - {names: [sales_channel, channel], type: text, role: category, values: [online, agent, phone, comparison site], optional: true}
 
   venture capital:
@@ -357,6 +383,9 @@ topics:
           - {names: [vintage_year], type: integer, role: number, min: 2005, max: 2025}
           - {names: [fund_size_millions, size_millions], type: real, role: number, min: 20, max: 5000}
           - {names: [strategy, stage_focus], type: text, role: category, values: [seed, early stage, growth, late stage, sector-focused]}
+          - {names: [net_return_pct], type: real, role: number, min: -20, max: 45}
+          - {names: [gross_return_pct], type: real, role: number, min: -15, max: 60}
+          - {names: [maturity_date, term_end_date], type: date, role: date, min: "2022-01-01", max: "2036-12-31"}
 
       - key: partners
         names: [partners, investment_team]
@@ -416,6 +445,7 @@ topics:
           - {names: [exit_type], type: text, role: category, values: [acquisition, IPO, secondary sale, shutdown]}
           - {names: [exit_date, completed_date], type: date, role: date, min: "2010-01-01", max: "2025-12-31"}
           - {names: [exit_value_millions, deal_value_millions], type: real, role: number, min: 0, max: 60000}
+          - {names: [lockup_expiry_date, lockup_expiration_date], type: date, role: date, min: "2015-01-01", max: "2029-12-31"}
 
       - key: limited_partners
         names: [limited_partners, lps]
@@ -424,6 +454,7 @@ topics:
           - {names: [name, investor_name], type: text, role: entity_name, kind: institutional investor}
           - {names: [lp_type, investor_type], type: text, role: category, values: [pension fund, university endowment, family office, sovereign wealth fund, insurance company, fund of funds]}
           - {names: [country], type: text, role: category, values: [USA, Canada, UK, Germany, Japan, Singapore, UAE, Norway]}
+          - {names: [aum_millions, assets_under_management_millions], type: real, role: number, min: 100, max: 1500000}
 
       - key: lp_commitments
         names: [lp_commitments, fund_commitments]
@@ -433,6 +464,8 @@ topics:
           - {role: fk, ref: funds, type: integer}
           - {names: [committed_millions, commitment_millions], type: real, role: number, min: 1, max: 500}
           - {names: [commitment_date, signed_date], type: date, role: date, min: "2005-01-01", max: "2025-12-31"}
+          - {names: [called_amount_millions], type: real, role: number, min: 0, max: 400}
+          - {names: [unfunded_amount_millions], type: real, role: number, min: 0, max: 300}
 
       - key: startup_financials
         names: [financial_reports, annual_reports]
@@ -443,6 +476,7 @@ topics:
           - {names: [revenue_millions, annual_revenue_millions], type: real, role: number, min: 0, max: 3000}
           - {names: [net_burn_millions, burn_millions], type: real, role: number, min: 0, max: 400, optional: true}
           - {names: [gross_margin_pct, gross_margin_percent], type: real, role: number, min: -40, max: 90}
+          - {names: [operating_margin_pct, ebitda_margin_pct], type: real, role: number, min: -150, max: 45}
 
       - key: distributions
         names: [distributions, fund_distributions]
@@ -481,6 +515,8 @@ topics:
           - {names: [token_standard, standard], type: text, role: category, values: [native, ERC-20, SPL, ERC-721]}
           - {names: [decimals], type: integer, role: number, min: 0, max: 18}
           - {names: [launch_date, listed_date], type: date, role: date, min: "2015-07-30", max: "2025-12-31", optional: true}
+          - {names: [circulating_supply], type: real, role: number, min: 1000000, max: 100000000000}
+          - {names: [max_supply], type: real, role: number, min: 1000000, max: 200000000000}
 
       - key: token_prices
         names: [token_prices, price_history]
@@ -490,6 +526,8 @@ topics:
           - {names: [price_date, trading_date], type: date, role: date, min: "2021-01-01", max: "2025-12-31"}
           - {names: [close_usd, price_usd], type: real, role: number, min: 0.0001, max: 5000}
           - {names: [volume_usd, daily_volume_usd], type: real, role: number, min: 1000, max: 9000000000}
+          - {names: [high_price_usd], type: real, role: number, min: 0.0001, max: 5500}
+          - {names: [low_price_usd], type: real, role: number, min: 0.0001, max: 4800}
 
       - key: transfers
         names: [transfers, token_transfers]
@@ -511,6 +549,7 @@ topics:
           - {names: [deployed_date, deployment_date], type: date, role: date, min: "2016-01-01", max: "2025-12-31"}
           - {names: [is_audited, audited], type: integer, role: flag}
           - {names: [tvl_usd, total_value_locked_usd], type: real, role: number, min: 0, max: 9000000000, optional: true}
+          - {names: [audit_score, trust_score], type: real, role: number, min: 0, max: 100}
 
       - key: audits
         names: [audits, security_audits]
@@ -531,6 +570,7 @@ topics:
           - {names: [attack_type, attack_vector], type: text, role: category, values: [reentrancy, oracle manipulation, private key compromise, flash loan, bridge exploit, logic error]}
           - {names: [amount_lost_usd, loss_usd], type: real, role: number, min: 10000, max: 600000000}
           - {names: [funds_recovered, recovered], type: integer, role: flag, optional: true}
+          - {names: [disclosed_date, reported_date], type: date, role: date, min: "2017-01-01", max: "2025-12-31"}
 
       - key: validators
         names: [validators, node_operators]
@@ -552,6 +592,7 @@ topics:
           - {names: [votes_for, yes_votes], type: integer, role: number, min: 0, max: 5000000}
           - {names: [votes_against, no_votes], type: integer, role: number, min: 0, max: 5000000}
           - {names: [outcome, result], type: text, role: category, values: [passed, failed, pending]}
+          - {names: [deadline], type: date, role: date, min: "2019-01-01", max: "2029-12-31"}
 
   real estate:
     tables:
@@ -563,6 +604,7 @@ topics:
           - {names: [affiliation, franchise], type: text, role: category, values: [independent, Keller Williams, RE/MAX, Coldwell Banker, Century 21, Berkshire Hathaway HomeServices]}
           - {names: [founded_year], type: integer, role: number, min: 1950, max: 2022}
           - {names: [office_count, offices], type: integer, role: number, min: 1, max: 40, optional: true}
+          - {names: [client_rating, review_score], type: real, role: number, min: 1, max: 5}
 
       - key: agents
         names: [agents, realtors]
@@ -574,6 +616,8 @@ topics:
           - {names: [licensed_date, license_date], type: date, role: date, min: "1990-01-01", max: "2025-12-31"}
           - {names: [commission_split_pct, split_pct], type: real, role: number, min: 50, max: 90}
           - {names: [designation, certification], type: text, role: category, values: [none, ABR, CRS, GRI, SRES], optional: true}
+          - {names: [license_expiration_date, license_expiry_date], type: date, role: date, min: "2025-01-01", max: "2029-12-31"}
+          - {names: [client_rating, review_score], type: real, role: number, min: 1, max: 5}
 
       - key: properties
         names: [properties, homes]
@@ -597,6 +641,8 @@ topics:
           - {names: [list_price, asking_price], type: real, role: number, min: 90000, max: 3500000}
           - {names: [status, listing_status], type: text, role: category, values: [active, pending, sold, expired, withdrawn]}
           - {names: [days_on_market], type: integer, role: number, min: 0, max: 365}
+          - {names: [original_price, original_list_price], type: real, role: number, min: 95000, max: 3800000}
+          - {names: [expiration_date], type: date, role: date, min: "2015-01-01", max: "2029-12-31"}
 
       - key: buyers
         names: [buyers, home_buyers]
@@ -618,13 +664,16 @@ topics:
           - {names: [sale_price, final_price], type: real, role: number, min: 85000, max: 3600000}
           - {names: [financing_type, loan_type], type: text, role: category, values: [conventional, FHA, VA, cash, jumbo]}
           - {names: [seller_concessions, concessions], type: real, role: number, min: 0, max: 25000, optional: true}
+          - {names: [contract_date, under_contract_date], type: date, role: date, min: "2014-11-01", max: "2025-12-31"}
+          - {names: [buyer_agent_commission_pct], type: real, role: number, min: 1, max: 3.5}
+          - {names: [seller_agent_commission_pct], type: real, role: number, min: 1, max: 3.5}
 
       - key: showings
         names: [showings, viewings]
         id: [showing_id, viewing_id]
         columns:
           - {role: fk, ref: listings, type: integer}
-          - {names: [scheduled_date, visit_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
+          - {names: [scheduled_date, visit_date], type: date, role: date, min: "2015-01-01", max: "2029-12-31"}
           - {names: [party_size, attendees], type: integer, role: number, min: 1, max: 6}
           - {names: [feedback, buyer_interest], type: text, role: category, values: [very interested, interested, neutral, not interested]}
           - {names: [duration_minutes], type: integer, role: number, min: 10, max: 90, optional: true}
@@ -650,16 +699,18 @@ topics:
           - {names: [monthly_rent, rent], type: real, role: number, min: 700, max: 9000}
           - {names: [security_deposit, deposit], type: real, role: number, min: 0, max: 15000, optional: true}
           - {names: [status, lease_status], type: text, role: category, values: [active, ended, terminated early, renewed]}
+          - {names: [renewal_date, expiration_date], type: date, role: date, min: "2016-01-01", max: "2030-12-31"}
 
       - key: rent_payments
         names: [rent_payments, rent_receipts]
         id: [rent_payment_id, receipt_id]
         columns:
           - {role: fk, ref: leases, type: integer}
-          - {names: [due_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
+          - {names: [due_date], type: date, role: date, min: "2015-01-01", max: "2029-12-31"}
           - {names: [amount_paid, paid_amount], type: real, role: number, min: 700, max: 9000}
           - {names: [days_late], type: integer, role: number, min: 0, max: 60}
           - {names: [method, payment_method], type: text, role: category, values: [ACH, check, online portal, money order]}
+          - {names: [paid_date, received_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
 
       - key: inspections
         names: [inspections, home_inspections]
@@ -679,6 +730,8 @@ topics:
           - {names: [assessment_date, assessed_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
           - {names: [assessed_value], type: real, role: number, min: 50000, max: 4000000}
           - {names: [annual_tax, tax_amount], type: real, role: number, min: 500, max: 60000}
+          - {names: [land_value], type: real, role: number, min: 10000, max: 1500000}
+          - {names: [improvement_value, building_value], type: real, role: number, min: 40000, max: 2500000}
           - {names: [homestead_exemption, has_homestead_exemption], type: integer, role: flag, optional: true}
 
   brokerage:
@@ -692,6 +745,8 @@ topics:
           - {names: [credential, designation], type: text, role: category, values: [CFP, CFA, ChFC, Series 7 only]}
           - {names: [hire_date, start_date], type: date, role: date, min: "1995-01-01", max: "2025-12-31"}
           - {names: [office_city, city], type: text, role: category, values: [New York, Chicago, Boston, Denver, Seattle, Atlanta, Houston, San Diego], optional: true}
+          - {names: [aum_millions, assets_under_management_millions], type: real, role: number, min: 5, max: 3000}
+          - {names: [client_rating, satisfaction_score], type: real, role: number, min: 1, max: 5}
 
       - key: clients
         names: [clients, investors]
@@ -712,6 +767,7 @@ topics:
           - {names: [account_type, registration_type], type: text, role: category, values: [individual taxable, joint taxable, traditional IRA, Roth IRA, trust, custodial]}
           - {names: [opened_date, open_date], type: date, role: date, min: "2000-01-01", max: "2025-12-31"}
           - {names: [cash_balance, cash_available], type: real, role: number, min: 0, max: 2000000}
+          - {names: [margin_balance], type: real, role: number, min: 0, max: 1000000}
           - {names: [margin_enabled, is_margin], type: integer, role: flag, optional: true}
 
       - key: securities
@@ -734,6 +790,7 @@ topics:
           - {names: [quantity, shares], type: integer, role: number, min: 1, max: 5000}
           - {names: [price, fill_price], type: real, role: number, min: 1, max: 900}
           - {names: [commission, commission_usd], type: real, role: number, min: 0, max: 50, optional: true}
+          - {names: [settlement_date, settled_date], type: date, role: date, min: "2018-01-02", max: "2025-12-31"}
 
       - key: holdings
         names: [holdings, positions]
@@ -752,6 +809,7 @@ topics:
           - {role: fk, ref: securities, type: integer}
           - {names: [price_date, trading_day], type: date, role: date, min: "2018-01-01", max: "2025-12-31"}
           - {names: [close_price, closing_price], type: real, role: number, min: 1, max: 900}
+          - {names: [open_price, opening_price], type: real, role: number, min: 1, max: 900}
           - {names: [volume, shares_traded], type: integer, role: number, min: 1000, max: 90000000}
 
       - key: dividends
@@ -762,6 +820,7 @@ topics:
           - {names: [pay_date, payment_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
           - {names: [amount_per_share, per_share_amount], type: real, role: number, min: 0.01, max: 5}
           - {names: [payment_type, payout_type], type: text, role: category, values: [regular, special, return of capital]}
+          - {names: [ex_dividend_date, record_date], type: date, role: date, min: "2014-12-01", max: "2025-12-31"}
 
       - key: cash_transfers
         names: [cash_transfers, money_movements]
@@ -801,6 +860,8 @@ topics:
           - {names: [name], type: text, role: entity_name, values: [Finance, Marketing, Sales, Engineering, Operations, Human Resources, Legal, Customer Support]}
           - {names: [region, business_region], type: text, role: category, values: [North America, EMEA, APAC, Latin America]}
           - {names: [headcount, employee_count], type: integer, role: number, min: 3, max: 900, optional: true}
+          - {names: [opex_budget_usd], type: real, role: number, min: 50000, max: 20000000}
+          - {names: [capex_budget_usd], type: real, role: number, min: 0, max: 10000000}
 
       - key: ledger_accounts
         names: [ledger_accounts, gl_accounts]
@@ -819,6 +880,8 @@ topics:
           - {names: [spend_category, service_category], type: text, role: category, values: [software, office supplies, logistics, professional services, utilities, facilities, raw materials]}
           - {names: [payment_terms, terms], type: text, role: category, values: [net 15, net 30, net 45, net 60]}
           - {names: [onboarded_date, since_date], type: date, role: date, min: "2010-01-01", max: "2025-12-31", optional: true}
+          - {names: [on_time_rate_pct, on_time_delivery_pct], type: real, role: number, min: 60, max: 100}
+          - {names: [contract_end_date, contract_renewal_date], type: date, role: date, min: "2024-01-01", max: "2031-12-31"}
 
       - key: customers
         names: [customers, clients]
@@ -867,6 +930,7 @@ topics:
           - {names: [invoice_date, issued_date], type: date, role: date, min: "2018-01-01", max: "2025-12-31"}
           - {names: [amount, invoice_amount], type: real, role: number, min: 100, max: 900000}
           - {names: [terms_days, payment_terms_days], type: integer, role: number, min: 15, max: 90}
+          - {names: [due_date], type: date, role: date, min: "2018-01-01", max: "2029-12-31"}
           - {names: [status, invoice_status], type: text, role: category, values: [paid, open, overdue, written off]}
 
       - key: customer_payments
@@ -887,6 +951,7 @@ topics:
           - {names: [bill_date, received_date], type: date, role: date, min: "2018-01-01", max: "2025-12-31"}
           - {names: [amount, bill_amount], type: real, role: number, min: 50, max: 500000}
           - {names: [status, bill_status], type: text, role: category, values: [paid, unpaid, overdue, disputed]}
+          - {names: [due_date], type: date, role: date, min: "2018-01-01", max: "2029-12-31"}
 
       - key: budgets
         names: [budgets, budget_lines]
@@ -897,6 +962,7 @@ topics:
           - {names: [fiscal_year], type: integer, role: number, min: 2018, max: 2026}
           - {names: [fiscal_quarter], type: integer, role: number, min: 1, max: 4}
           - {names: [budgeted_amount, planned_amount], type: real, role: number, min: 1000, max: 5000000}
+          - {names: [actual_amount], type: real, role: number, min: 0, max: 6000000}
           - {names: [is_approved, approved], type: integer, role: flag, optional: true}
 
       - key: expense_reports
@@ -908,6 +974,7 @@ topics:
           - {names: [expense_category, spend_type], type: text, role: category, values: [travel, meals, software, training, supplies, client entertainment]}
           - {names: [amount, claimed_amount], type: real, role: number, min: 5, max: 15000}
           - {names: [status, approval_status], type: text, role: category, values: [approved, rejected, pending, reimbursed]}
+          - {names: [reimbursed_date, paid_date], type: date, role: date, min: "2018-01-05", max: "2025-12-31"}
 
   crowdfunding:
     tables:
@@ -933,6 +1000,7 @@ topics:
           - {names: [goal_amount, funding_goal], type: real, role: number, min: 1000, max: 2000000}
           - {names: [duration_days], type: integer, role: number, min: 15, max: 60}
           - {names: [status, outcome], type: text, role: category, values: [successful, failed, canceled, live]}
+          - {names: [deadline], type: date, role: date, min: "2015-01-01", max: "2029-12-31"}
           - {names: [is_staff_pick, featured], type: integer, role: flag, optional: true}
 
       - key: reward_tiers
@@ -942,8 +1010,9 @@ topics:
           - {role: fk, ref: campaigns, type: integer}
           - {names: [name, tier_name], type: text, role: entity_name, values: [Early Bird, Standard Edition, Deluxe Edition, Collector Edition, Digital Copy, Thank You Card, Signed Print]}
           - {names: [minimum_pledge, min_amount], type: real, role: number, min: 1, max: 5000}
+          - {names: [maximum_pledge, max_amount], type: real, role: number, min: 50, max: 10000}
           - {names: [quantity_limit, units_available], type: integer, role: number, min: 10, max: 5000, optional: true}
-          - {names: [estimated_delivery, ships_by], type: date, role: date, min: "2015-06-01", max: "2026-12-31"}
+          - {names: [estimated_delivery, ships_by], type: date, role: date, min: "2015-01-01", max: "2029-12-31"}
 
       - key: backers
         names: [backers, supporters]
@@ -983,6 +1052,7 @@ topics:
           - {names: [carrier], type: text, role: category, values: [USPS, UPS, FedEx, DHL, Royal Mail]}
           - {names: [shipping_cost, postage], type: real, role: number, min: 2, max: 120}
           - {names: [was_delivered, delivered], type: integer, role: flag}
+          - {names: [estimated_delivery, expected_delivery], type: date, role: date, min: "2015-01-01", max: "2029-12-31"}
 
       - key: campaign_posts
         names: [campaign_posts, announcements]
@@ -1013,6 +1083,8 @@ topics:
           - {names: [paid_date, transferred_date], type: date, role: date, min: "2015-02-01", max: "2025-12-31"}
           - {names: [net_amount, amount_paid], type: real, role: number, min: 500, max: 2000000}
           - {names: [fee_pct, platform_fee_pct], type: real, role: number, min: 5, max: 10}
+          - {names: [gross_amount], type: real, role: number, min: 550, max: 2200000}
+          - {names: [scheduled_date], type: date, role: date, min: "2015-01-01", max: "2029-12-31"}
 
       - key: traffic_stats
         names: [traffic_stats, page_traffic]
@@ -1032,6 +1104,7 @@ topics:
           - {names: [target_amount, unlock_amount], type: real, role: number, min: 2000, max: 5000000}
           - {names: [announced_date, added_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
           - {names: [is_unlocked, unlocked], type: integer, role: flag}
+          - {names: [deadline], type: date, role: date, min: "2015-01-01", max: "2029-12-31"}
 
   retirement plans:
     tables:
@@ -1054,6 +1127,7 @@ topics:
           - {names: [employer_match_pct, match_pct], type: real, role: number, min: 0, max: 6}
           - {names: [vesting_years, vesting_period_years], type: integer, role: number, min: 0, max: 6}
           - {names: [auto_enroll, has_auto_enrollment], type: integer, role: flag, optional: true}
+          - {names: [renewal_date, contract_renewal_date], type: date, role: date, min: "2024-01-01", max: "2031-12-31"}
 
       - key: participants
         names: [participants, plan_members]
@@ -1085,6 +1159,7 @@ topics:
           - {names: [asset_class, fund_category], type: text, role: category, values: [US large cap equity, US small cap equity, international equity, bond, target date, stable value, money market, balanced]}
           - {names: [expense_ratio, expense_ratio_pct], type: real, role: number, min: 0.02, max: 1.2}
           - {names: [inception_date, launch_date], type: date, role: date, min: "1975-01-01", max: "2023-12-31"}
+          - {names: [morningstar_rating, star_rating], type: integer, role: number, min: 1, max: 5}
 
       - key: plan_fund_options
         names: [plan_fund_options, plan_lineups]
@@ -1122,6 +1197,8 @@ topics:
           - {names: [as_of_date, period_end_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
           - {names: [one_year_return_pct, trailing_return_pct], type: real, role: number, min: -35, max: 45}
           - {names: [nav, net_asset_value], type: real, role: number, min: 5, max: 500}
+          - {names: [three_year_return_pct], type: real, role: number, min: -15, max: 30}
+          - {names: [five_year_return_pct], type: real, role: number, min: -8, max: 22}
 
       - key: plan_loans
         names: [plan_loans, participant_loans]
@@ -1133,6 +1210,7 @@ topics:
           - {names: [interest_rate, rate_pct], type: real, role: number, min: 4, max: 10}
           - {names: [term_months], type: integer, role: number, min: 12, max: 60}
           - {names: [status, loan_status], type: text, role: category, values: [repaying, paid off, defaulted]}
+          - {names: [maturity_date], type: date, role: date, min: "2016-01-01", max: "2030-12-31"}
 
       - key: distributions
         names: [distributions, withdrawals]
@@ -1143,6 +1221,7 @@ topics:
           - {names: [reason, payout_reason], type: text, role: category, values: [retirement, hardship, rollover, required minimum distribution, separation from service]}
           - {names: [amount, gross_amount], type: real, role: number, min: 500, max: 900000}
           - {names: [withholding_pct, tax_withheld_pct], type: real, role: number, min: 0, max: 20, optional: true}
+          - {names: [net_amount], type: real, role: number, min: 400, max: 900000}
 
       - key: beneficiaries
         names: [beneficiaries]

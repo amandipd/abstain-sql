@@ -18,6 +18,7 @@ topics:
           - {names: [debut_date, first_release_date], type: date, role: date, min: "1990-01-01", max: "2024-12-31"}
           - {names: [monthly_listeners], type: integer, role: number, min: 1000, max: 80000000, optional: true}
           - {names: [is_solo, solo_act], type: integer, role: flag, optional: true}
+          - {names: [followers, follower_count], type: integer, role: number, min: 100, max: 150000000}
 
       - key: record_labels
         names: [record_labels, labels]
@@ -39,6 +40,7 @@ topics:
           - {names: [advance_amount, advance], type: real, role: number, min: 5000, max: 5000000}
           - {names: [royalty_rate], type: real, role: number, min: 0.10, max: 0.30}
           - {names: [term_years], type: integer, role: number, min: 1, max: 7, optional: true}
+          - {names: [expiry_date], type: date, role: date, min: "2020-01-01", max: "2033-12-31"}
 
       - key: albums
         names: [albums, releases]
@@ -50,6 +52,9 @@ topics:
           - {names: [record_type, project_type], type: text, role: category, values: [studio album, EP, live album, compilation, soundtrack]}
           - {names: [track_count, number_of_tracks], type: integer, role: number, min: 4, max: 24}
           - {names: [production_budget, recording_budget], type: real, role: number, min: 2000, max: 1500000, optional: true}
+          - {names: [critic_score, review_score], type: integer, role: number, min: 0, max: 100}
+          - {names: [digital_price], type: real, role: number, min: 7.99, max: 14.99}
+          - {names: [vinyl_price], type: real, role: number, min: 19.99, max: 45}
 
       - key: tracks
         names: [tracks, songs]
@@ -61,6 +66,7 @@ topics:
           - {names: [is_explicit, explicit_lyrics], type: integer, role: flag}
           - {names: [tempo_bpm, bpm], type: integer, role: number, min: 60, max: 180, optional: true}
           - {names: [is_single, released_as_single], type: integer, role: flag, optional: true}
+          - {names: [popularity_score], type: integer, role: number, min: 0, max: 100}
 
       - key: streaming_platforms
         names: [streaming_platforms, services]
@@ -70,6 +76,8 @@ topics:
           - {names: [business_model], type: text, role: category, values: [subscription, ad-supported, freemium, download store, video]}
           - {names: [payout_per_stream, per_stream_rate], type: real, role: number, min: 0.001, max: 0.012}
           - {names: [launch_year, year_launched], type: integer, role: number, min: 2003, max: 2022, optional: true}
+          - {names: [individual_plan_price], type: real, role: number, min: 0, max: 12.99}
+          - {names: [family_plan_price], type: real, role: number, min: 0, max: 21.99}
 
       - key: monthly_streams
         names: [monthly_streams, stream_counts]
@@ -88,8 +96,10 @@ topics:
         columns:
           - {role: fk, ref: artists, type: integer}
           - {names: [payment_date, paid_on], type: date, role: date, min: "2018-01-01", max: "2025-12-31"}
-          - {names: [amount, gross_amount], type: real, role: number, min: 50, max: 900000}
+          - {names: [gross_amount], type: real, role: number, min: 50, max: 900000}
           - {names: [income_source, revenue_source], type: text, role: category, values: [streaming, radio airplay, sync licensing, physical sales, performance rights, digital downloads]}
+          - {names: [net_amount], type: real, role: number, min: 40, max: 800000}
+          - {names: [due_date], type: date, role: date, min: "2019-01-01", max: "2030-12-31"}
 
       - key: songwriters
         names: [songwriters, composers]
@@ -142,6 +152,7 @@ topics:
           - {names: [capacity, max_capacity], type: integer, role: number, min: 200, max: 80000}
           - {names: [venue_type, setting], type: text, role: category, values: [arena, stadium, theater, club, amphitheater, outdoor park]}
           - {names: [rental_fee, nightly_rental], type: real, role: number, min: 1500, max: 400000, optional: true}
+          - {names: [fan_rating, visitor_rating], type: real, role: number, min: 1, max: 5}
 
       - key: performers
         names: [performers, acts]
@@ -162,6 +173,8 @@ topics:
           - {names: [base_ticket_price, face_value], type: real, role: number, min: 15, max: 450}
           - {names: [attendance, paid_attendance], type: integer, role: number, min: 50, max: 80000}
           - {names: [is_sold_out, sold_out], type: integer, role: flag, optional: true}
+          - {names: [min_ticket_price], type: real, role: number, min: 15, max: 150}
+          - {names: [max_ticket_price], type: real, role: number, min: 60, max: 1500}
 
       - key: lineup_slots
         names: [lineup_slots, bookings]
@@ -173,6 +186,7 @@ topics:
           - {names: [performance_fee, guarantee], type: real, role: number, min: 500, max: 3000000}
           - {names: [set_minutes, set_length_minutes], type: integer, role: number, min: 20, max: 180}
           - {names: [billing_slot, slot_number], type: integer, role: number, min: 1, max: 6, optional: true}
+          - {names: [scheduled_date, scheduled_on], type: date, role: date, min: "2018-01-01", max: "2029-12-31"}
 
       - key: fans
         names: [fans, ticket_buyers]
@@ -217,6 +231,8 @@ topics:
           - {names: [attendance, total_attendance], type: integer, role: number, min: 2000, max: 400000}
           - {names: [gross_revenue, revenue], type: real, role: number, min: 100000, max: 250000000}
           - {names: [had_weather_delay, weather_disruption], type: integer, role: flag, optional: true}
+          - {names: [end_date, closing_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
+          - {names: [net_revenue], type: real, role: number, min: 20000, max: 120000000}
 
       - key: festival_sets
         names: [festival_sets, festival_performances]
@@ -238,6 +254,7 @@ topics:
           - {names: [sponsor_tier, tier], type: text, role: category, values: [title, presenting, platinum, gold, silver]}
           - {names: [deal_value, amount], type: real, role: number, min: 10000, max: 8000000}
           - {names: [signed_date, signing_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
+          - {names: [renewal_date], type: date, role: date, min: "2018-01-01", max: "2031-12-31"}
 
       - key: settlements
         names: [settlements, show_settlements]
@@ -248,6 +265,7 @@ topics:
           - {names: [gross_receipts, gross_ticket_sales], type: real, role: number, min: 2000, max: 20000000}
           - {names: [show_expenses, operating_costs], type: real, role: number, min: 1000, max: 6000000}
           - {names: [promoter_share_pct, promoter_split], type: real, role: number, min: 5, max: 20, optional: true}
+          - {names: [net_receipts], type: real, role: number, min: 500, max: 15000000}
 
       - key: merch_sales
         names: [merch_sales, merchandise_sales]
@@ -281,6 +299,8 @@ topics:
           - {names: [budget, approved_budget], type: real, role: number, min: 200000, max: 300000000}
           - {names: [greenlight_date, approved_on], type: date, role: date, min: "2012-01-01", max: "2025-12-31"}
           - {names: [runtime_minutes], type: integer, role: number, min: 22, max: 200, optional: true}
+          - {names: [domestic_gross], type: real, role: number, min: 0, max: 900000000}
+          - {names: [international_gross], type: real, role: number, min: 0, max: 1500000000}
 
       - key: people
         names: [people, talent]
@@ -322,6 +342,7 @@ topics:
           - {names: [release_channel, release_type], type: text, role: category, values: [theatrical, streaming, broadcast, home video, festival premiere]}
           - {names: [opening_screens, screen_count], type: integer, role: number, min: 0, max: 4500, optional: true}
           - {names: [marketing_spend, ad_spend], type: real, role: number, min: 50000, max: 150000000, optional: true}
+          - {names: [home_video_date, digital_release_date], type: date, role: date, min: "2015-03-01", max: "2026-06-30"}
 
       - key: box_office
         names: [box_office_weekends, weekend_grosses]
@@ -343,6 +364,7 @@ topics:
           - {names: [air_date, first_aired], type: date, role: date, min: "2012-01-01", max: "2025-12-31"}
           - {names: [viewers_millions, audience_millions], type: real, role: number, min: 0.1, max: 25}
           - {names: [episode_budget, cost], type: real, role: number, min: 500000, max: 20000000, optional: true}
+          - {names: [audience_rating, viewer_rating], type: real, role: number, min: 1, max: 10}
 
       - key: nominations
         names: [award_nominations, nominations]
@@ -364,6 +386,7 @@ topics:
           - {names: [shoot_days, days_on_location], type: integer, role: number, min: 1, max: 90}
           - {names: [location_cost, local_spend], type: real, role: number, min: 10000, max: 60000000}
           - {names: [tax_incentive_rate, incentive_rate], type: real, role: number, min: 0, max: 0.40, optional: true}
+          - {names: [end_date, shoot_end], type: date, role: date, min: "2012-01-15", max: "2026-03-31"}
 
       - key: licensing_deals
         names: [licensing_deals, license_agreements]
@@ -375,6 +398,7 @@ topics:
           - {names: [license_fee, fee], type: real, role: number, min: 50000, max: 200000000}
           - {names: [term_months, license_months], type: integer, role: number, min: 6, max: 120}
           - {names: [is_exclusive, exclusive_rights], type: integer, role: flag}
+          - {names: [expiry_date], type: date, role: date, min: "2018-01-01", max: "2032-12-31"}
 
       - key: critic_reviews
         names: [critic_reviews, reviews]
@@ -409,6 +433,8 @@ topics:
           - {names: [base_price, launch_price], type: real, role: number, min: 0, max: 69.99}
           - {names: [age_rating, content_rating], type: text, role: category, values: [E, E10+, T, M]}
           - {names: [business_model, monetization], type: text, role: category, values: [premium, free-to-play, subscription, premium with microtransactions], optional: true}
+          - {names: [critic_score, review_score], type: integer, role: number, min: 0, max: 100}
+          - {names: [current_price, sale_price], type: real, role: number, min: 0, max: 69.99}
 
       - key: platforms
         names: [platforms]
@@ -428,6 +454,7 @@ topics:
           - {names: [available_date, released_on], type: date, role: date, min: "2010-01-01", max: "2025-12-31"}
           - {names: [price, list_price], type: real, role: number, min: 0, max: 69.99}
           - {names: [download_size_gb, install_size_gb], type: real, role: number, min: 0.1, max: 150}
+          - {names: [sale_price, discounted_price], type: real, role: number, min: 0, max: 59.99}
 
       - key: players
         names: [players, accounts]
@@ -438,6 +465,7 @@ topics:
           - {names: [signup_date, registered_on], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
           - {names: [birth_date], type: date, role: date, min: "1965-01-01", max: "2011-12-31", optional: true}
           - {names: [is_premium, has_subscription], type: integer, role: flag, optional: true}
+          - {names: [followers, follower_count], type: integer, role: number, min: 0, max: 2000000}
 
       - key: play_sessions
         names: [play_sessions, sessions]
@@ -460,6 +488,8 @@ topics:
           - {names: [item_type, item_category], type: text, role: category, values: [cosmetic skin, loot box, battle pass, currency pack, character unlock, expansion, booster]}
           - {names: [list_price, sticker_price], type: real, role: number, min: 0.99, max: 99.99}
           - {names: [is_limited_time, limited_edition], type: integer, role: flag, optional: true}
+          - {names: [sale_price, discount_price], type: real, role: number, min: 0.49, max: 79.99}
+          - {names: [expiry_date], type: date, role: date, min: "2020-01-01", max: "2030-12-31"}
 
       - key: purchases
         names: [purchases, transactions]
@@ -556,6 +586,7 @@ topics:
           - {names: [tier, competitive_tier], type: text, role: category, values: [S-tier, A-tier, B-tier, C-tier, qualifier]}
           - {names: [play_setting, venue_type], type: text, role: category, values: [LAN, online, hybrid]}
           - {names: [team_slots, field_size], type: integer, role: number, min: 8, max: 64, optional: true}
+          - {names: [end_date, closing_date], type: date, role: date, min: "2015-01-01", max: "2026-03-31"}
 
       - key: matches
         names: [matches, series]
@@ -569,6 +600,8 @@ topics:
           - {names: [best_of, max_games], type: integer, role: number, min: 1, max: 5}
           - {names: [duration_minutes], type: real, role: number, min: 15, max: 300}
           - {names: [team_a_won], type: integer, role: flag}
+          - {names: [team_a_score], type: integer, role: number, min: 0, max: 3}
+          - {names: [team_b_score], type: integer, role: number, min: 0, max: 3}
 
       - key: tournament_entries
         names: [tournament_entries, registrations]
@@ -592,6 +625,7 @@ topics:
           - {names: [assists], type: integer, role: number, min: 0, max: 40}
           - {names: [damage_dealt, total_damage], type: real, role: number, min: 500, max: 60000}
           - {names: [is_mvp, mvp], type: integer, role: flag, optional: true}
+          - {names: [performance_rating, rating], type: real, role: number, min: 0.4, max: 2.0}
 
       - key: contracts
         names: [contracts, player_contracts]
@@ -603,6 +637,7 @@ topics:
           - {names: [monthly_salary, salary], type: real, role: number, min: 1500, max: 150000}
           - {names: [term_months, duration_months], type: integer, role: number, min: 3, max: 48}
           - {names: [buyout_fee, buyout_clause], type: real, role: number, min: 0, max: 5000000, optional: true}
+          - {names: [expiry_date], type: date, role: date, min: "2017-01-01", max: "2030-12-31"}
 
       - key: sponsors
         names: [sponsors, brands]
@@ -621,6 +656,7 @@ topics:
           - {names: [annual_value, yearly_value], type: real, role: number, min: 20000, max: 20000000}
           - {names: [term_months, deal_months], type: integer, role: number, min: 6, max: 60}
           - {names: [placement_type, asset], type: text, role: category, values: [jersey front, jersey sleeve, naming rights, official supplier, stream overlay]}
+          - {names: [renewal_date], type: date, role: date, min: "2018-01-01", max: "2031-12-31"}
 
       - key: broadcasts
         names: [broadcasts, viewership_reports]
@@ -632,6 +668,7 @@ topics:
           - {names: [hours_watched, watch_hours], type: real, role: number, min: 5000, max: 200000000}
           - {names: [stream_language, language], type: text, role: category, values: [English, Korean, Mandarin, Portuguese, Spanish, Russian, French, Vietnamese]}
           - {names: [channel_type, platform], type: text, role: category, values: [live-streaming site, video site, TV broadcast, in-game client]}
+          - {names: [average_viewers, avg_viewers], type: integer, role: number, min: 500, max: 3000000}
 
       - key: coaches
         names: [coaches, coaching_staff]
@@ -655,6 +692,8 @@ topics:
           - {names: [founded_year, year_founded], type: integer, role: number, min: 1880, max: 2015}
           - {names: [season_structure, competition_format], type: text, role: category, values: [single table, conferences, split season, promotion and relegation]}
           - {names: [media_rights_revenue, broadcast_revenue], type: real, role: number, min: 5000000, max: 3000000000, optional: true}
+          - {names: [min_roster_size], type: integer, role: number, min: 12, max: 20}
+          - {names: [max_roster_size], type: integer, role: number, min: 21, max: 30}
 
       - key: teams
         names: [teams]
@@ -685,7 +724,7 @@ topics:
         columns:
           - {role: fk, ref: teams, type: integer, names: [home_team_id]}
           - {role: fk, ref: teams, type: integer, names: [away_team_id]}
-          - {names: [played_on, scheduled_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
+          - {names: [played_on, scheduled_date], type: date, role: date, min: "2015-01-01", max: "2029-12-31"}
           - {names: [season_start_year, season], type: integer, role: number, min: 2015, max: 2025}
           - {names: [home_score, home_points], type: integer, role: number, min: 0, max: 130}
           - {names: [away_score, away_points], type: integer, role: number, min: 0, max: 130}
@@ -703,6 +742,7 @@ topics:
           - {names: [assists], type: integer, role: number, min: 0, max: 15}
           - {names: [fouls, fouls_committed], type: integer, role: number, min: 0, max: 6}
           - {names: [is_starter, started], type: integer, role: flag}
+          - {names: [player_rating, match_rating], type: real, role: number, min: 3, max: 10}
 
       - key: coaches
         names: [coaches, staff]
@@ -714,6 +754,7 @@ topics:
           - {names: [hire_date, appointed_on], type: date, role: date, min: "2010-01-01", max: "2025-12-31"}
           - {names: [annual_salary, salary], type: real, role: number, min: 80000, max: 15000000}
           - {names: [job_title, staff_role], type: text, role: category, values: [head coach, assistant coach, fitness coach, scout, analyst]}
+          - {names: [contract_end_date], type: date, role: date, min: "2018-01-01", max: "2031-12-31"}
 
       - key: injuries
         names: [injuries, injury_reports]
@@ -725,6 +766,7 @@ topics:
           - {names: [games_missed, missed_games], type: integer, role: number, min: 0, max: 82}
           - {names: [rehab_cost, treatment_cost], type: real, role: number, min: 500, max: 400000, optional: true}
           - {names: [is_season_ending, season_ending], type: integer, role: flag, optional: true}
+          - {names: [return_date, cleared_on], type: date, role: date, min: "2015-01-15", max: "2026-06-30"}
 
       - key: contracts
         names: [contracts, player_contracts]
@@ -736,6 +778,7 @@ topics:
           - {names: [term_years, contract_years], type: integer, role: number, min: 1, max: 6}
           - {names: [contract_type, deal_type], type: text, role: category, values: [rookie, veteran, extension, two-way, league minimum]}
           - {names: [signing_bonus], type: real, role: number, min: 0, max: 20000000, optional: true}
+          - {names: [expiry_date], type: date, role: date, min: "2018-01-01", max: "2032-12-31"}
 
       - key: transfers
         names: [transfers, trades]
@@ -756,6 +799,8 @@ topics:
           - {names: [seating_section, section], type: text, role: category, values: [lower bowl, upper deck, courtside, club level, standing, family zone]}
           - {names: [tickets_sold, quantity], type: integer, role: number, min: 1, max: 20000}
           - {names: [revenue, gross_sales], type: real, role: number, min: 20, max: 3000000}
+          - {names: [list_price], type: real, role: number, min: 15, max: 400}
+          - {names: [discounted_price], type: real, role: number, min: 10, max: 380}
 
       - key: draft_picks
         names: [draft_picks, draft_selections]
@@ -789,6 +834,7 @@ topics:
           - {names: [birth_date], type: date, role: date, min: "1950-01-01", max: "2011-12-31", optional: true}
           - {names: [is_verified, verified], type: integer, role: flag}
           - {names: [account_type], type: text, role: category, values: [personal, creator, business, nonprofit], optional: true}
+          - {names: [followers, follower_count], type: integer, role: number, min: 0, max: 50000000}
 
       - key: posts
         names: [posts]
@@ -800,6 +846,9 @@ topics:
           - {names: [char_count, caption_chars], type: integer, role: number, min: 0, max: 2200}
           - {names: [share_count, reshares], type: integer, role: number, min: 0, max: 50000, optional: true}
           - {names: [is_pinned, pinned], type: integer, role: flag, optional: true}
+          - {names: [views, view_count], type: integer, role: number, min: 0, max: 5000000}
+          - {names: [organic_reach], type: integer, role: number, min: 0, max: 2000000}
+          - {names: [paid_reach], type: integer, role: number, min: 0, max: 3000000}
 
       - key: follows
         names: [follows, connections]
@@ -865,6 +914,8 @@ topics:
           - {names: [start_date, launch_date], type: date, role: date, min: "2018-01-01", max: "2025-12-31"}
           - {names: [budget, lifetime_budget], type: real, role: number, min: 500, max: 2500000}
           - {names: [target_age_group, audience_age], type: text, role: category, values: ["13-17", "18-24", "25-34", "35-44", "45-54", "55+"]}
+          - {names: [end_date, scheduled_end], type: date, role: date, min: "2018-01-15", max: "2026-06-30"}
+          - {names: [daily_budget], type: real, role: number, min: 5, max: 25000}
 
       - key: campaign_daily_stats
         names: [campaign_daily_stats, ad_performance]
@@ -875,6 +926,7 @@ topics:
           - {names: [impressions], type: integer, role: number, min: 50000, max: 3000000}
           - {names: [clicks, link_clicks], type: integer, role: number, min: 0, max: 40000}
           - {names: [spend, amount_spent], type: real, role: number, min: 10, max: 60000}
+          - {names: [conversion_rate], type: real, role: number, min: 0.001, max: 0.08}
 
       - key: boosted_posts
         names: [boosted_posts, promoted_posts]
@@ -885,6 +937,7 @@ topics:
           - {names: [boost_start, promoted_on], type: date, role: date, min: "2018-01-01", max: "2025-12-31"}
           - {names: [spend, amount_spent], type: real, role: number, min: 5, max: 50000}
           - {names: [reach, accounts_reached], type: integer, role: number, min: 100, max: 5000000}
+          - {names: [boost_end, end_date], type: date, role: date, min: "2018-01-03", max: "2026-03-31"}
 
       - key: content_reports
         names: [content_reports, moderation_reports]
@@ -908,6 +961,8 @@ topics:
           - {names: [founded_year, year_founded], type: integer, role: number, min: 1850, max: 2022}
           - {names: [hq_city, headquarters_city], type: text, role: category, values: [New York, Washington, Chicago, Los Angeles, Atlanta, Boston, Seattle, Denver, Miami, Philadelphia]}
           - {names: [is_nonprofit, nonprofit], type: integer, role: flag, optional: true}
+          - {names: [print_circulation], type: integer, role: number, min: 0, max: 900000}
+          - {names: [digital_circulation], type: integer, role: number, min: 1000, max: 5000000}
 
       - key: reporters
         names: [reporters, journalists]
@@ -932,6 +987,7 @@ topics:
           - {names: [word_count, words], type: integer, role: number, min: 150, max: 9000}
           - {names: [piece_type, genre], type: text, role: category, values: [breaking news, analysis, opinion, feature, investigation, explainer]}
           - {names: [is_paywalled, paywalled], type: integer, role: flag, optional: true}
+          - {names: [updated_on, last_updated], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
 
       - key: sources
         names: [sources, contacts]
@@ -974,6 +1030,7 @@ topics:
           - {names: [plan_type, subscription_tier], type: text, role: category, values: [digital monthly, digital annual, print and digital, student, weekend print]}
           - {names: [monthly_fee, monthly_price], type: real, role: number, min: 1, max: 45}
           - {names: [is_active, active], type: integer, role: flag, optional: true}
+          - {names: [renewal_date], type: date, role: date, min: "2020-01-01", max: "2030-12-31"}
 
       - key: corrections
         names: [corrections, errata]
@@ -993,6 +1050,7 @@ topics:
           - {names: [amount, claimed_amount], type: real, role: number, min: 5, max: 8000}
           - {names: [expense_type, cost_category], type: text, role: category, values: [travel, lodging, meals, records request fees, equipment, ride share]}
           - {names: [is_approved, approved], type: integer, role: flag, optional: true}
+          - {names: [approved_amount, reimbursed_amount], type: real, role: number, min: 0, max: 8000}
 
       - key: award_entries
         names: [award_entries, prize_submissions]
@@ -1036,6 +1094,7 @@ topics:
           - {names: [founded_year, year_founded], type: integer, role: number, min: 1850, max: 2015}
           - {names: [annual_budget, operating_budget], type: real, role: number, min: 500000, max: 300000000}
           - {names: [is_free_admission, free_admission], type: integer, role: flag, optional: true}
+          - {names: [annual_attendance], type: integer, role: number, min: 5000, max: 7000000}
 
       - key: collections
         names: [collections]
@@ -1068,6 +1127,8 @@ topics:
           - {names: [duration_days, run_days], type: integer, role: number, min: 30, max: 365}
           - {names: [budget, production_budget], type: real, role: number, min: 20000, max: 5000000}
           - {names: [is_traveling, touring], type: integer, role: flag, optional: true}
+          - {names: [closing_date, end_date], type: date, role: date, min: "2015-02-01", max: "2026-12-31"}
+          - {names: [visitor_rating, average_rating], type: real, role: number, min: 1, max: 5}
 
       - key: exhibition_objects
         names: [exhibition_objects, exhibit_items]
@@ -1098,6 +1159,7 @@ topics:
           - {names: [ticket_type, ticket_class], type: text, role: category, values: [adult, child, senior, student, member, free day]}
           - {names: [ticket_price, amount_paid], type: real, role: number, min: 0, max: 45}
           - {names: [party_size, group_size], type: integer, role: number, min: 1, max: 8}
+          - {names: [satisfaction_score], type: integer, role: number, min: 1, max: 10}
 
       - key: memberships
         names: [memberships]
@@ -1109,6 +1171,7 @@ topics:
           - {names: [membership_tier, tier], type: text, role: category, values: [individual, dual, family, patron, benefactor]}
           - {names: [annual_fee, fee], type: real, role: number, min: 50, max: 5000}
           - {names: [auto_renew, is_auto_renew], type: integer, role: flag, optional: true}
+          - {names: [expiry_date], type: date, role: date, min: "2018-01-01", max: "2030-12-31"}
 
       - key: loans
         names: [loans, object_loans]
@@ -1120,6 +1183,7 @@ topics:
           - {names: [duration_days, loan_days], type: integer, role: number, min: 30, max: 730}
           - {names: [loan_fee, fee], type: real, role: number, min: 0, max: 250000}
           - {names: [purpose, loan_purpose], type: text, role: category, values: [exhibition, research, conservation, long-term display]}
+          - {names: [due_date], type: date, role: date, min: "2016-01-01", max: "2029-12-31"}
 
       - key: conservation_treatments
         names: [conservation_treatments, restorations]
@@ -1130,6 +1194,7 @@ topics:
           - {names: [work_type, procedure], type: text, role: category, values: [cleaning, structural repair, retouching, stabilization, reframing, pest treatment]}
           - {names: [cost, labor_cost], type: real, role: number, min: 200, max: 250000}
           - {names: [labor_hours, hours_worked], type: integer, role: number, min: 1, max: 800}
+          - {names: [materials_cost], type: real, role: number, min: 20, max: 60000}
 
       - key: donations
         names: [donations, gifts]
@@ -1193,6 +1258,7 @@ topics:
           - {names: [genre], type: text, role: category, values: [literary fiction, mystery, romance, science fiction, fantasy, biography, history, self-help, young adult, thriller]}
           - {names: [first_published, publication_date], type: date, role: date, min: "2005-01-01", max: "2025-12-31"}
           - {names: [page_count, pages], type: integer, role: number, min: 64, max: 1100}
+          - {names: [average_rating, reader_rating], type: real, role: number, min: 1, max: 5}
 
       - key: editions
         names: [editions]
@@ -1203,6 +1269,7 @@ topics:
           - {names: [release_date, on_sale_date], type: date, role: date, min: "2005-01-01", max: "2025-12-31"}
           - {names: [list_price, retail_price], type: real, role: number, min: 2.99, max: 60}
           - {names: [is_first_edition], type: integer, role: flag, optional: true}
+          - {names: [sale_price, discounted_price], type: real, role: number, min: 0.99, max: 45}
 
       - key: retailers
         names: [retailers, sales_channels]
@@ -1221,6 +1288,7 @@ topics:
           - {names: [period_start, month_start], type: date, role: date, min: "2015-01-01", max: "2025-12-01"}
           - {names: [units_sold, copies_sold], type: integer, role: number, min: 0, max: 60000}
           - {names: [net_revenue, revenue], type: real, role: number, min: 0, max: 900000}
+          - {names: [gross_revenue], type: real, role: number, min: 0, max: 1500000}
 
       - key: royalty_statements
         names: [royalty_statements, royalty_payments]
@@ -1230,6 +1298,7 @@ topics:
           - {names: [statement_date, period_end], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
           - {names: [amount_paid, royalty_amount], type: real, role: number, min: 0, max: 500000}
           - {names: [units_reported, copies_counted], type: integer, role: number, min: 0, max: 200000}
+          - {names: [due_date], type: date, role: date, min: "2018-01-01", max: "2029-12-31"}
 
       - key: contracts
         names: [book_contracts, publishing_contracts]
@@ -1243,6 +1312,7 @@ topics:
           - {names: [royalty_rate], type: real, role: number, min: 0.05, max: 0.25}
           - {names: [title_count], type: integer, role: number, min: 1, max: 4}
           - {names: [rights_scope, territory], type: text, role: category, values: [world, world English, North America, UK and Commonwealth], optional: true}
+          - {names: [expiry_date], type: date, role: date, min: "2016-01-01", max: "2030-12-31"}
 
       - key: foreign_rights
         names: [foreign_rights, translation_rights]
@@ -1253,6 +1323,7 @@ topics:
           - {names: [sold_on, sale_date], type: date, role: date, min: "2010-01-01", max: "2025-12-31"}
           - {names: [rights_fee, advance_paid], type: real, role: number, min: 500, max: 400000}
           - {names: [term_years, license_years], type: integer, role: number, min: 3, max: 10, optional: true}
+          - {names: [expiry_date], type: date, role: date, min: "2016-01-01", max: "2030-12-31"}
 
       - key: book_reviews
         names: [book_reviews, reviews]

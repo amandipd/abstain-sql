@@ -74,3 +74,18 @@ I added 2 more kinds of fix, again without changing any gold query, then rebuilt
 ## A wording-only baseline (2026-12-13)
 
 `eval/wording_baseline.py` puts this probe in front of an untrained model: decline when the words say so, otherwise use the model's own SQL. The threshold is fit on half the dev topics and scored on the other half. On the full dev split at c = 1, the untrained 2B alone scores −20, declining everything 29, and the word-gated 2B 32. At c = 4 the gate declines almost everything and ties declining everything at 29. So a trained 2B must beat 32 at c = 1, not just 29, to show it learned more than word-spotting. Details and every size are in `baseline.md`. These numbers are provisional: the models answered the wording from before the rewording.
+
+## Third round: new columns in the table templates (2026-12-13)
+
+I added columns to all 6 family templates (`data/generator/templates/*.yaml`), about half the tables in every topic: qualified pairs a plain question cannot tell apart (minimum and maximum, list and sale price, home and away score, planned and actual cost), planned dates beside event dates (due, expiry, renewal, scheduled), and clearly-good measures (ratings, on-time rates). Two generator fixes rode along: "will" now appears only when every date in the question is 2027 or later, and "recent" never on a future date; planned-date columns run to 2029 so "will" still has dates to use. Snapshot and per-unit prices are no longer summed. Then I rebuilt everything; all 9,600 gold queries still pass the judge's self-check and every planted mistake is still rejected.
+
+| Question kind | First build | After 3 rounds | ABISS, after |
+|---|---:|---:|---:|
+| Unanswerable | 0.77 | 0.71 | 0.68 |
+| Ambiguous | 1.00 | 0.99 | 0.73 |
+| Out of scope | 1.00 | 1.00 | none |
+| Any kind to decline | 0.92 | 0.90 | 0.65 |
+
+**The supply problem is solved; the shortcut is not.** Ambiguous questions that depend on the schema went from about 20 to 399, 31% of all ambiguous questions. But they brought their own phrasing: they name a bare attribute ("What is the date of each ...", "Sort the ... by date, earliest first"), which answerable questions never do because an answerable question names the exact column. The top giveaway words for ambiguous questions are now "of each", "the date", and "sort", not "best" or "our". Every round removed one set of cues and the decline side found another, because a template generator builds each kind from its own sentence frames.
+
+**What I take from 3 rounds:** on template-built data, a wording-only classifier will always separate the kinds well, so its in-distribution AUC is not a useful target. The useful measures are 2 others: the word-gated baseline, which a trained model must beat to show it learned more than wording, and the outside benchmarks, where template cues do not exist. I stop optimizing the wording here and report the probe as a limitation and a baseline.

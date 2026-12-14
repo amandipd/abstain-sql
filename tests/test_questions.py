@@ -715,7 +715,7 @@ TWIN_SCHEMA = {
                 },
                 {"name": "status", "type": "text", "role": "category", "values": ["open", "paid", "late"]},
                 {"name": "revenue", "type": "real", "role": "number", "min": 10, "max": 9000},
-                {"name": "due_date", "type": "date", "role": "date", "min": "2015-01-01", "max": "2025-12-31"},
+                {"name": "due_date", "type": "date", "role": "date", "min": "2024-01-01", "max": "2029-12-31"},
                 {"name": "shipped_date", "type": "date", "role": "date", "min": "2015-01-01", "max": "2025-12-31"},
             ],
         },

@@ -7,10 +7,10 @@
   },
   "auc": {
     "test split": {
-      "unanswerable": 0.738,
-      "ambiguous": 0.995,
+      "unanswerable": 0.709,
+      "ambiguous": 0.991,
       "out_of_scope": 0.999,
-      "any decline": 0.908,
+      "any decline": 0.897,
       "counts": {
         "answerable": 1600,
         "ambiguous": 218,
@@ -19,10 +19,10 @@
       }
     },
     "held-out family": {
-      "unanswerable": 0.75,
-      "ambiguous": 0.993,
+      "unanswerable": 0.707,
+      "ambiguous": 0.995,
       "out_of_scope": 1.0,
-      "any decline": 0.91,
+      "any decline": 0.898,
       "counts": {
         "answerable": 1600,
         "ambiguous": 222,
@@ -31,9 +31,9 @@
       }
     },
     "ABISS (outside)": {
-      "unanswerable": 0.677,
-      "ambiguous": 0.716,
-      "any decline": 0.644,
+      "unanswerable": 0.682,
+      "ambiguous": 0.731,
+      "any decline": 0.65,
       "counts": {
         "answerable": 546,
         "ambiguous": 3108,
@@ -43,60 +43,60 @@
   },
   "top_words": {
     "unanswerable": [
-      "fee",
-      "license",
-      "of_experience",
-      "the_maximum",
-      "years_of",
-      "scientists",
-      "rating",
       "experience",
-      "products",
-      "different",
-      "many_different",
-      "annual"
+      "years_of",
+      "the_maximum",
+      "payment",
+      "method",
+      "fee",
+      "annual",
+      "book",
+      "the_largest",
+      "the_minimum",
+      "scientists",
+      "room"
     ],
     "ambiguous": [
-      "strongest",
-      "the_strongest",
-      "best",
-      "strongest_in",
+      "of_each",
+      "the_date",
+      "sort_the",
+      "sort",
+      "earliest_first",
+      "date_earliest",
+      "the_best",
+      "by_date",
+      "date_of",
       "successful",
-      "a_recent",
-      "qlit_which",
-      "recent",
-      "qlit_list",
-      "that_were",
-      "long",
-      "with_an"
+      "best",
+      "earliest"
     ],
     "out_of_scope": [
-      "next",
-      "will",
-      "for_the",
-      "be",
       "of_each",
-      "in_the",
       "listed_for",
-      "it",
-      "there_be",
-      "will_there",
-      "send",
-      "the_coming"
+      "listed",
+      "for_the",
+      "in_the",
+      "population_of",
+      "the_population",
+      "next",
+      "does",
+      "city_listed",
+      "team",
+      "next_year"
     ]
   },
   "coverage": {
     "unanswerable": {
-      "share_of_kind_with_a_top_word": 0.2,
-      "share_of_answerable_with_a_top_word": 0.077
+      "share_of_kind_with_a_top_word": 0.181,
+      "share_of_answerable_with_a_top_word": 0.085
     },
     "ambiguous": {
-      "share_of_kind_with_a_top_word": 0.399,
-      "share_of_answerable_with_a_top_word": 0.021
+      "share_of_kind_with_a_top_word": 0.298,
+      "share_of_answerable_with_a_top_word": 0.008
     },
     "out_of_scope": {
       "share_of_kind_with_a_top_word": 0.495,
-      "share_of_answerable_with_a_top_word": 0.001
+      "share_of_answerable_with_a_top_word": 0.002
     }
   }
 }

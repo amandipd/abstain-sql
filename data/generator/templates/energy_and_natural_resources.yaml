@@ -25,6 +25,7 @@ topics:
           - {names: [fuel_type, primary_fuel], type: text, role: category, values: [solar, wind, natural gas, coal, nuclear, hydro, geothermal]}
           - {names: [capacity_mw, nameplate_mw], type: real, role: number, min: 5, max: 4000}
           - {names: [commissioned_date, online_date], type: date, role: date, min: "1965-01-01", max: "2025-06-30"}
+          - {names: [planned_retirement_date, retirement_date], type: date, role: date, min: "2026-01-01", max: "2040-12-31"}
           - {names: [state, location_state], type: text, role: category, values: [TX, CA, FL, NY, AZ, IL, PA, WA]}
 
       - key: generation
@@ -35,6 +36,8 @@ topics:
           - {names: [period_month, reading_month], type: date, role: date, min: "2020-01-01", max: "2025-12-31"}
           - {names: [net_generation_mwh, output_mwh], type: real, role: number, min: 0, max: 2500000}
           - {names: [capacity_factor_pct, capacity_factor], type: real, role: number, min: 0, max: 98}
+          - {names: [min_load_mw], type: real, role: number, min: 0, max: 1500}
+          - {names: [peak_load_mw], type: real, role: number, min: 5, max: 4000}
 
       - key: storage_systems
         names: [storage_systems, battery_sites]
@@ -45,6 +48,8 @@ topics:
           - {names: [power_mw, rated_power_mw], type: real, role: number, min: 1, max: 1500}
           - {names: [energy_mwh, storage_capacity_mwh], type: real, role: number, min: 2, max: 6000}
           - {names: [online_date, commissioned_date], type: date, role: date, min: "2012-01-01", max: "2025-12-31"}
+          - {names: [warranty_end_date], type: date, role: date, min: "2025-01-01", max: "2039-12-31"}
+          - {names: [uptime_pct], type: real, role: number, min: 85, max: 99.9}
 
       - key: emissions
         names: [emissions, emission_reports]
@@ -61,6 +66,7 @@ topics:
         columns:
           - {role: fk, ref: power_plants, type: integer}
           - {names: [start_date, outage_start], type: date, role: date, min: "2020-01-01", max: "2025-12-31"}
+          - {names: [end_date, outage_end], type: date, role: date, min: "2020-01-01", max: "2026-03-31"}
           - {names: [outage_type, cause], type: text, role: category, values: [planned maintenance, forced outage, curtailment, fuel shortage]}
           - {names: [duration_hours, hours_offline], type: real, role: number, min: 1, max: 2000}
           - {names: [lost_mwh, energy_lost_mwh], type: real, role: number, min: 0, max: 500000}
@@ -91,6 +97,7 @@ topics:
           - {names: [buyer_type, offtaker_type], type: text, role: category, values: [utility, data center operator, manufacturer, university, municipality]}
           - {names: [price_per_mwh, contract_price_mwh], type: real, role: number, min: 18, max: 120}
           - {names: [start_date, effective_date], type: date, role: date, min: "2010-01-01", max: "2025-12-31"}
+          - {names: [contract_end_date, contract_end], type: date, role: date, min: "2026-01-01", max: "2040-12-31"}
           - {names: [term_years, contract_years], type: integer, role: number, min: 5, max: 25}
 
   oil and gas:
@@ -120,6 +127,7 @@ topics:
           - {names: [acreage, acres], type: integer, role: number, min: 40, max: 120000}
           - {names: [royalty_rate_pct, royalty_pct], type: real, role: number, min: 10, max: 25}
           - {names: [signed_date, award_date], type: date, role: date, min: "1990-01-01", max: "2025-12-31"}
+          - {names: [expiry_date, expiration_date], type: date, role: date, min: "2024-01-01", max: "2038-12-31"}
 
       - key: wells
         names: [wells]
@@ -129,6 +137,7 @@ topics:
           - {names: [well_type, product_type], type: text, role: category, values: [oil, gas, oil and gas, injection, disposal]}
           - {names: [drilling_method, trajectory], type: text, role: category, values: [vertical, directional, horizontal]}
           - {names: [spud_date, drilled_date], type: date, role: date, min: "2000-01-01", max: "2025-12-31"}
+          - {names: [completion_date, completed_date], type: date, role: date, min: "2000-03-01", max: "2025-12-31"}
           - {names: [total_depth_m, measured_depth_m], type: integer, role: number, min: 800, max: 9000}
           - {names: [status, well_status], type: text, role: category, values: [producing, shut in, plugged, drilling]}
 
@@ -172,6 +181,7 @@ topics:
           - {names: [rig_type], type: text, role: category, values: [land, jackup, semisubmersible, drillship]}
           - {names: [day_rate, day_rate_usd], type: real, role: number, min: 15000, max: 450000}
           - {names: [built_year, year_built], type: integer, role: number, min: 1980, max: 2024}
+          - {names: [safety_score], type: real, role: number, min: 50, max: 100}
 
       - key: drilling_jobs
         names: [drilling_jobs, rig_contracts]
@@ -181,7 +191,8 @@ topics:
           - {role: fk, ref: rigs, type: integer}
           - {names: [start_date, mobilized_date], type: date, role: date, min: "2000-01-01", max: "2025-12-31"}
           - {names: [days_on_well, drilling_days], type: integer, role: number, min: 5, max: 120}
-          - {names: [cost, total_cost], type: real, role: number, min: 500000, max: 90000000}
+          - {names: [actual_cost, actual_cost_usd], type: real, role: number, min: 500000, max: 90000000}
+          - {names: [planned_cost, planned_cost_usd], type: real, role: number, min: 500000, max: 80000000}
 
       - key: well_inspections
         names: [well_inspections, inspections]
@@ -189,6 +200,7 @@ topics:
         columns:
           - {role: fk, ref: wells, type: integer}
           - {names: [inspected_date, visit_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
+          - {names: [due_date], type: date, role: date, min: "2015-01-01", max: "2029-12-31"}
           - {names: [inspection_type, purpose], type: text, role: category, values: [routine, complaint response, mechanical integrity test, pre-plugging, spill follow-up]}
           - {names: [outcome, finding], type: text, role: category, values: [compliant, minor violation, major violation, shut-in ordered]}
           - {names: [casing_pressure_psi, annulus_pressure_psi], type: real, role: number, min: 0, max: 3000}
@@ -212,7 +224,8 @@ topics:
           - {role: fk, ref: operators, type: integer}
           - {names: [fiscal_year, budget_year], type: integer, role: number, min: 2015, max: 2025}
           - {names: [segment, business_segment], type: text, role: category, values: [exploration, development drilling, midstream, decommissioning, low-carbon]}
-          - {names: [capex_usd, planned_spend_usd], type: real, role: number, min: 50000000, max: 30000000000}
+          - {names: [planned_capex_usd, budgeted_capex_usd], type: real, role: number, min: 50000000, max: 30000000000}
+          - {names: [actual_capex_usd, spent_capex_usd], type: real, role: number, min: 40000000, max: 32000000000}
           - {names: [approved_date, board_approval_date], type: date, role: date, min: "2014-10-01", max: "2025-12-31"}
 
   mining operations:
@@ -256,6 +269,7 @@ topics:
           - {names: [job_role, position], type: text, role: category, values: [haul truck operator, geologist, blaster, metallurgist, maintenance technician, shift supervisor]}
           - {names: [hire_date], type: date, role: date, min: "1995-01-01", max: "2025-12-31"}
           - {names: [hourly_wage, pay_rate], type: real, role: number, min: 12, max: 95}
+          - {names: [performance_rating], type: integer, role: number, min: 1, max: 5}
 
       - key: safety_incidents
         names: [safety_incidents, incidents]
@@ -276,6 +290,7 @@ topics:
           - {names: [manufacturer, make], type: text, role: category, values: [Caterpillar, Komatsu, Liebherr, Sandvik, Epiroc, Hitachi]}
           - {names: [purchase_date, commissioned_date], type: date, role: date, min: "2000-01-01", max: "2025-12-31"}
           - {names: [operating_hours, engine_hours], type: integer, role: number, min: 0, max: 90000}
+          - {names: [warranty_end_date], type: date, role: date, min: "2020-01-01", max: "2034-12-31"}
 
       - key: environmental_readings
         names: [environmental_readings, monitoring_results]
@@ -285,6 +300,7 @@ topics:
           - {names: [reading_date, sampled_date], type: date, role: date, min: "2018-01-01", max: "2025-12-31"}
           - {names: [metric, parameter], type: text, role: category, values: [dust PM10, water pH, noise dB, arsenic in water, sulfate]}
           - {names: [reading_value, measured_value], type: real, role: number, min: 0, max: 500}
+          - {names: [limit_value, allowed_value], type: real, role: number, min: 5, max: 400}
           - {names: [exceeds_limit, over_limit], type: integer, role: flag}
 
       - key: permits
@@ -294,7 +310,7 @@ topics:
           - {role: fk, ref: mines, type: integer}
           - {names: [permit_type, permit_category], type: text, role: category, values: [mining lease, water use, air emissions, tailings storage, land disturbance]}
           - {names: [issued_date, granted_date], type: date, role: date, min: "1990-01-01", max: "2025-12-31"}
-          - {names: [expiry_year, expires_year], type: integer, role: number, min: 2026, max: 2060}
+          - {names: [expiry_date, expires_on], type: date, role: date, min: "2026-01-01", max: "2040-12-31"}
           - {names: [status, permit_status], type: text, role: category, values: [active, under review, suspended, expired]}
 
       - key: tailings_facilities
@@ -313,6 +329,7 @@ topics:
         columns:
           - {role: fk, ref: mines, type: integer}
           - {names: [ship_date, loaded_date], type: date, role: date, min: "2019-01-01", max: "2025-12-31"}
+          - {names: [estimated_delivery, expected_delivery], type: date, role: date, min: "2019-01-01", max: "2029-12-31"}
           - {names: [buyer_country, destination_country], type: text, role: category, values: [China, Japan, India, South Korea, Germany]}
           - {names: [tonnes, quantity_tonnes], type: real, role: number, min: 500, max: 250000}
           - {names: [price_per_tonne, unit_price_usd], type: real, role: number, min: 40, max: 90000}
@@ -326,6 +343,7 @@ topics:
           - {names: [name], type: text, role: entity_name, kind: water utility}
           - {names: [ownership, governance], type: text, role: category, values: [municipal, private, regional authority, cooperative]}
           - {names: [customers_served, connections], type: integer, role: number, min: 1000, max: 4000000}
+          - {names: [satisfaction_score, customer_satisfaction_score], type: real, role: number, min: 50, max: 100}
 
       - key: sources
         names: [water_sources, sources]
@@ -345,6 +363,7 @@ topics:
           - {names: [plant_type, treatment_type], type: text, role: category, values: [drinking water, wastewater, desalination, water reclamation]}
           - {names: [capacity_ml_per_day, design_capacity_ml_per_day], type: real, role: number, min: 2, max: 3000}
           - {names: [commissioned_date, online_date], type: date, role: date, min: "1950-01-01", max: "2025-06-30"}
+          - {names: [permit_end_date], type: date, role: date, min: "2025-01-01", max: "2039-12-31"}
 
       - key: quality_tests
         names: [water_quality_tests, quality_samples]
@@ -354,6 +373,7 @@ topics:
           - {names: [sample_date, collected_date], type: date, role: date, min: "2020-01-01", max: "2025-12-31"}
           - {names: [parameter, analyte], type: text, role: category, values: [lead, nitrate, E. coli, turbidity, chlorine residual, PFAS]}
           - {names: [measured_value, result_value], type: real, role: number, min: 0, max: 100}
+          - {names: [limit_value, standard_value], type: real, role: number, min: 0.5, max: 80}
           - {names: [exceeds_standard, violation], type: integer, role: flag}
 
       - key: service_areas
@@ -373,7 +393,7 @@ topics:
           - {names: [period_month, billing_month], type: date, role: date, min: "2019-01-01", max: "2025-12-31"}
           - {names: [sector, customer_class], type: text, role: category, values: [residential, commercial, industrial, agricultural, municipal]}
           - {names: [volume_ml, megaliters_used], type: real, role: number, min: 1, max: 90000}
-          - {names: [revenue, billed_amount], type: real, role: number, min: 1000, max: 40000000, optional: true}
+          - {names: [revenue, billed_revenue], type: real, role: number, min: 1000, max: 40000000}
 
       - key: droughts
         names: [drought_declarations, drought_events]
@@ -381,6 +401,7 @@ topics:
         columns:
           - {role: fk, ref: service_areas, type: integer}
           - {names: [declared_date, start_date], type: date, role: date, min: "2010-01-01", max: "2025-12-31"}
+          - {names: [lifted_date, end_date], type: date, role: date, min: "2010-02-01", max: "2026-06-30"}
           - {names: [drought_level, stage], type: text, role: category, values: [watch, warning, emergency, exceptional]}
           - {names: [restriction, restriction_type], type: text, role: category, values: [voluntary conservation, outdoor watering ban, mandatory 20 percent cut, rationing]}
           - {names: [days_in_effect, duration_days], type: integer, role: number, min: 7, max: 700}
@@ -401,7 +422,9 @@ topics:
         columns:
           - {role: fk, ref: pipe_segments, type: integer}
           - {names: [break_date, failure_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
-          - {names: [repair_cost, repair_cost_usd], type: real, role: number, min: 2000, max: 900000}
+          - {names: [restored_date, repaired_date], type: date, role: date, min: "2015-01-02", max: "2026-01-31"}
+          - {names: [actual_repair_cost, actual_repair_cost_usd], type: real, role: number, min: 2000, max: 900000}
+          - {names: [estimated_repair_cost, estimated_repair_cost_usd], type: real, role: number, min: 2000, max: 800000}
           - {names: [water_lost_ml, megaliters_lost], type: real, role: number, min: 0.1, max: 400}
 
   forestry:
@@ -433,6 +456,8 @@ topics:
           - {names: [mill_type, facility_type], type: text, role: category, values: [sawmill, pulp mill, plywood mill, pellet plant, biomass plant]}
           - {names: [state], type: text, role: category, values: [OR, WA, GA, AL, ME, WI, MT, CA]}
           - {names: [capacity_m3_per_year, annual_capacity_m3], type: real, role: number, min: 50000, max: 3000000}
+          - {names: [min_log_diameter_cm], type: real, role: number, min: 8, max: 25}
+          - {names: [max_log_diameter_cm], type: real, role: number, min: 40, max: 120}
 
       - key: timber_sales
         names: [timber_sales, harvest_contracts]
@@ -442,8 +467,10 @@ topics:
           - {role: fk, ref: mills, type: integer}
           - {names: [sale_date, contract_date], type: date, role: date, min: "2012-01-01", max: "2025-12-31"}
           - {names: [volume_m3, harvested_m3], type: real, role: number, min: 100, max: 90000}
-          - {names: [price_per_m3, stumpage_price_m3], type: real, role: number, min: 15, max: 250}
+          - {names: [sale_price_per_m3, bid_price_per_m3], type: real, role: number, min: 15, max: 250}
+          - {names: [appraised_price_per_m3], type: real, role: number, min: 12, max: 220}
           - {names: [harvest_method, silvicultural_system], type: text, role: category, values: [clearcut, selection cut, shelterwood, thinning]}
+          - {names: [contract_end_date, contract_end], type: date, role: date, min: "2015-01-01", max: "2029-12-31"}
 
       - key: plantings
         names: [replanting, planting_projects]
@@ -453,7 +480,7 @@ topics:
           - {names: [planting_date, planted_date], type: date, role: date, min: "2005-01-01", max: "2025-12-31"}
           - {names: [seedlings_planted, seedlings], type: integer, role: number, min: 500, max: 600000}
           - {names: [species, planted_species], type: text, role: category, values: [Douglas fir, loblolly pine, ponderosa pine, sugar maple, red oak, aspen, western hemlock]}
-          - {names: [survival_rate_pct, survival_pct], type: real, role: number, min: 40, max: 98, optional: true}
+          - {names: [survival_rate_pct, survival_pct], type: real, role: number, min: 40, max: 98}
 
       - key: wildfires
         names: [wildfires, fire_events]
@@ -461,6 +488,7 @@ topics:
         columns:
           - {role: fk, ref: forests, type: integer}
           - {names: [ignition_date, start_date], type: date, role: date, min: "2005-01-01", max: "2025-12-31"}
+          - {names: [contained_date, containment_date], type: date, role: date, min: "2005-01-02", max: "2026-01-31"}
           - {names: [cause, ignition_cause], type: text, role: category, values: [lightning, debris burning, campfire, equipment, arson, power line]}
           - {names: [hectares_burned, burned_area_ha], type: real, role: number, min: 1, max: 300000}
           - {names: [suppression_cost, suppression_cost_usd], type: real, role: number, min: 5000, max: 90000000}
@@ -493,7 +521,8 @@ topics:
           - {names: [crew_type, specialty], type: text, role: category, values: [planting, thinning, firefighting, survey, road maintenance]}
           - {names: [members, crew_size], type: integer, role: number, min: 3, max: 40}
           - {names: [daily_rate, day_rate_usd], type: real, role: number, min: 800, max: 20000}
-          - {names: [contract_start, start_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31", optional: true}
+          - {names: [contract_start, start_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
+          - {names: [end_date, contract_finish_date], type: date, role: date, min: "2016-01-01", max: "2030-12-31"}
 
       - key: carbon_credits
         names: [carbon_credits, offset_credits]
@@ -527,6 +556,7 @@ topics:
           - {names: [soil_type, soil_texture], type: text, role: category, values: [silt loam, clay loam, sandy loam, loam, silty clay]}
           - {names: [irrigated, is_irrigated], type: integer, role: flag}
           - {names: [tile_drained, has_drainage_tile], type: integer, role: flag, optional: true}
+          - {names: [rental_end_date], type: date, role: date, min: "2024-01-01", max: "2035-12-31"}
 
       - key: crops
         names: [crops]
@@ -553,7 +583,8 @@ topics:
           - {role: fk, ref: fields, type: integer}
           - {role: fk, ref: crops, type: integer}
           - {names: [harvested_date, completed_date], type: date, role: date, min: "2015-07-01", max: "2025-12-15"}
-          - {names: [yield_per_acre, yield_bu_per_acre], type: real, role: number, min: 20, max: 250}
+          - {names: [yield_per_acre, actual_yield_per_acre], type: real, role: number, min: 20, max: 250}
+          - {names: [expected_yield_per_acre, target_yield_per_acre], type: real, role: number, min: 40, max: 240}
           - {names: [moisture_pct, grain_moisture_pct], type: real, role: number, min: 10, max: 30}
           - {names: [test_weight_lb, bushel_weight_lb], type: real, role: number, min: 48, max: 62, optional: true}
 
@@ -567,6 +598,7 @@ topics:
           - {names: [job_role, duties], type: text, role: category, values: [equipment operator, irrigation technician, field hand, crop scout, farm manager]}
           - {names: [hire_date, start_date], type: date, role: date, min: "2005-01-01", max: "2025-12-31"}
           - {names: [hourly_wage, pay_rate], type: real, role: number, min: 12, max: 40}
+          - {names: [performance_rating], type: integer, role: number, min: 1, max: 5}
           - {names: [seasonal, is_seasonal], type: integer, role: flag, optional: true}
 
       - key: machinery
@@ -577,7 +609,9 @@ topics:
           - {names: [unit_type, asset_type], type: text, role: category, values: [tractor, combine, planter, sprayer, grain cart, baler]}
           - {names: [make, manufacturer], type: text, role: category, values: [John Deere, Case IH, New Holland, Kubota, Fendt, Claas]}
           - {names: [purchase_date, acquired_date], type: date, role: date, min: "2000-01-01", max: "2025-12-31"}
-          - {names: [purchase_price, price_usd], type: real, role: number, min: 15000, max: 900000}
+          - {names: [purchase_price], type: real, role: number, min: 15000, max: 900000}
+          - {names: [list_price], type: real, role: number, min: 18000, max: 1000000}
+          - {names: [warranty_end_date], type: date, role: date, min: "2020-01-01", max: "2034-12-31"}
           - {names: [engine_hours, hours_logged], type: integer, role: number, min: 0, max: 20000, optional: true}
 
       - key: soil_tests
@@ -610,6 +644,8 @@ topics:
           - {names: [sale_date, sold_date], type: date, role: date, min: "2015-08-01", max: "2025-12-31"}
           - {names: [quantity_bushels, bushels_sold], type: real, role: number, min: 500, max: 200000}
           - {names: [price_per_bushel, unit_price], type: real, role: number, min: 2.5, max: 15}
+          - {names: [futures_price_per_bushel], type: real, role: number, min: 3, max: 16}
+          - {names: [due_date], type: date, role: date, min: "2015-01-01", max: "2029-12-31"}
           - {names: [buyer_type, buyer], type: text, role: category, values: [grain elevator, ethanol plant, export terminal, feedlot, food processor]}
 
   aquaculture:
@@ -622,6 +658,7 @@ topics:
           - {names: [country], type: text, role: category, values: [Norway, Chile, Scotland, Canada, Faroe Islands, Iceland, Ireland]}
           - {names: [licensed_biomass_tonnes, max_allowed_biomass_tonnes], type: real, role: number, min: 500, max: 15000}
           - {names: [licensed_date, license_granted_date], type: date, role: date, min: "1990-01-01", max: "2024-12-31"}
+          - {names: [license_end_date], type: date, role: date, min: "2025-01-01", max: "2039-12-31"}
 
       - key: pens
         names: [pens, net_pens, cages]
@@ -642,6 +679,7 @@ topics:
           - {names: [stocked_date, transfer_date], type: date, role: date, min: "2015-01-01", max: "2025-10-31"}
           - {names: [smolts_stocked, initial_count], type: integer, role: number, min: 50000, max: 250000}
           - {names: [avg_weight_g, mean_smolt_weight_g], type: real, role: number, min: 50, max: 250}
+          - {names: [survival_pct, survival_rate_pct], type: real, role: number, min: 70, max: 98}
 
       - key: feedings
         names: [feedings, feeding_logs]
@@ -662,6 +700,7 @@ topics:
           - {names: [fish_harvested, head_count], type: integer, role: number, min: 10000, max: 200000}
           - {names: [avg_harvest_weight_kg, mean_weight_kg], type: real, role: number, min: 2.5, max: 7}
           - {names: [price_per_kg, sale_price_per_kg], type: real, role: number, min: 4, max: 14}
+          - {names: [list_price_per_kg, contract_price_per_kg], type: real, role: number, min: 4, max: 15}
 
       - key: mortalities
         names: [mortality_events, mortalities]
@@ -679,7 +718,8 @@ topics:
         columns:
           - {role: fk, ref: pens, type: integer}
           - {names: [measured_date, sampled_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
-          - {names: [temperature_c, water_temp_c], type: real, role: number, min: 2, max: 20}
+          - {names: [surface_temp_c], type: real, role: number, min: 2, max: 20}
+          - {names: [bottom_temp_c], type: real, role: number, min: 2, max: 14}
           - {names: [dissolved_oxygen_mg_l, oxygen_mg_l], type: real, role: number, min: 4, max: 14}
           - {names: [salinity_ppt, salinity_psu], type: real, role: number, min: 0, max: 36, optional: true}
 
@@ -699,6 +739,7 @@ topics:
         columns:
           - {names: [name], type: text, role: entity_name, kind: feed supplier}
           - {names: [country, home_country], type: text, role: category, values: [Norway, Denmark, Scotland, Chile, Canada]}
+          - {names: [on_time_rate, on_time_pct], type: real, role: number, min: 80, max: 99.9}
 
       - key: feed_deliveries
         names: [feed_deliveries, feed_purchases]
@@ -707,6 +748,7 @@ topics:
           - {role: fk, ref: farms, type: integer}
           - {role: fk, ref: suppliers, type: integer}
           - {names: [delivered_date, received_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
+          - {names: [scheduled_date], type: date, role: date, min: "2015-01-01", max: "2029-12-31"}
           - {names: [tonnes, quantity_tonnes], type: real, role: number, min: 5, max: 800}
           - {names: [price_per_tonne, unit_price_usd], type: real, role: number, min: 900, max: 2200}
 
@@ -732,6 +774,7 @@ topics:
           - {names: [size_km2, extent_km2], type: real, role: number, min: 50, max: 20000}
           - {names: [management, managed_by], type: text, role: category, values: [state wildlife authority, private conservancy, community conservancy, NGO co-managed]}
           - {names: [established_date, gazetted_date], type: date, role: date, min: "1950-01-01", max: "2020-12-31", optional: true}
+          - {names: [plan_end_date, management_plan_end], type: date, role: date, min: "2025-01-01", max: "2036-12-31"}
 
       - key: species
         names: [species]
@@ -751,6 +794,7 @@ topics:
           - {names: [grade, service_grade], type: text, role: category, values: [field ranger, corporal, sergeant, section leader, unit commander]}
           - {names: [hire_date, start_date], type: date, role: date, min: "2000-01-01", max: "2025-12-31"}
           - {names: [monthly_salary, monthly_pay_usd], type: real, role: number, min: 250, max: 1800}
+          - {names: [service_end_date, contract_finish_date], type: date, role: date, min: "2024-01-01", max: "2032-12-31"}
 
       - key: surveys
         names: [population_surveys, census_counts]
@@ -761,6 +805,8 @@ topics:
           - {names: [conducted_date, counted_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
           - {names: [method, count_method], type: text, role: category, values: [aerial count, camera trap, line transect, dung count, call-up station]}
           - {names: [animals_counted, estimated_population], type: integer, role: number, min: 0, max: 5000}
+          - {names: [lower_estimate], type: integer, role: number, min: 0, max: 4000}
+          - {names: [upper_estimate], type: integer, role: number, min: 10, max: 6500}
           - {names: [effort_hours, field_hours], type: real, role: number, min: 2, max: 400}
 
       - key: sightings
@@ -805,6 +851,7 @@ topics:
           - {role: fk, ref: reserves, type: integer}
           - {names: [collar_type, technology], type: text, role: category, values: [GPS, satellite, VHF, GPS-GSM]}
           - {names: [fitted_date, deployed_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
+          - {names: [battery_end_date], type: date, role: date, min: "2016-01-01", max: "2030-12-31"}
           - {names: [animal_sex, sex], type: text, role: category, values: [F, M]}
           - {names: [unit_cost, cost_usd], type: real, role: number, min: 300, max: 7000}
           - {names: [still_active, is_transmitting], type: integer, role: flag}
@@ -815,8 +862,10 @@ topics:
         columns:
           - {role: fk, ref: reserves, type: integer}
           - {names: [funder_type, donor_type], type: text, role: category, values: [government agency, international NGO, private foundation, corporate donor, tourism levy]}
-          - {names: [amount_usd, award_amount], type: real, role: number, min: 5000, max: 5000000}
+          - {names: [awarded_amount, awarded_amount_usd], type: real, role: number, min: 5000, max: 5000000}
+          - {names: [disbursed_amount, disbursed_amount_usd], type: real, role: number, min: 0, max: 5000000}
           - {names: [awarded_date, signed_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
+          - {names: [expiry_date, expiration_date], type: date, role: date, min: "2016-01-01", max: "2030-12-31"}
           - {names: [purpose, funded_activity], type: text, role: category, values: [anti-poaching, habitat restoration, community programs, research, ranger training]}
 
       - key: vet_cases
@@ -840,6 +889,7 @@ topics:
           - {names: [station_type, network], type: text, role: category, values: [automated surface, cooperative observer, mesonet, road weather, agricultural]}
           - {names: [telemetry, data_link], type: text, role: category, values: [cellular, satellite, radio, manual upload]}
           - {names: [elevation_m, altitude_m], type: real, role: number, min: 0, max: 3500}
+          - {names: [uptime_pct], type: real, role: number, min: 80, max: 99.9}
           - {names: [installed_date, commissioned_date], type: date, role: date, min: "1950-01-01", max: "2023-12-31"}
 
       - key: sensors
@@ -858,7 +908,9 @@ topics:
         columns:
           - {role: fk, ref: stations, type: integer}
           - {names: [measurement_date, recorded_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
-          - {names: [mean_temp_c, avg_temperature_c], type: real, role: number, min: -30, max: 38}
+          - {names: [mean_temp_c, avg_temp_c], type: real, role: number, min: -30, max: 38}
+          - {names: [min_temp_c], type: real, role: number, min: -40, max: 30}
+          - {names: [max_temp_c], type: real, role: number, min: -25, max: 48}
           - {names: [precip_mm, precipitation_mm], type: real, role: number, min: 0, max: 250}
           - {names: [max_gust_kmh, peak_gust_kmh], type: real, role: number, min: 0, max: 180}
           - {names: [mean_humidity_pct, avg_relative_humidity], type: real, role: number, min: 5, max: 100, optional: true}
@@ -870,6 +922,7 @@ topics:
         columns:
           - {role: fk, ref: stations, type: integer}
           - {names: [began_date, onset_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
+          - {names: [ended_date, end_date], type: date, role: date, min: "2015-01-01", max: "2026-01-15"}
           - {names: [event_type, hazard_type], type: text, role: category, values: [thunderstorm, hail, tornado, blizzard, tropical storm, flash flood, ice storm]}
           - {names: [peak_wind_kmh, max_wind_kmh], type: real, role: number, min: 30, max: 320}
           - {names: [total_precip_mm, rainfall_mm], type: real, role: number, min: 0, max: 600}
@@ -882,6 +935,7 @@ topics:
         columns:
           - {role: fk, ref: storms, type: integer}
           - {names: [issued_date, broadcast_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
+          - {names: [expiry_date, expires_on], type: date, role: date, min: "2015-01-01", max: "2029-12-31"}
           - {names: [severity, urgency_level], type: text, role: category, values: [advisory, watch, warning, emergency]}
           - {names: [lead_time_hours, hours_of_notice], type: real, role: number, min: 0, max: 72}
           - {names: [counties_covered, counties], type: integer, role: number, min: 1, max: 40}
@@ -892,6 +946,7 @@ topics:
         columns:
           - {role: fk, ref: sensors, type: integer}
           - {names: [calibrated_date, checked_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
+          - {names: [due_date], type: date, role: date, min: "2015-01-01", max: "2029-12-31"}
           - {names: [offset_correction, correction_applied], type: real, role: number, min: -2, max: 2}
           - {names: [passed, within_tolerance], type: integer, role: flag}
           - {names: [service_cost, cost_usd], type: real, role: number, min: 50, max: 1500, optional: true}
@@ -915,6 +970,7 @@ topics:
           - {names: [certification, specialty], type: text, role: category, values: [electronics, meteorological instruments, telemetry, general maintenance]}
           - {names: [hire_date, start_date], type: date, role: date, min: "2000-01-01", max: "2025-12-31"}
           - {names: [hourly_rate, pay_rate], type: real, role: number, min: 22, max: 70}
+          - {names: [certification_end_date], type: date, role: date, min: "2024-01-01", max: "2030-12-31"}
 
       - key: visits
         names: [maintenance_visits, site_visits]
@@ -923,6 +979,7 @@ topics:
           - {role: fk, ref: stations, type: integer}
           - {role: fk, ref: technicians, type: integer}
           - {names: [service_date, visited_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
+          - {names: [scheduled_date], type: date, role: date, min: "2015-01-01", max: "2029-12-31"}
           - {names: [purpose, visit_reason], type: text, role: category, values: [routine inspection, sensor replacement, emergency repair, calibration, vegetation clearing]}
           - {names: [hours_on_site, labor_hours], type: real, role: number, min: 0.5, max: 12}
           - {names: [travel_km, distance_driven_km], type: real, role: number, min: 1, max: 600, optional: true}
@@ -948,6 +1005,7 @@ topics:
           - {names: [length_km, distance_km], type: real, role: number, min: 0.5, max: 60}
           - {names: [difficulty, difficulty_rating], type: text, role: category, values: [easy, moderate, strenuous, very strenuous]}
           - {names: [elevation_gain_m, climb_m], type: integer, role: number, min: 0, max: 1800}
+          - {names: [visitor_rating, user_rating], type: real, role: number, min: 1, max: 5}
           - {names: [dogs_allowed, pets_allowed], type: integer, role: flag, optional: true}
 
       - key: campgrounds
@@ -957,7 +1015,9 @@ topics:
           - {role: fk, ref: parks, type: integer}
           - {names: [name], type: text, role: entity_name, kind: campground}
           - {names: [total_sites, campsites], type: integer, role: number, min: 10, max: 500}
-          - {names: [nightly_fee, fee_per_night], type: real, role: number, min: 10, max: 60}
+          - {names: [peak_season_fee], type: real, role: number, min: 15, max: 60}
+          - {names: [off_season_fee], type: real, role: number, min: 10, max: 45}
+          - {names: [visitor_rating, user_rating], type: real, role: number, min: 1, max: 5}
           - {names: [reservable, takes_reservations], type: integer, role: flag}
           - {names: [has_hookups, rv_hookups], type: integer, role: flag, optional: true}
 
@@ -978,6 +1038,7 @@ topics:
           - {role: fk, ref: campgrounds, type: integer}
           - {role: fk, ref: visitors, type: integer}
           - {names: [arrival_date, check_in_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
+          - {names: [departure_date, check_out_date], type: date, role: date, min: "2015-01-02", max: "2026-01-14"}
           - {names: [nights, nights_stayed], type: integer, role: number, min: 1, max: 14}
           - {names: [party_size, guests], type: integer, role: number, min: 1, max: 8}
           - {names: [total_fee, amount_paid], type: real, role: number, min: 10, max: 840}
@@ -990,6 +1051,7 @@ topics:
           - {role: fk, ref: visitors, type: integer}
           - {names: [permit_type, activity], type: text, role: category, values: [backcountry camping, wilderness climbing, fishing, river rafting, special use, commercial filming]}
           - {names: [issued_date, valid_from], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
+          - {names: [expiry_date, expires_on], type: date, role: date, min: "2015-01-01", max: "2029-12-31"}
           - {names: [group_size, people_covered], type: integer, role: number, min: 1, max: 12}
           - {names: [fee, permit_fee], type: real, role: number, min: 0, max: 500}
 
@@ -999,6 +1061,7 @@ topics:
         columns:
           - {role: fk, ref: trails, type: integer}
           - {names: [closed_date, closure_start], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
+          - {names: [reopened_date, closure_end], type: date, role: date, min: "2015-01-02", max: "2026-12-31"}
           - {names: [reason, closure_reason], type: text, role: category, values: [rockfall, flooding, bear activity, maintenance, snow and ice, wildfire]}
           - {names: [days_closed, closure_days], type: integer, role: number, min: 1, max: 365}
           - {names: [repair_cost, repair_cost_usd], type: real, role: number, min: 0, max: 2000000, optional: true}

@@ -1,3 +1,5 @@
+> Note (2026-12-13): the rebuild after the template changes reassigned question ids, so these numbers no longer match the current questions. They stand as a record of the method; the baseline reruns once step 3.3 reruns on the rebuilt questions.
+
 # The wording-gated baseline: how far does word-spotting alone get?
 
 Provisional, 2026-12-13. The model answers below were made on the question wording from before today's template rewording, while the word classifier reads the current wording. See "Caveat" at the end.

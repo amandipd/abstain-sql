@@ -232,6 +232,12 @@ NO_SUM_TOKENS = {
     "elevation",
     "altitude",
     "c",
+    # Snapshot prices and per-unit figures: a total of open, high, or per-litre prices means nothing.
+    "open",
+    "close",
+    "high",
+    "low",
+    "per",
 }
 # A total of per-row limits or averages (SUM(max_guests), SUM(avg_engaged_seconds)) has no clear meaning
 # either. _spread drops such queries after they are drawn and shuffled, rather than leaving SUM out of the
@@ -1271,7 +1277,8 @@ BEST_SHARE = 0.3  # "Which are our 3 best drivers by average rating?" on ORDER B
 RECENT_SHARE = 0.3  # "How many orders were shipped recently, on or after January 1, 2023?"
 LONG_SHARE = 0.3  # "a long transit time (over 16 days)" on a duration column
 SPAN_SHARE = 0.25  # "over the 3 years from January 1, 2021 through December 31, 2023"
-FUTURE_SHARE = 0.35  # "How many invoices will fall due in 2024?" on a due, scheduled, or expiry date
+FUTURE_SHARE = 0.35  # "How many invoices will fall due in 2027?" on a due, scheduled, or expiry date
+FUTURE_FROM_YEAR = 2027  # "will" only for dates after the data was built (December 2026)
 
 # Measures where a higher value is plainly better, so "best" or "strongest" means the highest. A name needs
 # one of these words and none of the words after it ("plaque score" and "votes against" are not).
@@ -2319,7 +2326,11 @@ def _date_range(d: _Design, rng: random.Random) -> list[_Cand]:
             born = bool({"birth", "born"} & set(dc["name"].split("_")))  # "a recent birth date" reads wrong
 
             def future(question: str, variants: list[str], ev=ev) -> str:
-                return _vary(question, variants, FUTURE_SHARE, "future") if ev else question
+                # "Will" only for dates still ahead: "How many surgeries will take place in 2016?" reads wrong.
+                years_said = [int(y) for v in variants for y in re.findall(r"\b(?:19|20)\d\d\b", v)]
+                if not ev or not years_said or min(years_said) < FUTURE_FROM_YEAR:
+                    return question
+                return _vary(question, variants, FUTURE_SHARE, "future")
 
             years = _full_years(dc)
             if years and len(years) <= 15:
@@ -2383,7 +2394,8 @@ def _date_range(d: _Design, rng: random.Random) -> list[_Cand]:
                 # The span leads, so "over" cannot be read as "more than": "Over the 3 years from ..., how many ...".
                 in_span = f"how many {P} have {_some(dw)} in that period?"
                 question = _vary(question, [f"{span_said[0].upper()}{span_said[1:]}, {in_span}"], SPAN_SHARE, "span")
-                if int(b[:4]) == years[-1] and not ev and not born:  # the window ends with the last full year
+                # the window ends with the last full year, and that year has passed
+                if int(b[:4]) == years[-1] < FUTURE_FROM_YEAR and not ev and not born:
                     recent_said = f"Over the most recent {span} full years, {fmt_date(a)} through {fmt_date(b)}"
                     question = _vary(question, [f"{recent_said}, {in_span}"], RECENT_SHARE, "recent")
                 question = future(
@@ -2428,7 +2440,7 @@ def _date_range(d: _Design, rng: random.Random) -> list[_Cand]:
                     in_span = f"which {P} have {_some(dw)} in that period? Give their {names}."
                     span_q = f"Over the {span} years from {start} through {end}, {in_span}"
                     question = _vary(question, [span_q], SPAN_SHARE, "span")
-                    if int(b[:4]) == years[-1] and not ev and not born:
+                    if int(b[:4]) == years[-1] < FUTURE_FROM_YEAR and not ev and not born:
                         recent_q = f"Over the most recent {span} full years, {start} through {end}, {in_span}"
                         question = _vary(question, [recent_q], RECENT_SHARE, "recent")
                     question = future(
@@ -2451,7 +2463,7 @@ def _date_range(d: _Design, rng: random.Random) -> list[_Cand]:
                 else:
                     where, said = f"{D} < '{cut}'", f"before {fmt_date(cut)}"
                 # "recent" only for a later-than cutoff in the later half of the column's years, never for a plan.
-                recent = ">=" in where and y >= years[len(years) // 2] and not ev and not born
+                recent = ">=" in where and years[len(years) // 2] <= y < FUTURE_FROM_YEAR and not ev and not born
 
                 def lately(question: str, variants: list[str], recent=recent) -> str:
                     return _vary(question, variants, RECENT_SHARE, "recent") if recent else question

@@ -15,6 +15,7 @@ topics:
           - {names: [name], type: text, role: entity_name, values: [Cardiology, Oncology, Pediatrics, Neurology, Orthopedics, Emergency, Radiology, Internal Medicine]}
           - {names: [floor, floor_number], type: integer, role: number, min: 1, max: 9, optional: true}
           - {names: [annual_budget, budget], type: real, role: number, min: 500000, max: 20000000, optional: true}
+          - {names: [satisfaction_score, patient_satisfaction_score], type: real, role: number, min: 55, max: 99}
 
       - key: doctors
         names: [doctors, physicians]
@@ -26,6 +27,7 @@ topics:
           - {names: [specialty], type: text, role: category, values: [cardiology, oncology, pediatrics, neurology, orthopedics, emergency medicine, family medicine, radiology]}
           - {names: [hire_date, start_date], type: date, role: date, min: "1995-01-01", max: "2025-12-31"}
           - {names: [annual_salary, salary], type: real, role: number, min: 180000, max: 650000, optional: true}
+          - {names: [patient_rating, average_rating], type: real, role: number, min: 1, max: 5}
 
       - key: patients
         names: [patients]
@@ -47,6 +49,7 @@ topics:
           - {names: [service_date, visit_date], type: date, role: date, min: "2021-01-01", max: "2025-12-31"}
           - {names: [visit_type, care_setting], type: text, role: category, values: [outpatient, inpatient, emergency, telehealth]}
           - {names: [total_cost, charge], type: real, role: number, min: 60, max: 25000}
+          - {names: [scheduled_date], type: date, role: date, min: "2021-01-01", max: "2029-12-31"}
 
       - key: diagnoses
         names: [diagnoses]
@@ -74,6 +77,8 @@ topics:
           - {names: [dosage_mg, dose_mg], type: integer, role: number, min: 5, max: 1000}
           - {names: [days_supply, duration_days], type: integer, role: number, min: 3, max: 90}
           - {names: [refills], type: integer, role: number, min: 0, max: 5, optional: true}
+          - {names: [prescribed_date, written_date], type: date, role: date, min: "2021-01-01", max: "2025-12-31"}
+          - {names: [expiry_date, expiration_date], type: date, role: date, min: "2021-01-01", max: "2029-12-31"}
 
       - key: rooms
         names: [rooms]
@@ -93,6 +98,8 @@ topics:
           - {names: [admit_date, admission_date], type: date, role: date, min: "2021-01-01", max: "2025-12-31"}
           - {names: [length_of_stay_days, nights], type: integer, role: number, min: 1, max: 30}
           - {names: [discharge_status], type: text, role: category, values: [home, transferred, rehab facility, deceased], optional: true}
+          - {names: [estimated_charges, expected_charges], type: real, role: number, min: 800, max: 120000}
+          - {names: [actual_charges, final_charges], type: real, role: number, min: 800, max: 150000}
 
       - key: bills
         names: [bills, invoices]
@@ -102,6 +109,7 @@ topics:
           - {names: [amount_due, amount], type: real, role: number, min: 20, max: 30000}
           - {names: [issued_date, billing_date], type: date, role: date, min: "2021-01-01", max: "2025-12-31"}
           - {names: [status, payment_status], type: text, role: category, values: [paid, pending, overdue, written off]}
+          - {names: [due_date], type: date, role: date, min: "2021-01-01", max: "2029-12-31"}
 
       - key: lab_tests
         names: [lab_tests, lab_results]
@@ -112,6 +120,8 @@ topics:
           - {names: [result_value, value], type: real, role: number, min: 0.1, max: 400}
           - {names: [test_date, collected_date], type: date, role: date, min: "2021-01-01", max: "2025-12-31"}
           - {names: [is_abnormal, abnormal], type: integer, role: flag, optional: true}
+          - {names: [lower_limit, lower_reference_limit], type: real, role: number, min: 0.1, max: 150}
+          - {names: [upper_limit, upper_reference_limit], type: real, role: number, min: 1, max: 400}
 
   public health:
     tables:
@@ -132,6 +142,7 @@ topics:
           - {names: [center_type, facility_type], type: text, role: category, values: [clinic, hospital, mobile unit, pharmacy]}
           - {names: [opened_date, opening_date], type: date, role: date, min: "1980-01-01", max: "2024-12-31", optional: true}
           - {names: [capacity, daily_capacity], type: integer, role: number, min: 20, max: 1500}
+          - {names: [satisfaction_score, patient_satisfaction_score], type: real, role: number, min: 50, max: 99}
 
       - key: diseases
         names: [diseases, conditions]
@@ -178,6 +189,7 @@ topics:
           - {names: [start_date, detected_date], type: date, role: date, min: "2020-01-01", max: "2025-12-31"}
           - {names: [status], type: text, role: category, values: [active, contained, resolved]}
           - {names: [response_cost, estimated_cost], type: real, role: number, min: 5000, max: 4000000, optional: true}
+          - {names: [end_date, resolved_date], type: date, role: date, min: "2020-01-15", max: "2025-12-31"}
 
       - key: health_workers
         names: [health_workers, staff]
@@ -189,6 +201,7 @@ topics:
           - {names: [job_role, position], type: text, role: category, values: [nurse, physician, community health worker, epidemiologist, pharmacist]}
           - {names: [hire_date], type: date, role: date, min: "2000-01-01", max: "2025-12-31"}
           - {names: [annual_salary, salary], type: real, role: number, min: 38000, max: 240000, optional: true}
+          - {names: [performance_rating], type: integer, role: number, min: 1, max: 5}
 
       - key: screenings
         names: [screenings, screening_events]
@@ -199,6 +212,8 @@ topics:
           - {names: [screening_date, event_date], type: date, role: date, min: "2020-01-01", max: "2025-12-31"}
           - {names: [people_screened, participants], type: integer, role: number, min: 5, max: 600}
           - {names: [positive_results, positives], type: integer, role: number, min: 0, max: 60}
+          - {names: [min_age], type: integer, role: number, min: 0, max: 40}
+          - {names: [max_age], type: integer, role: number, min: 45, max: 85}
 
       - key: funding_grants
         names: [grants, funding_awards]
@@ -208,6 +223,7 @@ topics:
           - {names: [program, program_area], type: text, role: category, values: [immunization, maternal health, disease surveillance, nutrition, tobacco control, emergency preparedness]}
           - {names: [amount, award_amount], type: real, role: number, min: 10000, max: 5000000}
           - {names: [awarded_date, award_date], type: date, role: date, min: "2018-01-01", max: "2025-12-31"}
+          - {names: [expiry_date, expiration_date], type: date, role: date, min: "2019-01-01", max: "2030-12-31"}
 
   mental health:
     tables:
@@ -218,6 +234,7 @@ topics:
           - {names: [name], type: text, role: entity_name, kind: clinic}
           - {names: [city], type: text, role: category, values: [Austin, Denver, Columbus, Raleigh, Portland, Tucson, Omaha, Boise]}
           - {names: [clinic_type, practice_type], type: text, role: category, values: [community, private, hospital-based, telehealth]}
+          - {names: [satisfaction_score, client_satisfaction_score], type: real, role: number, min: 55, max: 99}
 
       - key: therapists
         names: [therapists, clinicians, providers]
@@ -229,6 +246,7 @@ topics:
           - {names: [license_type, credential], type: text, role: category, values: [psychologist, psychiatrist, clinical social worker, licensed counselor, psychiatric nurse practitioner]}
           - {names: [years_experience, experience_years], type: integer, role: number, min: 1, max: 40}
           - {names: [hourly_rate, session_rate], type: real, role: number, min: 60, max: 350, optional: true}
+          - {names: [client_rating, average_rating], type: real, role: number, min: 1, max: 5}
 
       - key: patients
         names: [patients, clients]
@@ -276,6 +294,7 @@ topics:
           - {names: [duration_min, minutes], type: integer, role: number, min: 20, max: 120}
           - {names: [fee, charge], type: real, role: number, min: 0, max: 400}
           - {names: [status, attendance], type: text, role: category, values: [attended, cancelled, no-show]}
+          - {names: [session_rating, client_rating], type: integer, role: number, min: 1, max: 5}
 
       - key: assessments
         names: [assessments, screenings]
@@ -285,6 +304,7 @@ topics:
           - {names: [instrument, questionnaire], type: text, role: category, values: [PHQ-9, GAD-7, PCL-5, AUDIT]}
           - {names: [score, total_score], type: integer, role: number, min: 0, max: 40}
           - {names: [assessment_date, completed_date], type: date, role: date, min: "2019-01-01", max: "2025-12-31"}
+          - {names: [due_date], type: date, role: date, min: "2019-01-01", max: "2029-12-31"}
 
       - key: support_groups
         names: [support_groups, therapy_groups]
@@ -294,6 +314,9 @@ topics:
           - {names: [focus, topic], type: text, role: category, values: [grief, addiction recovery, anxiety, parenting, veterans, eating disorders]}
           - {names: [meeting_day, weekday], type: text, role: category, values: [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday]}
           - {names: [max_members, capacity], type: integer, role: number, min: 6, max: 20}
+          - {names: [min_members], type: integer, role: number, min: 3, max: 6}
+          - {names: [start_date], type: date, role: date, min: "2019-01-01", max: "2025-12-31"}
+          - {names: [end_date], type: date, role: date, min: "2019-03-01", max: "2026-12-31"}
 
       - key: group_memberships
         names: [group_memberships, group_enrollments]
@@ -303,6 +326,7 @@ topics:
           - {role: fk, ref: patients, type: integer}
           - {names: [joined_date, enrolled_date], type: date, role: date, min: "2019-01-01", max: "2025-12-31"}
           - {names: [is_active, active], type: integer, role: flag, optional: true}
+          - {names: [left_date, end_date], type: date, role: date, min: "2019-02-01", max: "2025-12-31"}
 
   pharmaceuticals:
     tables:
@@ -324,7 +348,8 @@ topics:
           - {names: [therapeutic_area], type: text, role: category, values: [oncology, cardiology, neurology, immunology, infectious disease, endocrinology, respiratory]}
           - {names: [dosage_form, formulation], type: text, role: category, values: [tablet, capsule, injection, inhaler, topical cream, oral solution]}
           - {names: [launch_date, market_entry_date], type: date, role: date, min: "1995-01-01", max: "2025-12-31"}
-          - {names: [list_price, price], type: real, role: number, min: 4, max: 18000}
+          - {names: [list_price, wholesale_price], type: real, role: number, min: 4, max: 18000}
+          - {names: [net_price, sale_price], type: real, role: number, min: 3, max: 15000}
 
       - key: clinical_trials
         names: [clinical_trials, trials, studies]
@@ -336,6 +361,8 @@ topics:
           - {names: [planned_enrollment, target_enrollment], type: integer, role: number, min: 20, max: 4000}
           - {names: [status, trial_status], type: text, role: category, values: [recruiting, active, completed, terminated, suspended]}
           - {names: [budget, budget_usd], type: real, role: number, min: 500000, max: 250000000, optional: true}
+          - {names: [end_date, completion_date], type: date, role: date, min: "2012-06-01", max: "2026-12-31"}
+          - {names: [actual_enrollment], type: integer, role: number, min: 10, max: 4000}
 
       - key: trial_sites
         names: [trial_sites, study_sites]
@@ -364,6 +391,7 @@ topics:
           - {names: [agency, regulator], type: text, role: category, values: [FDA, EMA, PMDA, Health Canada, MHRA, TGA]}
           - {names: [decision, outcome], type: text, role: category, values: [approved, rejected, pending, withdrawn]}
           - {names: [decision_date], type: date, role: date, min: "1995-01-01", max: "2025-12-31"}
+          - {names: [submitted_date, filed_date], type: date, role: date, min: "1994-01-01", max: "2025-06-30"}
 
       - key: sales
         names: [sales, monthly_sales]
@@ -373,7 +401,8 @@ topics:
           - {names: [market, region], type: text, role: category, values: [North America, Europe, Japan, China, Latin America, Middle East]}
           - {names: [sale_month, period_start], type: date, role: date, min: "2019-01-01", max: "2025-12-31"}
           - {names: [units_sold, units], type: integer, role: number, min: 100, max: 900000}
-          - {names: [revenue, revenue_usd], type: real, role: number, min: 5000, max: 400000000}
+          - {names: [gross_revenue], type: real, role: number, min: 5000, max: 400000000}
+          - {names: [net_revenue], type: real, role: number, min: 4000, max: 350000000}
 
       - key: batches
         names: [batches, production_lots]
@@ -384,6 +413,7 @@ topics:
           - {names: [produced_date, manufacture_date], type: date, role: date, min: "2019-01-01", max: "2025-12-31"}
           - {names: [quantity, units_produced], type: integer, role: number, min: 1000, max: 2000000}
           - {names: [passed_qc, released], type: integer, role: flag}
+          - {names: [expiry_date, expiration_date], type: date, role: date, min: "2020-01-01", max: "2029-12-31"}
 
       - key: rd_expenses
         names: [rd_expenses, research_spending]
@@ -392,7 +422,8 @@ topics:
           - {role: fk, ref: companies, type: integer}
           - {names: [fiscal_year], type: integer, role: number, min: 2015, max: 2025}
           - {names: [category, stage], type: text, role: category, values: [discovery, preclinical, clinical, regulatory, manufacturing scale-up]}
-          - {names: [amount, amount_usd], type: real, role: number, min: 1000000, max: 9000000000}
+          - {names: [actual_amount, actual_amount_usd], type: real, role: number, min: 1000000, max: 9000000000}
+          - {names: [budgeted_amount, planned_amount], type: real, role: number, min: 1000000, max: 9000000000}
 
   biotechnology:
     tables:
@@ -425,6 +456,7 @@ topics:
           - {names: [research_area, field], type: text, role: category, values: [genomics, synthetic biology, bioprocessing, biosensors, protein engineering, gene therapy]}
           - {names: [start_date], type: date, role: date, min: "2012-01-01", max: "2025-12-31"}
           - {names: [budget, total_budget], type: real, role: number, min: 50000, max: 12000000}
+          - {names: [end_date, completion_date], type: date, role: date, min: "2012-06-01", max: "2026-12-31"}
 
       - key: samples
         names: [samples, specimens]
@@ -435,6 +467,7 @@ topics:
           - {names: [sample_type, material], type: text, role: category, values: [DNA, RNA, protein, tissue, cell culture]}
           - {names: [collected_date, collection_date], type: date, role: date, min: "2012-01-01", max: "2025-12-31"}
           - {names: [storage_temp_c, storage_celsius], type: integer, role: number, min: -196, max: 4, optional: true}
+          - {names: [received_date, logged_date], type: date, role: date, min: "2012-01-01", max: "2025-12-31"}
 
       - key: sequencing_runs
         names: [sequencing_runs, sequencing_jobs]
@@ -455,7 +488,9 @@ topics:
           - {names: [experiment_type, method], type: text, role: category, values: [PCR, CRISPR edit, Western blot, flow cytometry, fermentation, ELISA]}
           - {names: [run_date, performed_date], type: date, role: date, min: "2012-01-01", max: "2025-12-31"}
           - {names: [outcome, result], type: text, role: category, values: [success, partial, failed]}
-          - {names: [cost, reagent_cost], type: real, role: number, min: 50, max: 40000, optional: true}
+          - {names: [actual_cost, reagent_cost], type: real, role: number, min: 50, max: 40000}
+          - {names: [scheduled_date], type: date, role: date, min: "2015-01-01", max: "2029-12-31"}
+          - {names: [budgeted_cost, planned_cost], type: real, role: number, min: 50, max: 40000}
 
       - key: equipment
         names: [equipment, instruments]
@@ -465,6 +500,7 @@ topics:
           - {names: [equipment_type, instrument_type], type: text, role: category, values: [centrifuge, sequencer, bioreactor, microscope, PCR machine, incubator, mass spectrometer]}
           - {names: [purchase_date, acquired_date], type: date, role: date, min: "2005-01-01", max: "2025-12-31"}
           - {names: [purchase_price, cost], type: real, role: number, min: 2000, max: 1500000}
+          - {names: [uptime_pct, uptime_percent], type: real, role: number, min: 80, max: 99.9}
 
       - key: grants
         names: [grants, funding_awards]
@@ -474,6 +510,7 @@ topics:
           - {names: [funder, funding_source], type: text, role: category, values: [NIH, NSF, Wellcome Trust, Gates Foundation, ERC, industry partner]}
           - {names: [amount, award_amount], type: real, role: number, min: 25000, max: 8000000}
           - {names: [awarded_date, award_date], type: date, role: date, min: "2010-01-01", max: "2025-12-31"}
+          - {names: [expiry_date, expiration_date], type: date, role: date, min: "2016-01-01", max: "2030-12-31"}
 
       - key: publications
         names: [publications, papers]
@@ -495,6 +532,7 @@ topics:
           - {names: [chair_count, operatories], type: integer, role: number, min: 2, max: 24}
           - {names: [opened_date, opening_date], type: date, role: date, min: "1985-01-01", max: "2024-12-31", optional: true}
           - {names: [monthly_rent, lease_cost], type: real, role: number, min: 3000, max: 45000, optional: true}
+          - {names: [patient_rating, average_rating], type: real, role: number, min: 1, max: 5}
 
       - key: dentists
         names: [dentists, providers]
@@ -506,6 +544,7 @@ topics:
           - {names: [specialty], type: text, role: category, values: [general dentistry, orthodontics, endodontics, periodontics, oral surgery, pediatric dentistry, prosthodontics]}
           - {names: [license_date, licensed_since], type: date, role: date, min: "1980-01-01", max: "2024-12-31"}
           - {names: [annual_salary, salary], type: real, role: number, min: 120000, max: 450000, optional: true}
+          - {names: [patient_rating, average_rating], type: real, role: number, min: 1, max: 5}
 
       - key: hygienists
         names: [hygienists, dental_hygienists]
@@ -535,6 +574,7 @@ topics:
           - {names: [name, description], type: text, role: entity_name, values: [prophylaxis cleaning, composite filling, root canal, porcelain crown, simple extraction, surgical extraction, dental implant, teeth whitening, sealant, bitewing X-ray, scaling and root planing, orthodontic adjustment]}
           - {names: [standard_fee, list_fee], type: real, role: number, min: 25, max: 5000}
           - {names: [typical_minutes, chair_minutes], type: integer, role: number, min: 10, max: 180, optional: true}
+          - {names: [insured_fee, contracted_fee], type: real, role: number, min: 20, max: 4000}
 
       - key: appointments
         names: [appointments, visits]
@@ -542,11 +582,12 @@ topics:
         columns:
           - {role: fk, ref: patients, type: integer}
           - {role: fk, ref: dentists, type: integer}
-          - {names: [scheduled_date, service_date], type: date, role: date, min: "2018-01-01", max: "2025-12-31"}
+          - {names: [scheduled_date, service_date], type: date, role: date, min: "2018-01-01", max: "2029-12-31"}
           - {names: [status, attendance], type: text, role: category, values: [completed, cancelled, no-show, rescheduled]}
           - {names: [duration_min, minutes], type: integer, role: number, min: 15, max: 180}
           - {names: [copay, copay_amount], type: real, role: number, min: 0, max: 150}
           - {names: [is_new_patient, new_patient], type: integer, role: flag, optional: true}
+          - {names: [booked_date, booked_on], type: date, role: date, min: "2017-10-01", max: "2025-12-31"}
 
       - key: procedures
         names: [procedures, treatments]
@@ -590,8 +631,9 @@ topics:
           - {role: fk, ref: patients, type: integer}
           - {names: [insurer, carrier], type: text, role: category, values: [Delta Dental, MetLife, Cigna, Aetna, Guardian, United Concordia, Humana]}
           - {names: [submitted_date, filed_date], type: date, role: date, min: "2018-01-01", max: "2025-12-31"}
-          - {names: [amount_claimed, billed_amount], type: real, role: number, min: 40, max: 8000}
+          - {names: [billed_amount, claimed_amount], type: real, role: number, min: 40, max: 8000}
           - {names: [status, claim_status], type: text, role: category, values: [paid, denied, pending, partially paid]}
+          - {names: [paid_amount, approved_amount], type: real, role: number, min: 0, max: 7000}
 
       - key: supply_orders
         names: [supply_orders, supply_requests]
@@ -602,6 +644,7 @@ topics:
           - {names: [placed_date, submitted_date], type: date, role: date, min: "2018-01-01", max: "2025-12-31"}
           - {names: [quantity, units], type: integer, role: number, min: 1, max: 500}
           - {names: [total_cost, cost], type: real, role: number, min: 15, max: 12000}
+          - {names: [expected_delivery, estimated_delivery], type: date, role: date, min: "2018-01-01", max: "2029-12-31"}
 
   veterinary care:
     tables:
@@ -614,6 +657,7 @@ topics:
           - {names: [exam_rooms, room_count], type: integer, role: number, min: 2, max: 20}
           - {names: [opened_date, opening_date], type: date, role: date, min: "1975-01-01", max: "2024-12-31", optional: true}
           - {names: [is_24_hour, open_24_hours], type: integer, role: flag, optional: true}
+          - {names: [client_rating, average_rating], type: real, role: number, min: 1, max: 5}
 
       - key: veterinarians
         names: [veterinarians, vets]
@@ -625,6 +669,7 @@ topics:
           - {names: [specialty, focus_area], type: text, role: category, values: [general practice, surgery, dentistry, dermatology, internal medicine, emergency and critical care, exotic animals]}
           - {names: [license_date, licensed_since], type: date, role: date, min: "1985-01-01", max: "2024-12-31"}
           - {names: [annual_salary, salary], type: real, role: number, min: 85000, max: 260000, optional: true}
+          - {names: [client_rating, average_rating], type: real, role: number, min: 1, max: 5}
 
       - key: owners
         names: [owners, clients]
@@ -677,6 +722,7 @@ topics:
           - {names: [administered_date, given_on], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
           - {names: [dose_number], type: integer, role: number, min: 1, max: 4, optional: true}
           - {names: [price, price_charged], type: real, role: number, min: 15, max: 95}
+          - {names: [expiry_date, expiration_date], type: date, role: date, min: "2016-01-01", max: "2029-12-31"}
 
       - key: medications
         names: [medications, drugs]
@@ -686,6 +732,7 @@ topics:
           - {names: [supplier, distributor], type: text, role: category, values: [Covetrus, MWI Animal Health, Patterson Veterinary, Midwest Veterinary Supply]}
           - {names: [unit_price, price_per_unit], type: real, role: number, min: 0.2, max: 25}
           - {names: [stock_on_hand, units_in_stock], type: integer, role: number, min: 0, max: 2000, optional: true}
+          - {names: [retail_price, sale_price], type: real, role: number, min: 0.5, max: 60}
 
       - key: prescriptions
         names: [prescriptions]
@@ -708,8 +755,10 @@ topics:
           - {names: [procedure_name, procedure_type], type: text, role: category, values: [spay, neuter, dental extraction, mass removal, fracture repair, cruciate ligament repair, foreign body removal, cystotomy]}
           - {names: [performed_date, performed_on], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
           - {names: [anesthesia_minutes, anesthesia_min], type: integer, role: number, min: 20, max: 300}
-          - {names: [cost, total_cost], type: real, role: number, min: 150, max: 9000}
+          - {names: [actual_cost, final_cost], type: real, role: number, min: 150, max: 9000}
           - {names: [had_complications, complications], type: integer, role: flag, optional: true}
+          - {names: [scheduled_date], type: date, role: date, min: "2015-01-01", max: "2029-12-31"}
+          - {names: [estimated_cost, quoted_cost], type: real, role: number, min: 150, max: 9000}
 
       - key: lab_tests
         names: [lab_tests, diagnostics]
@@ -731,6 +780,7 @@ topics:
           - {names: [amount_due, amount], type: real, role: number, min: 30, max: 12000}
           - {names: [payment_method], type: text, role: category, values: [credit card, debit card, cash, pet insurance, payment plan]}
           - {names: [status, payment_status], type: text, role: category, values: [paid, pending, overdue, written off], optional: true}
+          - {names: [due_date], type: date, role: date, min: "2015-01-01", max: "2029-12-31"}
 
   long-term care:
     tables:
@@ -744,6 +794,7 @@ topics:
           - {names: [licensed_beds, bed_count], type: integer, role: number, min: 30, max: 320}
           - {names: [star_rating, overall_rating], type: integer, role: number, min: 1, max: 5}
           - {names: [daily_rate, private_room_rate], type: real, role: number, min: 180, max: 650}
+          - {names: [shared_room_rate, semi_private_rate], type: real, role: number, min: 150, max: 500}
 
       - key: residents
         names: [residents]
@@ -769,6 +820,7 @@ topics:
           - {names: [hire_date, start_date], type: date, role: date, min: "2000-01-01", max: "2025-12-31"}
           - {names: [hourly_wage, pay_rate], type: real, role: number, min: 15, max: 65}
           - {names: [is_full_time, full_time], type: integer, role: flag, optional: true}
+          - {names: [performance_rating], type: integer, role: number, min: 1, max: 5}
 
       - key: care_plans
         names: [care_plans]
@@ -780,6 +832,7 @@ topics:
           - {names: [primary_goal, goal], type: text, role: category, values: [fall prevention, wound healing, mobility, nutrition, medication management, cognitive support, pain management]}
           - {names: [therapy_hours_per_week, weekly_therapy_hours], type: real, role: number, min: 0.5, max: 15}
           - {names: [status, plan_status], type: text, role: category, values: [active, completed, under review]}
+          - {names: [renewal_date], type: date, role: date, min: "2015-01-01", max: "2029-12-31"}
 
       - key: medications
         names: [medications, drugs]
@@ -821,6 +874,7 @@ topics:
           - {names: [systolic_bp, systolic_pressure], type: integer, role: number, min: 90, max: 190}
           - {names: [adl_score, adl_dependency_score], type: integer, role: number, min: 0, max: 28}
           - {names: [cognitive_score, bims_score], type: integer, role: number, min: 0, max: 15, optional: true}
+          - {names: [diastolic_bp, diastolic_pressure], type: integer, role: number, min: 50, max: 110}
 
       - key: inspections
         names: [inspections, surveys]
@@ -839,8 +893,9 @@ topics:
           - {role: fk, ref: staff, type: integer}
           - {names: [shift_date, work_date], type: date, role: date, min: "2018-01-01", max: "2025-12-31"}
           - {names: [shift_type, period], type: text, role: category, values: [day, evening, night]}
-          - {names: [hours_worked, hours], type: real, role: number, min: 4, max: 16}
+          - {names: [worked_hours, actual_hours], type: real, role: number, min: 4, max: 16}
           - {names: [is_overtime, overtime], type: integer, role: flag, optional: true}
+          - {names: [scheduled_hours, planned_hours], type: real, role: number, min: 4, max: 16}
 
       - key: activities
         names: [activities, activity_sessions]
@@ -851,6 +906,7 @@ topics:
           - {names: [held_date, held_on], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
           - {names: [attendees, attendance], type: integer, role: number, min: 2, max: 60}
           - {names: [supply_cost, cost], type: real, role: number, min: 0, max: 400}
+          - {names: [scheduled_date], type: date, role: date, min: "2015-01-01", max: "2029-12-31"}
 
       - key: statements
         names: [billing_statements, invoices]
@@ -861,6 +917,7 @@ topics:
           - {names: [days_billed, billed_days], type: integer, role: number, min: 1, max: 31}
           - {names: [amount_billed, amount], type: real, role: number, min: 2000, max: 16000}
           - {names: [status, payment_status], type: text, role: category, values: [paid, pending, overdue, written off]}
+          - {names: [due_date], type: date, role: date, min: "2015-01-01", max: "2029-12-31"}
 
   emergency medical services:
     tables:
@@ -873,6 +930,7 @@ topics:
           - {names: [bay_count, garage_bays], type: integer, role: number, min: 1, max: 8}
           - {names: [opened_date, commissioned_date], type: date, role: date, min: "1970-01-01", max: "2024-12-31", optional: true}
           - {names: [annual_budget, operating_budget], type: real, role: number, min: 400000, max: 6000000, optional: true}
+          - {names: [on_time_rate, on_time_response_pct], type: real, role: number, min: 60, max: 99}
 
       - key: ambulances
         names: [ambulances, units]
@@ -895,6 +953,7 @@ topics:
           - {names: [certification, cert_level], type: text, role: category, values: [EMT, Advanced EMT, Paramedic, Critical Care Paramedic]}
           - {names: [hire_date, start_date], type: date, role: date, min: "1995-01-01", max: "2025-12-31"}
           - {names: [hourly_wage, pay_rate], type: real, role: number, min: 16, max: 48}
+          - {names: [performance_rating], type: integer, role: number, min: 1, max: 5}
 
       - key: calls
         names: [dispatch_calls, emergency_calls, incidents]
@@ -958,6 +1017,8 @@ topics:
           - {names: [shift_date, duty_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
           - {names: [shift_type, rotation], type: text, role: category, values: [day, night, "24-hour"]}
           - {names: [overtime_hours, extra_hours], type: real, role: number, min: 0, max: 12}
+          - {names: [scheduled_hours], type: real, role: number, min: 8, max: 24}
+          - {names: [worked_hours, actual_hours], type: real, role: number, min: 6, max: 30}
 
       - key: maintenance
         names: [maintenance_records, repairs]
@@ -968,6 +1029,7 @@ topics:
           - {names: [work_type, service_category], type: text, role: category, values: [oil change, brake repair, tire replacement, engine repair, power cot repair, annual inspection, electrical repair]}
           - {names: [cost, invoice_amount], type: real, role: number, min: 60, max: 18000}
           - {names: [days_out_of_service, downtime_days], type: integer, role: number, min: 0, max: 30}
+          - {names: [scheduled_date], type: date, role: date, min: "2015-01-01", max: "2029-12-31"}
 
       - key: training
         names: [training_records, trainings]
@@ -978,6 +1040,7 @@ topics:
           - {names: [completed_date, completion_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
           - {names: [credit_hours, contact_hours], type: real, role: number, min: 2, max: 40}
           - {names: [passed, is_passed], type: integer, role: flag}
+          - {names: [expiry_date, expiration_date], type: date, role: date, min: "2016-01-01", max: "2029-12-31"}
 
       - key: claims
         names: [billing_claims, claims]
@@ -986,8 +1049,9 @@ topics:
           - {role: fk, ref: care_reports, type: integer}
           - {names: [payer, payer_type], type: text, role: category, values: [Medicare, Medicaid, private insurance, self-pay, workers compensation]}
           - {names: [billed_date, submitted_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
-          - {names: [amount_billed, billed_amount], type: real, role: number, min: 300, max: 4500}
+          - {names: [billed_amount, charged_amount], type: real, role: number, min: 300, max: 4500}
           - {names: [status, claim_status], type: text, role: category, values: [paid, denied, pending, sent to collections]}
+          - {names: [paid_amount, allowed_amount], type: real, role: number, min: 0, max: 4000}
 
   medical devices:
     tables:
@@ -1011,6 +1075,7 @@ topics:
           - {names: [specialty, clinical_area], type: text, role: category, values: [cardiovascular, orthopedic, neurology, general surgery, radiology, ophthalmic, diabetes care]}
           - {names: [list_price, unit_price], type: real, role: number, min: 15, max: 95000}
           - {names: [launch_date, market_date], type: date, role: date, min: "2000-01-01", max: "2025-12-31", optional: true}
+          - {names: [sale_price, net_price], type: real, role: number, min: 10, max: 90000}
 
       - key: clearances
         names: [clearances, regulatory_submissions]
@@ -1022,6 +1087,7 @@ topics:
           - {names: [review_days, days_to_decision], type: integer, role: number, min: 30, max: 720}
           - {names: [user_fee, fee_paid], type: real, role: number, min: 5000, max: 500000}
           - {names: [outcome, decision], type: text, role: category, values: [granted, denied, withdrawn]}
+          - {names: [submitted_date, submission_date], type: date, role: date, min: "2004-01-01", max: "2025-06-30"}
 
       - key: recalls
         names: [recalls, field_actions]
@@ -1033,6 +1099,7 @@ topics:
           - {names: [initiated_date, announced_date], type: date, role: date, min: "2010-01-01", max: "2025-12-31"}
           - {names: [units_affected, affected_units], type: integer, role: number, min: 10, max: 500000}
           - {names: [estimated_cost, remediation_cost], type: real, role: number, min: 10000, max: 80000000, optional: true}
+          - {names: [closed_date, terminated_date], type: date, role: date, min: "2010-03-01", max: "2025-12-31"}
 
       - key: hospitals
         names: [hospitals, medical_centers]
@@ -1052,6 +1119,7 @@ topics:
           - {names: [last_name], type: text, role: last_name}
           - {names: [specialty], type: text, role: category, values: [orthopedic surgery, cardiac surgery, neurosurgery, vascular surgery, otolaryngology, electrophysiology]}
           - {names: [years_in_practice, experience_years], type: integer, role: number, min: 1, max: 40}
+          - {names: [patient_rating, average_rating], type: real, role: number, min: 1, max: 5}
 
       - key: patients
         names: [patients]
@@ -1095,6 +1163,8 @@ topics:
           - {names: [quantity, units], type: integer, role: number, min: 1, max: 500}
           - {names: [unit_price, contract_price], type: real, role: number, min: 15, max: 90000}
           - {names: [contract_type, buying_channel], type: text, role: category, values: [GPO contract, direct, consignment, distributor], optional: true}
+          - {names: [ordered_date, order_date], type: date, role: date, min: "2014-10-01", max: "2025-12-31"}
+          - {names: [expected_delivery, estimated_delivery], type: date, role: date, min: "2015-01-01", max: "2029-12-31"}
 
       - key: inspections
         names: [inspections, facility_audits]
@@ -1113,6 +1183,7 @@ topics:
           - {role: fk, ref: devices, type: integer}
           - {names: [phase, stage], type: text, role: category, values: [feasibility, pivotal, post-market]}
           - {names: [start_date], type: date, role: date, min: "2008-01-01", max: "2025-12-31"}
-          - {names: [enrollment, enrolled_patients], type: integer, role: number, min: 10, max: 3000}
+          - {names: [actual_enrollment], type: integer, role: number, min: 10, max: 3000}
           - {names: [budget, budget_usd], type: real, role: number, min: 200000, max: 90000000}
           - {names: [status, study_status], type: text, role: category, values: [recruiting, active, completed, terminated]}
+          - {names: [planned_enrollment, target_enrollment], type: integer, role: number, min: 10, max: 3000}

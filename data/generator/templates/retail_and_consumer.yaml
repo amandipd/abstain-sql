@@ -17,6 +17,8 @@ topics:
           - {names: [store_format, format], type: text, role: category, values: [supercenter, neighborhood, express, outlet]}
           - {names: [square_feet, floor_area_sqft], type: integer, role: number, min: 8000, max: 200000}
           - {names: [opened_date], type: date, role: date, min: "1985-01-01", max: "2024-12-31"}
+          - {names: [last_remodel_date, remodeled_date], type: date, role: date, min: "2012-01-01", max: "2025-12-31"}
+          - {names: [customer_rating, avg_customer_rating], type: real, role: number, min: 2.5, max: 5}
 
       - key: suppliers
         names: [suppliers, vendors]
@@ -25,6 +27,7 @@ topics:
           - {names: [name], type: text, role: entity_name, kind: company}
           - {names: [country, origin_country], type: text, role: category, values: [USA, China, Mexico, Vietnam, Germany, India, Canada]}
           - {names: [lead_time_days, avg_lead_time_days], type: integer, role: number, min: 2, max: 90}
+          - {names: [on_time_rate, on_time_delivery_pct], type: real, role: number, min: 60, max: 100}
 
       - key: departments
         names: [departments, product_categories]
@@ -42,6 +45,7 @@ topics:
           - {names: [name, product_name], type: text, role: entity_name, kind: product}
           - {names: [unit_price, retail_price], type: real, role: number, min: 0.5, max: 1500}
           - {names: [unit_cost, wholesale_cost], type: real, role: number, min: 0.2, max: 1000}
+          - {names: [sale_price, promo_price], type: real, role: number, min: 0.4, max: 1400}
           - {names: [launch_date, introduced_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31", optional: true}
 
       - key: customers
@@ -80,6 +84,8 @@ topics:
           - {role: fk, ref: stores, type: integer}
           - {role: fk, ref: products, type: integer}
           - {names: [quantity_on_hand, units_on_hand], type: integer, role: number, min: 0, max: 2000}
+          - {names: [min_quantity], type: integer, role: number, min: 0, max: 200}
+          - {names: [max_quantity], type: integer, role: number, min: 200, max: 3000}
           - {names: [last_restocked, restock_date], type: date, role: date, min: "2025-01-01", max: "2025-12-31"}
 
       - key: purchase_orders
@@ -89,6 +95,7 @@ topics:
           - {role: fk, ref: suppliers, type: integer}
           - {role: fk, ref: stores, type: integer}
           - {names: [order_date, placed_date], type: date, role: date, min: "2023-01-01", max: "2025-12-31"}
+          - {names: [expected_delivery, due_date], type: date, role: date, min: "2023-01-01", max: "2029-12-31"}
           - {names: [total_cost, order_value], type: real, role: number, min: 500, max: 400000}
           - {names: [status, po_status], type: text, role: category, values: [submitted, shipped, received, cancelled]}
 
@@ -102,6 +109,7 @@ topics:
           - {names: [job_role, position], type: text, role: category, values: [cashier, stock associate, department lead, store manager, pharmacist]}
           - {names: [hire_date], type: date, role: date, min: "2000-01-01", max: "2025-12-31"}
           - {names: [hourly_wage, pay_rate], type: real, role: number, min: 12, max: 45}
+          - {names: [performance_rating, review_score], type: real, role: number, min: 1, max: 5}
 
   fashion retail:
     tables:
@@ -121,6 +129,7 @@ topics:
           - {names: [season, season_name], type: text, role: category, values: [Spring/Summer, Fall/Winter, Resort, Holiday, Capsule]}
           - {names: [launch_date, release_date], type: date, role: date, min: "2018-01-01", max: "2025-12-31"}
           - {names: [is_sustainable, sustainable_line], type: integer, role: flag, optional: true}
+          - {names: [units_sold], type: integer, role: number, min: 500, max: 200000}
 
       - key: garments
         names: [garments, styles]
@@ -131,6 +140,7 @@ topics:
           - {names: [garment_type, category], type: text, role: category, values: [dress, jeans, t-shirt, jacket, sweater, skirt, sneakers, coat]}
           - {names: [material, main_fabric], type: text, role: category, values: [cotton, polyester, wool, denim, linen, recycled polyester, leather]}
           - {names: [retail_price, list_price], type: real, role: number, min: 9, max: 1800}
+          - {names: [sale_price, markdown_price], type: real, role: number, min: 5, max: 1400}
 
       - key: skus
         names: [skus, variants]
@@ -160,6 +170,7 @@ topics:
           - {names: [order_date, purchase_date], type: date, role: date, min: "2022-01-01", max: "2025-12-31"}
           - {names: [channel, sales_channel], type: text, role: category, values: [online, app, flagship store, outlet, marketplace]}
           - {names: [total_amount, order_total], type: real, role: number, min: 10, max: 4000}
+          - {names: [estimated_delivery, expected_delivery], type: date, role: date, min: "2022-01-01", max: "2029-12-31"}
 
       - key: order_lines
         names: [order_lines, order_items]
@@ -197,6 +208,7 @@ topics:
           - {names: [placed_date, order_date], type: date, role: date, min: "2018-01-01", max: "2025-12-31"}
           - {names: [units_ordered, quantity], type: integer, role: number, min: 100, max: 50000}
           - {names: [unit_cost, cost_per_unit], type: real, role: number, min: 1.5, max: 300}
+          - {names: [ships_by], type: date, role: date, min: "2018-01-01", max: "2029-12-31"}
 
       - key: reviews
         names: [reviews, product_reviews]
@@ -216,6 +228,7 @@ topics:
           - {role: fk, ref: brands, type: integer}
           - {names: [start_date, launch_date], type: date, role: date, min: "2018-01-01", max: "2025-12-31"}
           - {names: [channel, media_channel], type: text, role: category, values: [Instagram, TikTok, print magazine, billboard, runway show, email]}
+          - {names: [end_date, closing_date], type: date, role: date, min: "2018-01-15", max: "2026-06-30"}
           - {names: [budget, spend], type: real, role: number, min: 5000, max: 3000000}
           - {names: [duration_weeks, weeks_running], type: integer, role: number, min: 1, max: 26}
 
@@ -240,6 +253,8 @@ topics:
           - {names: [price, retail_price], type: real, role: number, min: 4, max: 350}
           - {names: [launch_date, release_date], type: date, role: date, min: "2010-01-01", max: "2025-12-31"}
           - {names: [size_ml, volume_ml], type: real, role: number, min: 5, max: 500, optional: true}
+          - {names: [wholesale_price, trade_price], type: real, role: number, min: 2, max: 200}
+          - {names: [avg_rating, average_rating], type: real, role: number, min: 1, max: 5}
 
       - key: ingredients
         names: [ingredients]
@@ -263,6 +278,8 @@ topics:
         columns:
           - {names: [name], type: text, role: entity_name, values: [Sephora, Ulta Beauty, Boots, Target, Amazon, brand website, Walgreens]}
           - {names: [channel, retail_channel], type: text, role: category, values: [specialty, drugstore, mass, online, direct]}
+          - {names: [partner_since, contract_start_date], type: date, role: date, min: "2010-01-01", max: "2025-12-31"}
+          - {names: [contract_renewal_date, renewal_date], type: date, role: date, min: "2025-01-01", max: "2031-12-31"}
 
       - key: product_sales
         names: [product_sales, sales]
@@ -302,6 +319,7 @@ topics:
           - {role: fk, ref: products, type: integer}
           - {names: [test_type, assessment_type], type: text, role: category, values: [patch test, stability test, SPF test, microbial challenge, in vitro eye irritation]}
           - {names: [test_date, completed_date], type: date, role: date, min: "2010-01-01", max: "2025-12-31"}
+          - {names: [scheduled_date, due_date], type: date, role: date, min: "2015-01-01", max: "2029-12-31"}
           - {names: [result, outcome], type: text, role: category, values: [pass, fail, retest]}
           - {names: [lab_cost, test_cost], type: real, role: number, min: 300, max: 25000}
 
@@ -312,6 +330,7 @@ topics:
           - {role: fk, ref: brands, type: integer}
           - {names: [start_date, launch_date], type: date, role: date, min: "2018-01-01", max: "2025-12-31"}
           - {names: [channel, media_channel], type: text, role: category, values: [Instagram, TikTok, YouTube, television, print magazine, in-store display]}
+          - {names: [end_date, closing_date], type: date, role: date, min: "2018-01-15", max: "2026-06-30"}
           - {names: [budget, spend], type: real, role: number, min: 5000, max: 5000000}
           - {names: [duration_weeks, weeks_running], type: integer, role: number, min: 1, max: 26}
           - {names: [uses_influencers, influencer_led], type: integer, role: flag, optional: true}
@@ -323,6 +342,7 @@ topics:
           - {role: fk, ref: products, type: integer}
           - {role: fk, ref: customers, type: integer}
           - {names: [reported_date, report_date], type: date, role: date, min: "2018-01-01", max: "2025-12-31"}
+          - {names: [resolved_date, closed_date], type: date, role: date, min: "2018-01-10", max: "2025-12-31"}
           - {names: [symptom, reaction_type], type: text, role: category, values: [rash, itching, swelling, eye irritation, burning, hair loss, hives]}
           - {names: [severity], type: text, role: category, values: [mild, moderate, serious]}
           - {names: [days_to_onset, onset_days], type: integer, role: number, min: 0, max: 30}
@@ -339,6 +359,8 @@ topics:
           - {names: [cuisine, cuisine_type], type: text, role: category, values: [Italian, Mexican, Japanese, American, Indian, Thai, Mediterranean]}
           - {names: [seats, seating_capacity], type: integer, role: number, min: 20, max: 300}
           - {names: [opened_date], type: date, role: date, min: "1990-01-01", max: "2025-06-30"}
+          - {names: [last_renovated_date, renovated_date], type: date, role: date, min: "2012-01-01", max: "2025-12-31"}
+          - {names: [guest_rating, avg_rating], type: real, role: number, min: 3, max: 5}
 
       - key: menu_items
         names: [menu_items, dishes]
@@ -349,6 +371,8 @@ topics:
           - {names: [course, menu_section], type: text, role: category, values: [appetizer, main, dessert, drink, side]}
           - {names: [price, menu_price], type: real, role: number, min: 3, max: 85}
           - {names: [food_cost, plate_cost], type: real, role: number, min: 0.5, max: 30}
+          - {names: [lunch_price, happy_hour_price], type: real, role: number, min: 3, max: 60}
+          - {names: [portions_sold, units_sold], type: integer, role: number, min: 20, max: 20000}
           - {names: [is_vegetarian, vegetarian], type: integer, role: flag, optional: true}
 
       - key: suppliers
@@ -357,6 +381,7 @@ topics:
         columns:
           - {names: [name], type: text, role: entity_name, kind: food supplier}
           - {names: [supply_category, category], type: text, role: category, values: [produce, meat, seafood, dairy, dry goods, beverages]}
+          - {names: [on_time_rate, on_time_pct], type: real, role: number, min: 70, max: 100}
           - {names: [is_local, local_supplier], type: integer, role: flag}
 
       - key: deliveries
@@ -366,6 +391,7 @@ topics:
           - {role: fk, ref: suppliers, type: integer}
           - {role: fk, ref: restaurants, type: integer}
           - {names: [delivery_date, received_date], type: date, role: date, min: "2023-01-01", max: "2025-12-31"}
+          - {names: [scheduled_date], type: date, role: date, min: "2023-01-01", max: "2029-12-31"}
           - {names: [invoice_amount, invoice_total], type: real, role: number, min: 50, max: 12000}
           - {names: [on_time, arrived_on_time], type: integer, role: flag}
 
@@ -414,6 +440,7 @@ topics:
         columns:
           - {role: fk, ref: restaurants, type: integer}
           - {names: [inspection_date, visit_date], type: date, role: date, min: "2018-01-01", max: "2025-12-31"}
+          - {names: [follow_up_date, reinspection_date], type: date, role: date, min: "2018-02-01", max: "2026-03-31"}
           - {names: [score, inspection_score], type: integer, role: number, min: 60, max: 100}
           - {names: [violations, violation_count], type: integer, role: number, min: 0, max: 15}
           - {names: [grade, letter_grade], type: text, role: category, values: [A, B, C]}
@@ -423,7 +450,8 @@ topics:
         id: [reservation_id, booking_id]
         columns:
           - {role: fk, ref: restaurants, type: integer}
-          - {names: [reservation_date, booked_for_date], type: date, role: date, min: "2023-01-01", max: "2025-12-31"}
+          - {names: [reservation_date, booked_for_date], type: date, role: date, min: "2023-01-01", max: "2029-12-31"}
+          - {names: [booked_on, created_date], type: date, role: date, min: "2022-10-01", max: "2025-12-31"}
           - {names: [party_size, guests], type: integer, role: number, min: 1, max: 14}
           - {names: [status, reservation_status], type: text, role: category, values: [seated, cancelled, no-show]}
           - {names: [source, booking_source], type: text, role: category, values: [phone, website, OpenTable, walk-in waitlist]}
@@ -438,6 +466,7 @@ topics:
           - {names: [city], type: text, role: category, values: [Lisbon, Barcelona, Kyoto, Cancun, Nashville, Cape Town, Vancouver, Bali]}
           - {names: [star_rating, stars], type: integer, role: number, min: 2, max: 5}
           - {names: [opened_date], type: date, role: date, min: "1960-01-01", max: "2024-12-31"}
+          - {names: [guest_rating, avg_guest_rating], type: real, role: number, min: 6, max: 10}
 
       - key: room_types
         names: [room_types, room_categories]
@@ -447,6 +476,7 @@ topics:
           - {names: [name, type_name], type: text, role: entity_name, values: [standard king, double queen, junior suite, ocean view, family room, penthouse]}
           - {names: [max_occupancy, max_guests], type: integer, role: number, min: 1, max: 8}
           - {names: [nightly_rate, base_rate], type: real, role: number, min: 60, max: 1800}
+          - {names: [weekend_rate, peak_rate], type: real, role: number, min: 70, max: 2400}
 
       - key: rooms
         names: [rooms]
@@ -474,6 +504,7 @@ topics:
           - {role: fk, ref: guests, type: integer}
           - {role: fk, ref: rooms, type: integer}
           - {names: [check_in_date, arrival_date], type: date, role: date, min: "2023-01-01", max: "2025-12-31"}
+          - {names: [check_out_date, departure_date], type: date, role: date, min: "2023-01-02", max: "2026-01-21"}
           - {names: [nights, length_of_stay], type: integer, role: number, min: 1, max: 21}
           - {names: [total_price, booking_total], type: real, role: number, min: 60, max: 30000}
           - {names: [channel, booking_channel], type: text, role: category, values: [direct website, Booking.com, Expedia, travel agent, phone, corporate portal]}
@@ -485,6 +516,7 @@ topics:
         columns:
           - {role: fk, ref: bookings, type: integer}
           - {names: [payment_date, paid_date], type: date, role: date, min: "2022-10-01", max: "2025-12-31"}
+          - {names: [due_date], type: date, role: date, min: "2022-01-01", max: "2029-12-31"}
           - {names: [amount, amount_paid], type: real, role: number, min: 20, max: 30000}
           - {names: [method, payment_method], type: text, role: category, values: [credit card, debit card, bank transfer, cash, voucher]}
 
@@ -508,6 +540,7 @@ topics:
           - {names: [department], type: text, role: category, values: [front desk, housekeeping, food and beverage, maintenance, sales, management]}
           - {names: [hire_date], type: date, role: date, min: "2005-01-01", max: "2025-12-31"}
           - {names: [hourly_wage, pay_rate], type: real, role: number, min: 9, max: 60}
+          - {names: [performance_rating, review_score], type: real, role: number, min: 1, max: 5}
 
       - key: services
         names: [services, amenities]
@@ -546,6 +579,8 @@ topics:
           - {names: [continent], type: text, role: category, values: [Europe, Asia, Africa, North America, South America, Oceania]}
           - {names: [landscape, setting], type: text, role: category, values: [city, coastline, mountains, countryside, island, lakes]}
           - {names: [avg_daily_cost, daily_budget], type: real, role: number, min: 30, max: 600}
+          - {names: [min_temperature_c, low_temperature_c], type: real, role: number, min: -15, max: 22}
+          - {names: [max_temperature_c, high_temperature_c], type: real, role: number, min: 8, max: 42}
 
       - key: tours
         names: [tours, excursions, trips]
@@ -557,6 +592,7 @@ topics:
           - {names: [theme, style], type: text, role: category, values: [walking, food and wine, adventure, cultural, wildlife, cycling, small-ship cruise]}
           - {names: [duration_days, length_days], type: integer, role: number, min: 1, max: 21}
           - {names: [price_per_person, base_price], type: real, role: number, min: 40, max: 9500}
+          - {names: [child_price, price_per_child], type: real, role: number, min: 20, max: 6000}
           - {names: [max_group_size, capacity], type: integer, role: number, min: 4, max: 40}
           - {names: [difficulty, fitness_level], type: text, role: category, values: [easy, moderate, challenging], optional: true}
 
@@ -570,6 +606,7 @@ topics:
           - {names: [languages_spoken, language_count], type: integer, role: number, min: 1, max: 5}
           - {names: [hire_date, start_date], type: date, role: date, min: "2008-01-01", max: "2025-12-31"}
           - {names: [daily_rate, day_rate], type: real, role: number, min: 60, max: 600}
+          - {names: [guest_rating, avg_rating], type: real, role: number, min: 3, max: 5}
           - {names: [is_certified, licensed], type: integer, role: flag, optional: true}
 
       - key: travelers
@@ -589,6 +626,7 @@ topics:
           - {role: fk, ref: travelers, type: integer}
           - {role: fk, ref: tours, type: integer}
           - {names: [departure_date, travel_date], type: date, role: date, min: "2016-01-01", max: "2025-12-31"}
+          - {names: [return_date, end_date], type: date, role: date, min: "2016-01-02", max: "2026-01-21"}
           - {names: [party_size, num_people], type: integer, role: number, min: 1, max: 10}
           - {names: [total_price, amount_due], type: real, role: number, min: 40, max: 60000}
           - {names: [channel, sales_channel], type: text, role: category, values: [direct website, travel agent, Viator, GetYourGuide, phone, walk-in]}
@@ -600,6 +638,7 @@ topics:
         columns:
           - {role: fk, ref: bookings, type: integer}
           - {names: [payment_date, paid_date], type: date, role: date, min: "2015-06-01", max: "2025-12-31"}
+          - {names: [due_date], type: date, role: date, min: "2015-01-01", max: "2029-12-31"}
           - {names: [amount, amount_paid], type: real, role: number, min: 20, max: 60000}
           - {names: [method, payment_method], type: text, role: category, values: [credit card, debit card, bank transfer, PayPal, voucher]}
           - {names: [is_deposit, deposit], type: integer, role: flag, optional: true}
@@ -631,6 +670,7 @@ topics:
         columns:
           - {role: fk, ref: travelers, type: integer}
           - {names: [purchased_date, issued_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
+          - {names: [expiry_date, expiration_date], type: date, role: date, min: "2016-01-01", max: "2029-12-31"}
           - {names: [coverage_type, cover_level], type: text, role: category, values: [trip cancellation, medical only, comprehensive, adventure sports]}
           - {names: [premium, premium_paid], type: real, role: number, min: 15, max: 900}
           - {names: [claim_filed, has_claim], type: integer, role: flag}
@@ -645,6 +685,7 @@ topics:
           - {names: [country, base_country], type: text, role: category, values: [USA, China, UK, Germany, India, Canada, Turkey]}
           - {names: [joined_date, onboarded_date], type: date, role: date, min: "2012-01-01", max: "2025-12-31"}
           - {names: [fulfillment_model, fulfillment], type: text, role: category, values: [self-fulfilled, marketplace-fulfilled, dropship]}
+          - {names: [seller_rating, avg_rating], type: real, role: number, min: 1, max: 5}
           - {names: [is_verified, verified], type: integer, role: flag, optional: true}
 
       - key: categories
@@ -662,6 +703,7 @@ topics:
           - {role: fk, ref: categories, type: integer}
           - {names: [title, name], type: text, role: entity_name, kind: product}
           - {names: [price, list_price], type: real, role: number, min: 1, max: 3000}
+          - {names: [sale_price, deal_price], type: real, role: number, min: 1, max: 2500}
           - {names: [condition_grade], type: text, role: category, values: [new, renewed, used - like new, used - good, used - acceptable]}
           - {names: [quantity_available, stock], type: integer, role: number, min: 0, max: 1000}
           - {names: [listed_date, created_date], type: date, role: date, min: "2016-01-01", max: "2025-12-31"}
@@ -683,6 +725,7 @@ topics:
         columns:
           - {role: fk, ref: buyers, type: integer}
           - {names: [placed_date, checkout_date], type: date, role: date, min: "2019-01-01", max: "2025-12-31"}
+          - {names: [estimated_delivery, expected_delivery], type: date, role: date, min: "2019-01-01", max: "2029-12-31"}
           - {names: [total_amount, grand_total], type: real, role: number, min: 2, max: 5000}
           - {names: [payment_method], type: text, role: category, values: [credit card, debit card, PayPal, gift card, buy now pay later]}
           - {names: [shipping_fee, shipping_charge], type: real, role: number, min: 0, max: 40, optional: true}
@@ -695,6 +738,7 @@ topics:
           - {role: fk, ref: listings, type: integer}
           - {names: [quantity], type: integer, role: number, min: 1, max: 10}
           - {names: [unit_price, price_paid], type: real, role: number, min: 1, max: 3000}
+          - {names: [list_price, original_price], type: real, role: number, min: 1, max: 3500}
 
       - key: reviews
         names: [reviews, product_reviews]
@@ -724,6 +768,7 @@ topics:
         columns:
           - {role: fk, ref: orders, type: integer}
           - {names: [ship_date, dispatched_date], type: date, role: date, min: "2019-01-01", max: "2025-12-31"}
+          - {names: [delivered_date, arrival_date], type: date, role: date, min: "2019-01-02", max: "2026-01-15"}
           - {names: [carrier], type: text, role: category, values: [UPS, FedEx, USPS, DHL, OnTrac]}
           - {names: [shipping_cost, postage_cost], type: real, role: number, min: 3, max: 80}
           - {names: [transit_days, days_in_transit], type: integer, role: number, min: 1, max: 14}
@@ -736,6 +781,7 @@ topics:
           - {role: fk, ref: sellers, type: integer}
           - {names: [paid_date, settlement_date], type: date, role: date, min: "2016-01-01", max: "2025-12-31"}
           - {names: [amount, net_amount], type: real, role: number, min: 10, max: 250000}
+          - {names: [gross_amount], type: real, role: number, min: 12, max: 300000}
           - {names: [status], type: text, role: category, values: [paid, on hold, reversed]}
           - {names: [method, transfer_method], type: text, role: category, values: [bank transfer, PayPal, Payoneer, paper check]}
 
@@ -745,6 +791,7 @@ topics:
         columns:
           - {role: fk, ref: orders, type: integer}
           - {names: [requested_date, opened_date], type: date, role: date, min: "2019-01-01", max: "2025-12-31"}
+          - {names: [resolved_date, closed_date], type: date, role: date, min: "2019-01-03", max: "2026-01-31"}
           - {names: [reason, return_reason], type: text, role: category, values: [item not as described, damaged in transit, wrong item sent, no longer needed, arrived late]}
           - {names: [refund_amount, refunded], type: real, role: number, min: 1, max: 3000}
           - {names: [label_prepaid, prepaid_label], type: integer, role: flag, optional: true}
@@ -756,6 +803,7 @@ topics:
           - {role: fk, ref: sellers, type: integer}
           - {names: [start_date, launch_date], type: date, role: date, min: "2018-01-01", max: "2025-12-31"}
           - {names: [daily_budget, budget_per_day], type: real, role: number, min: 5, max: 2000}
+          - {names: [end_date, closing_date], type: date, role: date, min: "2018-01-02", max: "2026-03-31"}
           - {names: [placement, ad_placement], type: text, role: category, values: [search results, product page, homepage banner, offsite]}
           - {names: [duration_days, days_running], type: integer, role: number, min: 1, max: 90}
           - {names: [is_active, active], type: integer, role: flag, optional: true}
@@ -769,6 +817,7 @@ topics:
           - {names: [name], type: text, role: entity_name, kind: pet shop}
           - {names: [city], type: text, role: category, values: [Denver, Austin, Portland, Raleigh, Minneapolis, Tampa, Sacramento, Pittsburgh]}
           - {names: [kennel_capacity, boarding_capacity], type: integer, role: number, min: 0, max: 80}
+          - {names: [customer_rating, avg_rating], type: real, role: number, min: 2.5, max: 5}
           - {names: [opened_date], type: date, role: date, min: "1995-01-01", max: "2025-06-30"}
           - {names: [has_grooming_salon, offers_grooming], type: integer, role: flag, optional: true}
 
@@ -810,6 +859,7 @@ topics:
         columns:
           - {names: [name], type: text, role: entity_name, values: [full groom, bath and brush, nail trim, teeth brushing, de-shedding treatment, flea bath, puppy intro groom]}
           - {names: [base_price, list_price], type: real, role: number, min: 10, max: 150}
+          - {names: [member_price, loyalty_price], type: real, role: number, min: 8, max: 130}
           - {names: [duration_minutes], type: integer, role: number, min: 15, max: 180}
 
       - key: appointments
@@ -819,7 +869,8 @@ topics:
           - {role: fk, ref: pets, type: integer}
           - {role: fk, ref: shops, type: integer}
           - {role: fk, ref: services, type: integer}
-          - {names: [appointment_date, scheduled_date], type: date, role: date, min: "2018-01-01", max: "2025-12-31"}
+          - {names: [appointment_date, scheduled_date], type: date, role: date, min: "2018-01-01", max: "2029-12-31"}
+          - {names: [booked_date, booked_on], type: date, role: date, min: "2017-11-01", max: "2025-12-31"}
           - {names: [price_charged, amount_charged], type: real, role: number, min: 10, max: 250}
           - {names: [tip_amount, tip], type: real, role: number, min: 0, max: 60, optional: true}
           - {names: [status, outcome], type: text, role: category, values: [completed, cancelled, no-show]}
@@ -831,6 +882,7 @@ topics:
           - {role: fk, ref: pets, type: integer}
           - {role: fk, ref: shops, type: integer}
           - {names: [check_in_date, drop_off_date], type: date, role: date, min: "2018-01-01", max: "2025-12-31"}
+          - {names: [check_out_date, pick_up_date], type: date, role: date, min: "2018-01-02", max: "2026-01-31"}
           - {names: [nights, nights_booked], type: integer, role: number, min: 1, max: 30}
           - {names: [nightly_rate, rate_per_night], type: real, role: number, min: 25, max: 120}
           - {names: [suite_type, accommodation], type: text, role: category, values: [standard, deluxe, luxury suite]}
@@ -843,6 +895,7 @@ topics:
           - {names: [name], type: text, role: entity_name, kind: pet product}
           - {names: [category, aisle], type: text, role: category, values: [dry food, wet food, treats, toys, litter, grooming supplies, beds and crates]}
           - {names: [unit_price, shelf_price], type: real, role: number, min: 1, max: 250}
+          - {names: [member_price, sale_price], type: real, role: number, min: 1, max: 225}
           - {names: [is_store_brand, store_brand], type: integer, role: flag, optional: true}
 
       - key: sales
@@ -885,6 +938,7 @@ topics:
           - {names: [founded_year, year_established], type: integer, role: number, min: 1970, max: 2023}
           - {names: [is_licensed, licensed], type: integer, role: flag}
           - {names: [service_radius_miles, radius_miles], type: integer, role: number, min: 5, max: 80, optional: true}
+          - {names: [avg_rating, customer_rating], type: real, role: number, min: 2.5, max: 5}
 
       - key: technicians
         names: [technicians, workers]
@@ -925,6 +979,7 @@ topics:
           - {role: fk, ref: requests, type: integer}
           - {role: fk, ref: providers, type: integer}
           - {names: [issued_date, sent_date], type: date, role: date, min: "2016-01-01", max: "2025-12-31"}
+          - {names: [expiry_date, expiration_date], type: date, role: date, min: "2016-01-01", max: "2029-12-31"}
           - {names: [amount, total_amount], type: real, role: number, min: 75, max: 60000}
           - {names: [valid_days, days_valid], type: integer, role: number, min: 7, max: 90}
           - {names: [is_accepted, accepted], type: integer, role: flag}
@@ -935,9 +990,11 @@ topics:
         columns:
           - {role: fk, ref: customers, type: integer}
           - {role: fk, ref: technicians, type: integer}
-          - {names: [scheduled_date, service_date], type: date, role: date, min: "2016-01-01", max: "2025-12-31"}
+          - {names: [scheduled_date, service_date], type: date, role: date, min: "2016-01-01", max: "2029-12-31"}
           - {names: [work_type, category], type: text, role: category, values: [repair, installation, maintenance, inspection, emergency call-out, replacement]}
           - {names: [labor_hours, hours_on_site], type: real, role: number, min: 0.5, max: 40}
+          - {names: [estimated_hours, quoted_hours], type: real, role: number, min: 0.5, max: 40}
+          - {names: [completed_date, finished_date], type: date, role: date, min: "2016-01-01", max: "2026-01-31"}
           - {names: [total_charge, amount_billed], type: real, role: number, min: 60, max: 45000}
           - {names: [status, outcome], type: text, role: category, values: [completed, callback needed, cancelled]}
 
@@ -958,6 +1015,7 @@ topics:
         columns:
           - {role: fk, ref: jobs, type: integer}
           - {names: [issued_date, billed_date], type: date, role: date, min: "2016-01-01", max: "2025-12-31"}
+          - {names: [due_date], type: date, role: date, min: "2016-01-01", max: "2029-12-31"}
           - {names: [amount_due, balance], type: real, role: number, min: 60, max: 45000}
           - {names: [is_paid, paid], type: integer, role: flag}
           - {names: [payment_method, method], type: text, role: category, values: [credit card, paper check, ACH transfer, cash, financing]}
@@ -986,6 +1044,7 @@ topics:
           - {role: fk, ref: technicians, type: integer}
           - {names: [name, title], type: text, role: entity_name, values: [EPA 608, NATE, journeyman electrician license, master plumber license, OSHA 10, backflow tester]}
           - {names: [issued_date, earned_date], type: date, role: date, min: "2005-01-01", max: "2025-12-31"}
+          - {names: [expiry_date, expiration_date], type: date, role: date, min: "2018-01-01", max: "2030-12-31"}
           - {names: [renewal_fee, annual_fee], type: real, role: number, min: 0, max: 600}
           - {names: [is_current, active], type: integer, role: flag, optional: true}
 
@@ -998,6 +1057,7 @@ topics:
           - {names: [name], type: text, role: entity_name, kind: gym}
           - {names: [city], type: text, role: category, values: [Dallas, Atlanta, Denver, San Diego, Chicago, Boston, Phoenix, Seattle]}
           - {names: [square_feet, floor_area_sqft], type: integer, role: number, min: 4000, max: 80000}
+          - {names: [member_rating, avg_rating], type: real, role: number, min: 2.5, max: 5}
           - {names: [opened_date], type: date, role: date, min: "1995-01-01", max: "2025-06-30"}
           - {names: [has_pool, pool], type: integer, role: flag, optional: true}
           - {names: [is_open_24_hours, open_24_7], type: integer, role: flag, optional: true}
@@ -1029,6 +1089,7 @@ topics:
           - {role: fk, ref: members, type: integer}
           - {role: fk, ref: plans, type: integer}
           - {names: [start_date, activated_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
+          - {names: [renewal_date, contract_end_date], type: date, role: date, min: "2016-01-01", max: "2029-12-31"}
           - {names: [status], type: text, role: category, values: [active, frozen, cancelled, expired]}
           - {names: [price_paid, monthly_rate], type: real, role: number, min: 10, max: 250}
           - {names: [auto_renew], type: integer, role: flag, optional: true}
@@ -1043,6 +1104,7 @@ topics:
           - {names: [specialty, focus_area], type: text, role: category, values: [strength, yoga, cycling, HIIT, pilates, boxing, mobility]}
           - {names: [hire_date, start_date], type: date, role: date, min: "2010-01-01", max: "2025-12-31"}
           - {names: [hourly_rate, pay_rate], type: real, role: number, min: 18, max: 90}
+          - {names: [client_rating, avg_rating], type: real, role: number, min: 3, max: 5}
           - {names: [is_certified, certified], type: integer, role: flag, optional: true}
 
       - key: classes
@@ -1093,6 +1155,7 @@ topics:
         columns:
           - {role: fk, ref: memberships, type: integer}
           - {names: [payment_date, billed_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
+          - {names: [due_date], type: date, role: date, min: "2015-01-01", max: "2029-12-31"}
           - {names: [amount, amount_paid], type: real, role: number, min: 10, max: 500}
           - {names: [method, payment_method], type: text, role: category, values: [credit card, debit card, bank draft, cash]}
           - {names: [status, outcome], type: text, role: category, values: [paid, declined, refunded]}
@@ -1105,6 +1168,7 @@ topics:
           - {names: [name], type: text, role: entity_name, values: [treadmill, rowing machine, squat rack, spin bike, elliptical, cable machine, leg press, stair climber]}
           - {names: [purchase_date, installed_date], type: date, role: date, min: "2012-01-01", max: "2025-12-31"}
           - {names: [purchase_cost, price_paid], type: real, role: number, min: 300, max: 15000}
+          - {names: [next_service_date, service_due_date], type: date, role: date, min: "2025-01-01", max: "2026-12-31"}
           - {names: [condition_rating, wear_level], type: text, role: category, values: [good, worn, needs repair, out of service]}
 
       - key: repairs
@@ -1113,6 +1177,7 @@ topics:
         columns:
           - {role: fk, ref: equipment, type: integer}
           - {names: [reported_date, opened_date], type: date, role: date, min: "2015-01-01", max: "2025-12-31"}
+          - {names: [resolved_date, closed_date], type: date, role: date, min: "2015-01-02", max: "2026-01-31"}
           - {names: [fault, issue], type: text, role: category, values: [belt wear, display failure, frayed cable, motor fault, torn upholstery, broken adjuster]}
           - {names: [cost, total_cost], type: real, role: number, min: 0, max: 4000}
           - {names: [days_out_of_service, downtime_days], type: integer, role: number, min: 0, max: 45}

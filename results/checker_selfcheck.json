@@ -2,40 +2,40 @@
   "answerable": 9600,
   "gold_correct_against_itself": 9600,
   "order_flag_disagreements": 0,
-  "mean_ms_per_judgement": 2.04,
+  "mean_ms_per_judgement": 2.78,
   "planted_mistakes": {
     "between_endpoint": {
-      "rejected": 1078,
-      "total": 1078
+      "rejected": 1036,
+      "total": 1036
     },
     "drop_condition": {
-      "rejected": 7690,
-      "total": 7690
+      "rejected": 7695,
+      "total": 7695
     },
     "reverse_sort": {
-      "rejected": 1377,
-      "total": 1377
+      "rejected": 1388,
+      "total": 1388
     },
     "strict_inclusive/average": {
-      "rejected": 36,
-      "total": 250
+      "rejected": 34,
+      "total": 234
     },
     "strict_inclusive/computed": {
-      "rejected": 8,
-      "total": 656
+      "rejected": 5,
+      "total": 664
     },
     "strict_inclusive/count": {
-      "rejected": 232,
-      "total": 232
+      "rejected": 238,
+      "total": 238
     },
     "strict_inclusive/date_column": {
-      "rejected": 296,
-      "total": 296
+      "rejected": 286,
+      "total": 286
     },
     "strict_inclusive/number_column": {
-      "rejected": 2191,
-      "total": 2191
+      "rejected": 2405,
+      "total": 2405
     }
   },
-  "seconds": 50.4
+  "seconds": 64.3
 }
