@@ -1,0 +1,24 @@
+# Plan step 4.7: a 2-step dry run that catches config and wiring errors before the paid smoke test.
+# It runs on a Modal L4 (24 GB) with vLLM colocate rather than on the laptop's CPU, because vLLM and TRL's
+# GRPOTrainer do not load on the laptop; it exercises the exact path the smoke test takes.
+# Every key not named here takes its default in train/grpo_train.py DEFAULTS.
+run_name: dryrun_0p8b
+model: Qwen/Qwen3.5-0.8B      # the smallest size: cheapest to load
+enable_thinking: false        # decision D2: set explicitly in every config
+c: 1.0
+allow_abstain: true
+seed: 0
+round: 0
+init_checkpoint: null
+train_questions: split:train
+num_questions: 4              # a seeded sample, in proportion by kind: 2 steps x 2 questions covers all 4
+max_steps: 2
+# 4 completions per micro-batch x 2 micro-batches = 8 completions per step = 2 questions x 4 answers.
+# TRL 1.19 needs per_device_train_batch_size x gradient_accumulation_steps divisible by num_generations.
+num_generations: 4
+per_device_train_batch_size: 4
+gradient_accumulation_steps: 2
+learning_rate: 1.0e-6
+max_completion_length: 128    # short answers keep the dry run fast; long ones get masked out of the loss
+# A checkpoint after every step, so the resume test can stop after step 1 (--max-steps 1) and resume to step 2.
+save_steps: 1

@@ -6,14 +6,14 @@ It works. On 2026-12-12 it ran the step 3.2 test drive: 4 Qwen3.5 sizes (0.8B, 2
 
 ## What it does
 
-1. **Builds an upload bundle.** It copies the repo's Python packages (`data`, `checker`, `eval`, `train`, `calib`) plus the data the generator reads: `questions.jsonl`, `schemas.json`, `splits.json`, and every schema's `schema.json`. It never copies a `.sqlite` file, `data/external`, or `data/extra_copies`. The bundle is about 15 MB in 530 files, against about 500 MB for `data/instances` as a whole. Each launch stages its own copy in `runs/_modal_bundle_<process id>/` and deletes it when the launch exits. On 2026-12-11, 2 launches running side by side shared one folder, and each one's clean-up deleted files the other was still reading; a folder per launch ends that.
+1. **Builds an upload bundle.** It copies the repo's Python packages (`data`, `checker`, `eval`, `train`, `calib`) plus the data the generator reads: `questions.jsonl`, `schemas.json`, `splits.json`, and every schema's `schema.json`. It never copies a `.sqlite` file, `data/external`, or `data/extra_copies`. The one exception is a training launch, which adds copies 1 to 5 of the schemas its config uses (see "Training"). The bundle is about 15 MB in 530 files, against about 500 MB for `data/instances` as a whole. Each launch stages its own copy in `runs/_modal_bundle_<process id>/` and deletes it when the launch exits. On 2026-12-11, 2 launches running side by side shared one folder, and each one's clean-up deleted files the other was still reading; a folder per launch ends that.
 2. **Builds the image** (the container's operating system plus installed packages) from `uv.lock` with `uv sync --frozen --inexact --extra train`. `--frozen` installs exactly the versions the laptop locked, without re-resolving: vLLM 0.32.0, torch 2.13.0, transformers 5.19.0, TRL 1.19.0, PEFT 0.22.0. I first used `--locked`, which refuses to run if `pyproject.toml` and `uv.lock` disagree. It failed on 2026-12-11 with "lockfile needs to be updated", although `uv lock --check` passes on the laptop: Modal's base image points package installers at its own mirror (a copy of the Python package index), so the check compared the lock against a different index. The command now also unsets the mirror's settings. `--frozen` skips the agreement check, so `tests/test_infra.py` makes it instead: the lock must match `pyproject.toml` before a run can use it. `--inexact` keeps the packages Modal's own client needs. The image also installs gcc and g++, because Triton (the compiler behind many GPU kernels) builds small C helpers the first time a kernel runs. Python is 3.12, matching `requires-python`. Modal caches the image, so only the first run pays the build.
 3. **Turns off FlashInfer's sampler** with `VLLM_USE_FLASHINFER_SAMPLER=0`. FlashInfer is a library of fast GPU kernels; its sampler, the code that picks each next token, compiles a CUDA kernel on first use, and the slim image has no nvcc, NVIDIA's CUDA compiler. vLLM 0.32.0 logged that FlashInfer was disabled yet still called its sampler during warm-up, which crashed the first 0.8B run on 2026-12-11. The setting keeps vLLM on its own PyTorch sampler.
 4. **Mounts 2 volumes** (Modal's persistent disks, which outlive a container): `abstain-sql-hf-cache` holds the downloaded model weights, so a re-run skips the download; `abstain-sql-outputs` holds every output file.
 5. **Runs the command** on 1 GPU, then returns the output JSONL and its `.meta.json` to `runs/zero_shot/`.
 6. **Prints an estimated cost** at list price. It writes nothing to `results/spend.md`; I log the real figure there by hand.
 
-Training (plan step 4.6) reuses the same image, volumes, and `run_jobs` function; a train entrypoint only needs to build a different command and collect a different output folder. That entrypoint is not written yet, because `train/grpo_train.py` has no command line yet.
+Training (plan step 4.6) reuses the same image, volumes, and `run_jobs` function; the `train` entrypoint builds a different command and collects a different output folder. It is described under "Training" below.
 
 ## Every session needs a go-ahead
 
@@ -49,13 +49,60 @@ The outputs land in `runs/zero_shot/`, named `<model>__<split>-n<count>__think-<
 
     uv run python -m eval.grade runs/zero_shot/Qwen3.5-2B__dev-n50__think-off.jsonl
 
-Other options, all passed through to `eval/generate.py`: `--max-tokens` (default 1024), `--samples` (default 1), `--temperature`, `--seed`, `--gpu-memory-utilization`, `--max-model-len`, `--lora` (a path inside the container, such as a checkpoint on the outputs volume), and `--questions` (a local file, uploaded for the run; it replaces `--split`, since the generator takes one or the other). `--n 0` runs the whole split. `--extra "..."` passes any further generator flag. `--gpu` picks the GPU and `--timeout-minutes` caps the run (default 60); Modal kills the container at the cap, so a hung job cannot run up the bill.
+Other options, all passed through to `eval/generate.py`: `--max-tokens` (default 1024), `--samples` (default 1), `--temperature`, `--seed`, `--gpu-memory-utilization`, `--max-model-len`, and `--questions` (a local file, uploaded for the run; it replaces `--split`, since the generator takes one or the other). `--n 0` runs the whole split. `--extra "..."` passes any further generator flag. `--gpu` picks the GPU and `--timeout-minutes` caps the run (default 60); Modal kills the container at the cap, so a hung job cannot run up the bill.
 
-`--lora` does not work yet for Qwen3.5. vLLM 0.32.0 silently ignores a LoRA adapter (small trainable add-on weights) on dense Qwen3.5 models (vLLM issue #49354, fixed after 0.32.1rc0), so the answers would come from the untrained model with no error. Until the library upgrade, a trained adapter gets merged into the model first and passed as `--model`.
+## Evaluating a trained adapter
+
+vLLM 0.32.0 silently ignores a LoRA adapter (the small trainable add-on weights training produces) on dense Qwen3.5 models (vLLM issue #49354, fixed after 0.32.1rc0): the answers would come from the untrained model under the trained one's name, with no error. So `--lora` never reaches vLLM. The container first merges the adapter into the base model with `train/merge.py`, which adds the adapter's update into a full copy of the base weights, then generates from that merged copy:
+
+    python -m modal run infra/modal_app.py::zero_shot --model Qwen/Qwen3.5-2B --lora /outputs/train/smoke_2b_c1/final --thinking off --questions runs/dev20.jsonl --n 0
+
+`--lora` takes a folder inside the container, normally a run's `final/` or a `checkpoint-N/` on the outputs volume. The merge writes to `/tmp/merged/<tag>` on the container's own disk, which is gone when the container stops; it takes about a minute for the 2B (an estimate). If it fails, no generation runs.
+
+The merge refuses 3 kinds of silent failure: an adapter whose `adapter_config.json` names another base model; adapter weights that PEFT (Hugging Face's adapter library) cannot place in the model; and an adapter whose every `lora_B` matrix is still zero, which is how PEFT starts one, so it would merge to the base model unchanged. Qwen3.5 checkpoints are multimodal (text and vision), and a trainer can load the text-only half instead; `train/merge.py` reads which half the adapter was trained on and always saves the merged model in the base model's own multimodal layout, so vLLM loads it exactly as it loads the base. I checked both layouts on a tiny random Qwen3.5 on the laptop: only the 25 adapted matrices changed, and every weight name matched the base.
+
+The output name gains a tag for the adapter, its folder's last 2 parts: `Qwen3.5-2B+smoke_2b_c1--final__dev20__think-off.jsonl`. Names without `--lora` do not change. The tag keeps a trained model's answers from overwriting the base model's on the same questions, which matters because step 7.4 compares exactly those 2 files. The run's `.meta.json` gains a `merged_adapter` record: the adapter path, the base model, and the merge's own `merge_info.json` with its library versions.
+
+Step 7.4's check then runs on the laptop: on the same 20 dev questions, at least 20% of the merged model's answers must differ from the base model's.
+
+    python -m train.merge --compare runs/zero_shot/Qwen3.5-2B__dev20__think-off.jsonl runs/zero_shot/Qwen3.5-2B+smoke_2b_c1--final__dev20__think-off.jsonl
+
+The 20% floor exists because vLLM's greedy decoding is not bit-exact between runs: batching changes the order of floating-point sums, so 1 or 2 answers in 20 can differ between 2 runs of the same model. The floor is a starting value, not a measured one. The merge also runs anywhere with the train extra: `python -m train.merge --base Qwen/Qwen3.5-2B --adapter DIR --out DIR`.
+
+## Training
+
+One GRPO run (the reward-training method the plan uses) from one YAML config in `train/configs/`:
+
+    python -m modal run infra/modal_app.py::train --config train/configs/smoke_2b_c1.yaml --gpu A100-80GB --max-steps 20 --timeout-minutes 45
+
+It runs `python -m train.grpo_train --config <config> --output-dir /outputs/train/<run_name> --resume auto`, where `run_name` comes from the YAML. Options: `--gpu` is one of L4, L40S, A100-80GB (the default, because the plan's cost estimates assume an A100), or H100; `--timeout-minutes` caps the run (default 60); `--resume` is `auto` (the default), `none`, or a checkpoint folder such as `/outputs/train/smoke_2b_c1/checkpoint-25`; `--max-steps N` overrides the config's step count, and 0 keeps it.
+
+`--config` must come right after `infra/modal_app.py::train`, as above. Modal builds the upload bundle when it imports the file, before it reads the entrypoint's options, so the file reads `--config` from the command line itself; the entrypoint refuses to start if the two disagree.
+
+**The bundle carries database copies.** The reward judges each answer by running it on copies 1 to 5 of its database, so a training bundle adds those 5 `.sqlite` files and `copies.json` for every schema the config's questions use, and the config itself. For `split:train` that is 160 schemas, 960 files, about 44 MB; the whole bundle is about 59 MB in about 1,500 files, against 15 MB without them. Nothing else from `data/instances` goes up (copies 6 to 20 are for grading, which stays on the laptop), and `data/external` never does. A config whose `train_questions` names a `.jsonl` file sends that file too, and the launch fails before any GPU time if the file is missing; round 0's `data/rounds/round_0/train.jsonl` does not exist yet. The config's `data_root` must stay `data/instances`.
+
+**Checkpoints stay on the volume.** The run writes to `/outputs/train/<run_name>/` on `abstain-sql-outputs`: `checkpoint-N/` every `save_steps` steps (the newest 4 kept), `final/` at the end. The container commits the volume every 5 minutes while training runs, so a run killed at its timeout keeps every checkpoint saved before the last commit. Back on the laptop, `runs/train/<run_name>/` receives only the small files: `metrics.jsonl`, `run_config.json`, `ALARM.txt` if the collapse alarm fired, the newest checkpoint's `trainer_state.json`, and `final/adapter_model.safetensors` with `final/adapter_config.json` (a few tens of MB). The optimizer state stays on the volume.
+
+**Resuming.** A second launch with the same config and `--resume auto` continues from the newest complete checkpoint, one with a `trainer_state.json`, which the trainer writes last. The resume test in plan step 4.5 is 2 launches:
+
+    python -m modal run infra/modal_app.py::train --config train/configs/dryrun_0p8b.yaml --max-steps 1
+    python -m modal run infra/modal_app.py::train --config train/configs/dryrun_0p8b.yaml --resume auto
+
+`--resume none` starts fresh in the same folder; the trainer then drops the old `metrics.jsonl`, but old `checkpoint-N/` folders stay until newer ones push them out. 2 launches of the same `run_name` at once would write into one folder; I never do that.
+
+**Environment.** Training runs in the same image and function as generation, so it gets the same settings: the Hugging Face cache on its volume, `VLLM_USE_FLASHINFER_SAMPLER=0`, and `PYTHONIOENCODING=utf-8`, which keeps logs and JSON in UTF-8. The training command also gets `RANK=0`, `LOCAL_RANK=0`, `WORLD_SIZE=1`, `MASTER_ADDR` and `MASTER_PORT`: TRL's colocate mode runs vLLM inside the training process through torch.distributed (PyTorch's multi-process layer), which needs them even for 1 GPU when the script starts with plain `python`. I have not tested whether the run needs them: the 2026-12-14 dry run ran with them set, and they are harmless for 1 process.
+
+**The dry run (2026-12-14).** Both launches above ran on an L4 (`--gpu L4`): Qwen3.5-0.8B, 2 questions x 4 answers a step, about 8 GB of GPU memory, about 8 seconds a step after about 4 minutes of model loading and compiling, about $0.09 and $0.06. The second launch resumed from `checkpoint-1` and ran step 2.
+
+**Git Bash rewrites container paths.** On Windows, Git Bash turns an argument such as `/outputs/train/x/final` into `C:/Program Files/Git/outputs/train/x/final` before Modal sees it; the first merge check failed this way. `container_path()` now undoes it for `--lora` and `--resume`, and `MSYS_NO_PATHCONV=1` before the command turns the rewriting off altogether.
+
+The script prints the cost estimate at the end, as for generation. If the call ends without a result, a timeout for example, it prints the wall-clock estimate and the resume command instead.
+
+## Tests
 
 The tests cover the pure helpers only and need no Modal account:
 
-    uv run python -m pytest tests/test_infra.py
+    uv run python -m pytest tests/test_infra.py tests/test_merge.py
 
 ## GPU and measured cost
 
@@ -100,3 +147,5 @@ Still open:
 
 - Whether Modal's `gpu` argument still takes `"A10G"`, or now takes `"A10"` as the pricing page names it. No run has used an A10. UNVERIFIED.
 - Whether building the image is billed. UNVERIFIED.
+- The `train` entrypoint and the merge step before `--lora` evaluation have run only in tests and, for the merge, on a tiny random model on the laptop; no cloud run has used them yet. The dry run in plan step 4.7 and the smoke test in Phase 5 are their first real runs.
+- Whether TRL's colocate mode needs the `RANK` and `WORLD_SIZE` settings above when started with plain `python`. UNVERIFIED; setting them for 1 process is harmless either way.

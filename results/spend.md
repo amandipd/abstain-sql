@@ -2,7 +2,7 @@
 
 Every dollar this project spends goes here, the day it is spent. The core budget is $30–50 of cash, covering cloud GPU time on Modal or RunPod and the API calls to frontier models. The estimates below include training 3 model sizes, extra seeds, and 3 frontier baselines. Nothing above $1 gets spent before the smoke test passes (gate G2), and every cloud session and API batch gets an explicit go-ahead before it starts.
 
-**Spent so far: about $2.25 of Modal credit (estimate; $0 cash), against a $30–50 core cash budget.**
+**Spent so far: about $2.50 of Modal credit (estimate; $0 cash), against a $30–50 core cash budget.**
 
 ## Sessions
 
@@ -17,6 +17,7 @@ One line per cloud session or API batch. Dollars are the list price, even when M
 | 2026-12-13 | Modal, L4 | about 21 | about 0.33 (credit, upper bound) | Step 3.3 part 2: 0.8B, 2B, 4B on the full 2,240-question dev split, thinking off. Results in results/before_scores.md. |
 | 2026-12-14 | Modal, L4 (0.8B, 2B, 4B) and L40S (9B) | about 15 | about 0.28 (credit, upper bound) | Step 3.3 part 1 rerun on the rebuilt questions: 4 sizes on the 200-question dev subset, thinking off. Results in results/before_scores.md. |
 | 2026-12-14 | Modal, L4 | about 21 | about 0.34 (credit, upper bound) | Step 3.3 part 2 rerun on the rebuilt questions: 0.8B, 2B, 4B on the full dev split. Results in results/before_scores.md. |
+| 2026-12-14 | Modal, L4 | about 16 | about 0.25 (credit, upper bound) | Step 4.7 dry run: Qwen3.5-0.8B, 1 training step, then a resumed launch to step 2; then the dry-run adapter merged and scored on 20 dev questions (one launch failed in seconds on a path that Git Bash rewrote, about $0.004). |
 
 ## Cost estimates
 

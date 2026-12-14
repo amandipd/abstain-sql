@@ -6,3 +6,4 @@ date,step,gpu,cost_usd
 2026-12-13,"Full practice set, 3 sizes (2,240)",L4,0.33
 2026-12-14,"Balanced 200 rerun, rebuilt questions",L4 and L40S,0.28
 2026-12-14,"Full practice set rerun, rebuilt questions (2,240)",L4,0.34
+2026-12-14,"Training dry run, resume test and merge check",L4,0.25
