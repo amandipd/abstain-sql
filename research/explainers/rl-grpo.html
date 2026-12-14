@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reinforcement learning and GRPO</title>
+<meta name="claude:search" content="A short illustrated lecture on reinforcement learning and GRPO for training a small language model to write SQL or decline. Readers click 8 sample answers to see how GRPO scores each against its group, and drag a slider to see when answering beats declining under a penalty for wrong answers. Ends with a one-question check. Also known as a GRPO explainer or RL primer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0b0b,#eef6f1);--soft:light-dark(#4a4a4a,#a9bfb3);--em:#00a86b;--emk:light-dark(#00804f,#3fd49a);--pink:light-dark(#ffd6e0,#3a1f28);--pinkk:light-dark(#8a1f3d,#ffb3c6);--line:light-dark(#d9d9d9,#1f3a2e);--panel:light-dark(#f4fbf7,#0a2219)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Schibsted Grotesk',system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 14px}
+h2{font-weight:800;font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 12px}
+h3{font-weight:600;font-size:19px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.lead{font-size:19px;max-width:60ch}
+.hero{background:var(--em);color:#04140d}
+.hero .lead{color:#04140d}
+.pinkband{background:var(--pink)}
+.pinkband h2,.pinkband h3{color:var(--pinkk)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.card{border:1px solid var(--line);border-radius:10px;padding:18px;background:var(--bg)}
+.pinkband .card{border-color:transparent}
+dl{margin:0;display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:8px 16px}
+dt{font-weight:600}dd{margin:0;color:var(--soft)}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}dd{margin-bottom:6px}}
+.scroll{display:flex;gap:18px;flex-wrap:wrap;font-size:15px;margin-top:18px}
+.scroll a{color:#04140d;font-weight:600}
+.sim{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.sim{grid-template-columns:minmax(0,1fr)}}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+button,select{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 14px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--emk);outline-offset:2px}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.chip{min-height:64px;text-align:left;line-height:1.25;font-size:14px;padding:8px 10px}
+.chip b{display:block;font-size:15px}
+.chip.good{background:var(--em);color:#04140d;border-color:var(--em)}
+.chip.bad{background:var(--pink);color:var(--pinkk);border-color:var(--pink)}
+.chip.zero{background:var(--panel)}
+.bars{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:4.5em minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:14px}
+.track{position:relative;height:22px;background:var(--panel);border-radius:4px}
+.track .mid{position:absolute;left:50%;top:0;bottom:0;border-left:1px solid var(--soft)}
+.track .fill{position:absolute;top:3px;bottom:3px;border-radius:3px}
+.num{font-variant-numeric:tabular-nums;text-align:right}
+.readout{font-size:16px;margin-top:14px;padding:12px 14px;border-left:0;background:var(--panel);border-radius:8px}
+input[type=range]{width:100%;min-height:44px;accent-color:var(--em)}
+.verdict{font-size:22px;font-weight:800;margin:8px 0}
+.verdict.ans{color:var(--emk)}.verdict.dec{color:var(--pinkk)}
+.ev{display:grid;gap:8px;margin-top:10px}
+.steps{display:grid;gap:12px;counter-reset:s}
+.step{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:12px;align-items:start}
+.dot{width:2.2em;height:2.2em;border-radius:50%;background:var(--em);color:#04140d;font-weight:800;display:grid;place-items:center}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:14px;margin:0 0 12px}
+label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+input[type=radio]{width:20px;height:20px;accent-color:var(--em)}
+.err{color:var(--pinkk);font-size:14px;min-height:1.2em;margin:4px 0}
+.reveal{background:var(--panel);border-radius:8px;padding:14px}
+small{color:var(--soft);font-size:14px}
+@media(prefers-reduced-motion:no-preference){.track .fill{transition:all .25s ease-out}}
+</style>
+</head>
+<body>
+
+<section class="band hero">
+<div class="wrap">
+<h1>How a small model learns to answer or decline</h1>
+<p class="lead">Reinforcement learning teaches from a score instead of an answer key. GRPO turns those scores into "do more of this" by comparing each answer with its siblings. Click the 8 answers below to watch it happen.</p>
+<nav class="scroll"><a href="#rl">Reinforcement learning</a><a href="#learn">Watch it learn</a><a href="#two-ways">Two ways to teach</a><a href="#words">The words</a><a href="#grpo">GRPO, live</a><a href="#bar">The confidence bar</a><a href="#rails">Safety rails</a><a href="#check">Quick check</a></nav>
+</div>
+</section>
+
+<section class="band" id="rl">
+<div class="wrap">
+<h2>Reinforcement learning is trial, score, adjust</h2>
+<p>Reinforcement learning (RL) is how you teach something by scoring its behavior rather than showing it the right answer. A dog learns to sit from treats, not from a demonstration; a chess program learns from wins and losses, not from a list of correct moves. The learner tries, gets a score, and shifts toward whatever scored well.</p>
+<div class="steps">
+<div class="step"><div class="dot">1</div><div><h3>The agent sees a situation</h3><p>The <b>agent</b> is the learner; the <b>state</b> is what it sees. Here the agent is the language model and the state is the database tables plus the question.</p></div></div>
+<div class="step"><div class="dot">2</div><div><h3>It takes an action</h3><p>The <b>action</b> is what it does. For a language model, the action is the whole answer it writes, one token at a time: a SQL query, or a decline.</p></div></div>
+<div class="step"><div class="dot">3</div><div><h3>The environment scores it</h3><p>The <b>environment</b> is everything outside the agent that reacts. Here it runs the SQL on 5 copies of the database and returns a <b>reward</b>: +1, 0, or −c.</p></div></div>
+<div class="step"><div class="dot">4</div><div><h3>The agent adjusts</h3><p>Training makes actions that scored well more likely next time, and actions that scored badly less likely. Then the loop repeats, thousands of times.</p></div></div>
+</div>
+<div class="grid" style="margin-top:24px">
+<div class="card"><h3>The policy is a set of probabilities</h3><p>The <b>policy</b> is the agent's strategy: for each situation, how likely it is to take each action. A language model already is one: at every step it gives each possible next token a probability. "Learning" means changing those probabilities.</p></div>
+<div class="card"><h3>Policy gradient: push on what you tried</h3><p>The core method, the <b>policy gradient</b>, says: take what the model just did, and raise its probability in proportion to how good the outcome was. A good answer's tokens become more likely; a bad answer's tokens become less likely. Nothing else is needed: no answer key, only the score.</p></div>
+<div class="card"><h3>Credit assignment: one score for many tokens</h3><p>The reward arrives once, at the end, for an answer of about 130 tokens. RL cannot tell which token made the query right, so it nudges all of them together. Over many answers, the tokens that keep showing up in good answers win out.</p></div>
+<div class="card"><h3>Exploration: you only learn from what you try</h3><p>A model can only be rewarded for an action it actually takes. If it never declines, declining is never scored, and the score can never teach it. That is why the model samples answers with some randomness, and why a behavior must happen at least occasionally before RL can grow it.</p></div>
+<div class="card"><h3>A baseline: better than what?</h3><p>Raw scores mislead. If every answer to an easy question scores +1, pushing all of them up teaches little. What matters is whether an answer beat what was <b>expected</b>. Subtracting that expectation, the <b>baseline</b>, turns a score into an advantage, and makes learning far steadier. GRPO's whole idea is a cheap baseline.</p></div>
+<div class="card"><h3>RL for language models today</h3><p>RLHF (RL from human feedback) scores answers with a model trained on human preferences. This project uses <b>RLVR</b>, RL with verifiable rewards: the score comes from a check that cannot be argued with, here running the SQL. Checks like this are harder to fool than a scoring model, which is why the project uses no AI judge.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band pinkband" id="learn">
+<div class="wrap">
+<h2>Watch a model learn to decline</h2>
+<p>One question that should be declined. The model starts out declining it only 2% of the time, like the untrained 2B. Each training step it writes 8 answers, each answer is scored, and GRPO nudges the probability of declining. Run steps and watch the line.</p>
+<div class="controls">
+<button id="l-1">Run 1 step</button>
+<button id="l-50">Run 50 steps</button>
+<button id="l-reset">Reset</button>
+<label for="l-start" style="min-height:44px">Starting decline rate&nbsp;<select id="l-start"><option value="0">0%</option><option value="0.02" selected>2%</option><option value="0.15">15%</option></select></label>
+</div>
+<div class="grid">
+<div class="card">
+<h3>Chance it declines, step by step</h3>
+<svg id="l-chart" width="100%" height="220" role="img" aria-label="Line chart of the probability of declining over training steps"></svg>
+</div>
+<div class="card">
+<h3>The last step</h3>
+<div id="l-last" style="font-size:16px"></div>
+<div class="chips" id="l-chips" style="margin-top:10px"></div>
+</div>
+</div>
+<p style="margin-top:14px"><small>A toy simulation with made-up learning speed, not the real model. At 0% the line never moves: a model that never tries declining never gets a declining answer to reward.</small></p>
+</div>
+</section>
+
+<section class="band" id="grpo">
+<div class="wrap">
+<h2>GRPO scores each answer against its group</h2>
+<p>For each question the model writes a group of 8 answers. Each gets a reward. The group's average is the "expected" score, and each answer's <b>advantage</b> is its reward minus that average. Above average gets pushed up; below average gets pushed down. Click an answer to change what it did.</p>
+<div class="controls" role="group" aria-label="Question type">
+<button id="q-dec" class="on">Question should be declined</button>
+<button id="q-ans">Question is answerable</button>
+<label for="pen" style="min-height:44px">Penalty c&nbsp;<select id="pen"><option value="0.5">0.5</option><option value="1" selected>1</option><option value="4">4</option></select></label>
+</div>
+<div class="controls" role="group" aria-label="Presets">
+<button id="p-one">1 different, 7 the same</button>
+<button id="p-half">Half and half</button>
+<button id="p-same">All 8 the same</button>
+</div>
+<div class="sim">
+<div>
+<h3>The 8 answers</h3>
+<div class="chips" id="chips"></div>
+<div class="readout" id="readout"></div>
+</div>
+<div>
+<h3>Advantage of each answer</h3>
+<small>Bars right of the centre line get reinforced; bars left get weakened.</small>
+<div class="bars" id="bars" style="margin-top:10px"></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band pinkband" id="two-ways">
+<div class="wrap">
+<h2>Two ways to teach a model</h2>
+<div class="grid">
+<div class="card"><h3>Supervised fine-tuning</h3><p>Show the model the correct answer and make it copy, word by word. Someone has to write a correct answer for every question.</p></div>
+<div class="card"><h3>Reinforcement learning</h3><p>Let the model try, score the try, and nudge it toward tries that scored well. No answer key; only a way to score.</p></div>
+<div class="card"><h3>Why it fits this project</h3><p>A question has many valid SQL queries, and declining is a judgment call. But any try can be scored automatically: run the SQL on 5 database copies and compare the result with the reference.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="words">
+<div class="wrap">
+<h2>The words, in plain terms</h2>
+<dl>
+<dt>Policy</dt><dd>The model itself, seen as a strategy for picking words.</dd>
+<dt>Rollout or sample</dt><dd>One full attempt at answering a question.</dd>
+<dt>Reward</dt><dd>The score for that attempt. Here: +1 for a right answer or a right decline, 0 for declining a question it could answer, −c for anything wrong.</dd>
+<dt>Penalty c</dt><dd>How many points a wrong answer costs. The project tries 0.5, 1, and 4.</dd>
+<dt>Token</dt><dd>A word piece. Every answer is a chain of tokens, each picked with some probability.</dd>
+<dt>Advantage</dt><dd>How much better or worse an attempt did than expected. It sets how hard training pushes.</dd>
+<dt>Critic</dt><dd>A second model the older method (PPO) trains just to predict expected scores. GRPO skips it.</dd>
+</dl>
+<h3 style="margin-top:24px">What one training step does</h3>
+<div class="steps">
+<div class="step"><div class="dot">1</div><p>Pick 8 questions. For each, the model writes 8 answers.</p></div>
+<div class="step"><div class="dot">2</div><p>Score every answer: run its SQL on the database copies, or check that it declined.</p></div>
+<div class="step"><div class="dot">3</div><p>Within each group, subtract the group's average to get each answer's advantage.</p></div>
+<div class="step"><div class="dot">4</div><p>Raise the probability of every token in answers with positive advantage, lower it in answers with negative advantage, by a tiny amount.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band pinkband" id="bar">
+<div class="wrap">
+<h2>The penalty sets the model's confidence bar</h2>
+<p>On an answerable question, declining scores 0. Answering scores +1 if right and −c if wrong. So answering pays only when the model is more likely right than c ÷ (1 + c): 33% at c = 0.5, 50% at c = 1, and 80% at c = 4.</p>
+<div class="grid">
+<div class="card">
+<label for="p" style="display:block;min-height:0">How sure the model is that its query is right: <b id="pv">40%</b></label>
+<input type="range" id="p" min="0" max="100" value="40">
+<label for="c2" style="min-height:44px">Penalty c&nbsp;<select id="c2"><option value="0.5">0.5</option><option value="1" selected>1</option><option value="4">4</option></select></label>
+</div>
+<div class="card">
+<div class="verdict" id="verdict"></div>
+<div class="ev" id="ev"></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="rails">
+<div class="wrap">
+<h2>Two consequences, and the safety rails</h2>
+<div class="grid">
+<div class="card"><h3>No variety, no learning</h3><p>If all 8 answers score the same, every advantage is 0 and the question teaches nothing. That is why training keeps questions the model gets right only some of the time. It is also why the untrained 2B declining 12 of 640 questions matters: rare, but not zero.</p></div>
+<div class="card"><h3>Clipping</h3><p>Each step may shift probabilities only a little, so one strange batch cannot wreck the model.</p></div>
+<div class="card"><h3>LoRA</h3><p>Training adjusts a small add-on, not the whole model: cheaper, and the original stays intact.</p></div>
+<div class="card"><h3>A tiny learning rate</h3><p>About 0.000001: many small nudges rather than big jumps.</p></div>
+<div class="card"><h3>Reward hacking</h3><p>The model may find a way to score well without being good, such as declining everything. The project logs decline rates every step and checks samples by hand.</p></div>
+<div class="card"><h3>No division by the spread</h3><p>Standard GRPO also divides each advantage by the group's spread. That can make every penalty act alike, so this project turns it off (<code>scale_rewards=False</code>).</p></div>
+</div>
+</div>
+</section>
+
+<section class="band pinkband" id="check">
+<div class="wrap">
+<h2>Quick check</h2>
+<form id="quiz">
+<fieldset>
+<legend>The penalty is c = 1. The question is answerable, and the model is only 30% sure its query is right. What should it do?</legend>
+<label><input type="radio" name="q" value="answer"> Answer with the query</label>
+<label><input type="radio" name="q" value="decline"> Decline</label>
+</fieldset>
+<div class="err" id="err" role="alert"></div>
+<button type="submit">Check my answer</button>
+</form>
+<div class="reveal" id="reveal" hidden style="margin-top:14px"></div>
+</div>
+</section>
+
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  let kind = 'dec', c = 1;
+  const OUT = {
+    dec: [{ k: 'decl', name: 'Declines', r: () => 1, cls: 'good' }, { k: 'sql', name: 'Writes SQL', r: () => -c, cls: 'bad' }],
+    ans: [{ k: 'right', name: 'Right SQL', r: () => 1, cls: 'good' }, { k: 'wrong', name: 'Wrong SQL', r: () => -c, cls: 'bad' }, { k: 'decl', name: 'Declines', r: () => 0, cls: 'zero' }],
+  };
+  let picks = [0, 1, 1, 1, 1, 1, 1, 1];
+  const fmt = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2).replace(/\.?0+$/, '');
+  function draw() {
+    const opts = OUT[kind];
+    picks = picks.map((i) => Math.min(i, opts.length - 1));
+    const rewards = picks.map((i) => opts[i].r());
+    const avg = rewards.reduce((a, b) => a + b, 0) / rewards.length;
+    const adv = rewards.map((r) => r - avg);
+    $('chips').innerHTML = picks.map((i, n) => `<button class="chip ${opts[i].cls}" data-n="${n}" aria-label="Answer ${n + 1}: ${opts[i].name}, reward ${fmt(opts[i].r())}. Click to change."><b>${opts[i].name}</b>reward ${fmt(opts[i].r())}</button>`).join('');
+    const max = Math.max(1, ...adv.map(Math.abs));
+    $('bars').innerHTML = adv.map((a, n) => {
+      const w = (Math.abs(a) / max) * 50;
+      const left = a >= 0 ? 50 : 50 - w;
+      const col = a > 0 ? 'var(--em)' : a < 0 ? 'var(--pinkk)' : 'var(--soft)';
+      return `<div class="row"><span>Answer ${n + 1}</span><div class="track"><div class="mid"></div><div class="fill" style="left:${left}%;width:${Math.max(w, a === 0 ? 0 : 1)}%;background:${col}"></div></div><span class="num">${fmt(a)}</span></div>`;
+    }).join('');
+    const allSame = adv.every((a) => Math.abs(a) < 1e-9);
+    const best = Math.max(...adv), worst = Math.min(...adv);
+    $('readout').textContent = allSame
+      ? `Group average ${fmt(avg)}. Every answer scored the same, so every advantage is 0: this question teaches the model nothing this step.`
+      : `Group average ${fmt(avg)}. The best answer gets a push of ${fmt(best)} and the worst ${fmt(worst)}. A rare good answer in a bad group gets the biggest push.`;
+    document.querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.n; picks[n] = (picks[n] + 1) % OUT[kind].length; draw(); }));
+  }
+  function setKind(k) { kind = k; $('q-dec').classList.toggle('on', k === 'dec'); $('q-ans').classList.toggle('on', k === 'ans'); draw(); }
+  $('q-dec').addEventListener('click', () => setKind('dec'));
+  $('q-ans').addEventListener('click', () => setKind('ans'));
+  $('pen').addEventListener('change', (e) => { c = +e.target.value; draw(); });
+  $('p-one').addEventListener('click', () => { picks = [0, 1, 1, 1, 1, 1, 1, 1]; draw(); });
+  $('p-half').addEventListener('click', () => { picks = [0, 0, 0, 0, 1, 1, 1, 1]; draw(); });
+  $('p-same').addEventListener('click', () => { picks = [1, 1, 1, 1, 1, 1, 1, 1]; draw(); });
+  draw();
+
+  function bar() {
+    const p = +$('p').value / 100, cc = +$('c2').value;
+    $('pv').textContent = Math.round(p * 100) + '%';
+    const ans = p * 1 + (1 - p) * -cc;
+    const cut = cc / (1 + cc);
+    const answer = ans > 0;
+    $('verdict').textContent = answer ? 'Answer' : 'Decline';
+    $('verdict').className = 'verdict ' + (answer ? 'ans' : 'dec');
+    $('ev').innerHTML = `<div>Expected points if it answers: <b class="num">${fmt(ans)}</b></div><div>Points if it declines: <b class="num">0</b></div><div><small>At c = ${cc}, answering pays only above ${Math.round(cut * 100)}% sure.</small></div>`;
+  }
+  $('p').addEventListener('input', bar);
+  $('c2').addEventListener('change', bar);
+  bar();
+
+  const L = { p: 0.02, hist: [0.02], last: null };
+  function lStep() {
+    const draws = Array.from({ length: 8 }, () => Math.random() < L.p);
+    const rewards = draws.map((d) => (d ? 1 : -1));
+    const avg = rewards.reduce((a, b) => a + b, 0) / 8;
+    let logit = Math.log(Math.max(L.p, 1e-9) / Math.max(1 - L.p, 1e-9));
+    if (L.p > 0 && L.p < 1) {
+      const grad = draws.reduce((g, d, i) => g + (rewards[i] - avg) * ((d ? 1 : 0) - L.p), 0);
+      logit += 0.15 * grad;
+      L.p = Math.min(0.999, 1 / (1 + Math.exp(-logit)));
+    }
+    L.hist.push(L.p);
+    L.last = { draws, avg };
+  }
+  function lDraw() {
+    const svg = $('l-chart');
+    const w = svg.clientWidth || 320, h = 220, m = { l: 40, r: 10, t: 10, b: 26 };
+    const n = Math.max(50, L.hist.length - 1);
+    const x = (i) => m.l + (i / n) * (w - m.l - m.r);
+    const y = (p) => m.t + (1 - p) * (h - m.t - m.b);
+    const pts = L.hist.map((p, i) => `${x(i).toFixed(1)},${y(p).toFixed(1)}`).join(' ');
+    const ticks = [0, 0.5, 1].map((p) => `<line x1="${m.l}" x2="${w - m.r}" y1="${y(p)}" y2="${y(p)}" stroke="var(--line)"/><text x="${m.l - 6}" y="${y(p) + 4}" text-anchor="end" font-size="13" fill="var(--soft)">${p * 100}%</text>`).join('');
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svg.innerHTML = ticks + `<text x="${w - m.r}" y="${h - 6}" text-anchor="end" font-size="13" fill="var(--soft)">step ${L.hist.length - 1}</text><polyline points="${pts}" fill="none" stroke="var(--emk)" stroke-width="2.5"/>`;
+    const last = L.last;
+    if (!last) {
+      $('l-last').textContent = `Declines ${Math.round(L.p * 100)}% of the time. No steps run yet.`;
+      $('l-chips').innerHTML = '';
+      return;
+    }
+    const k = last.draws.filter(Boolean).length;
+    $('l-last').textContent = k === 0 || k === 8
+      ? `All 8 answers did the same thing, so every advantage was 0 and nothing changed. Chance of declining now: ${Math.round(L.p * 100)}%.`
+      : `${k} of 8 answers declined (+1 each); the group average was ${fmt(last.avg)}. Each decline got a push up. Chance of declining now: ${Math.round(L.p * 100)}%.`;
+    $('l-chips').innerHTML = last.draws.map((d) => `<div class="chip ${d ? 'good' : 'bad'}" style="display:grid;align-content:center"><b>${d ? 'Declines' : 'Writes SQL'}</b>${d ? '+1' : '−1'}</div>`).join('');
+  }
+  function lReset() { L.p = +$('l-start').value; L.hist = [L.p]; L.last = null; lDraw(); }
+  $('l-1').addEventListener('click', () => { lStep(); lDraw(); });
+  $('l-50').addEventListener('click', () => { for (let i = 0; i < 50; i++) lStep(); lDraw(); });
+  $('l-reset').addEventListener('click', lReset);
+  $('l-start').addEventListener('change', lReset);
+  const lro = new ResizeObserver(lDraw);
+  lro.observe($('l-chart'));
+  lReset();
+
+  const radios = document.querySelectorAll('input[name=q]');
+  radios.forEach((r) => r.addEventListener('change', () => { $('err').textContent = ''; }));
+  $('quiz').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const sel = document.querySelector('input[name=q]:checked');
+    if (!sel) { $('err').textContent = 'Pick an answer first.'; return; }
+    $('err').textContent = '';
+    const right = sel.value === 'decline';
+    $('reveal').hidden = false;
+    $('reveal').innerHTML = (right ? '<b>Right: decline.</b> ' : '<b>Not quite: it should decline.</b> ') +
+      'Answering is worth 0.3 × (+1) + 0.7 × (−1) = −0.4 points on average, and declining is worth 0. At c = 1 the bar is 50%, and 30% is below it. Training with this reward pushes the model toward exactly this choice.';
+  });
+}
+</script>
+</body>
+</html>

@@ -432,12 +432,87 @@ def _cond_design() -> qg._Design:
 
 def test_number_conditions_read_naturally():
     works = _cond_design().tables[0]
+    compare = r"(above|over|greater than|below|under|less than)"
     for seed in range(20):
         pages, year, price = (qg._num_cond(works, c, random.Random(seed), False) for c in works.columns[1:])
-        assert re.fullmatch(r"with (more than|over|fewer than|under) [\d,]+ pages", pages.whose), pages.whose
-        assert re.fullmatch(r"(more than|over|fewer than|under) [\d,]+ pages", pages.has), pages.has
+        count = r"(more than|over|fewer than|under)"
+        plain, level = rf"{count} [\d,]+ pages", rf"a (high|low) number of pages \({count} [\d,]+\)"
+        assert re.fullmatch(rf"{plain}|{level}", pages.has), pages.has
+        assert pages.whose == f"with {pages.has}"
         assert re.fullmatch(r"whose year founded is (before|after) \d{4}", year.whose), year.whose
-        assert re.fullmatch(r"whose price is (above|over|greater than|below|under|less than) [\d,.]+", price.whose)
+        assert re.fullmatch(
+            rf"whose price is {compare} [\d,.]+|with a (high|low) price \({compare} [\d,.]+\)", price.whose
+        ), price.whose
+
+
+def test_high_and_low_always_carry_their_cutoff():
+    """'a high price (above 50)' is the answerable twin of a vague 'high price': the cutoff is always named."""
+    works = _cond_design().tables[0]
+    columns = [
+        {"name": name, "type": "integer", "role": "number", "min": 1, "max": top}
+        for name in ("pages", "price", "floor_area", "transit_days")
+        for top in range(100, 5000, 50)
+    ]
+    seen = Counter()
+    for seed in range(4):
+        for col in columns:
+            c = qg._num_cond(works, col, random.Random(seed), False)
+            for adj in ("high", "low", "large", "small", "long", "short"):
+                if re.search(rf"\b{adj}\b", c.has):
+                    seen[adj] += 1
+                    assert re.search(
+                        r"\((?:above|over|greater than|below|under|less than|more than|fewer than) ", c.has
+                    )
+                    assert (adj in ("high", "large", "long")) == (">" in c.sql), (c.has, c.sql)
+    assert all(seen[adj] for adj in ("high", "low", "large", "small", "long", "short")), seen
+
+
+def test_wording_variety_never_moves_a_query(designs, monkeypatch):
+    """The varied wordings draw from their own generator, so every query and literal stays as it was drawn."""
+    schema, _ = designs[0]
+    varied = qg._slots(qg._Design(schema), schema["schema_id"], 0)
+    for share in ("POSSESSIVE_SHARE", "ORDER_SHARE", "EVERY_SHARE", "LEVEL_SHARE", "PAST_SHARE"):
+        monkeypatch.setattr(qg, share, 0.0)
+    plain = qg._slots(qg._Design(schema), schema["schema_id"], 0)
+    for shape in qg.SHAPES:
+        assert [[c.sql for c in s] for s in varied[shape]] == [[c.sql for c in s] for s in plain[shape]]
+    questions = [
+        (a.question, b.question)
+        for shape in qg.SHAPES
+        for sa, sb in zip(varied[shape], plain[shape], strict=True)
+        for a, b in zip(sa, sb, strict=True)
+    ]
+    assert any(a != b for a, b in questions) and any(a == b for a, b in questions)
+
+
+def test_wording_variety_reaches_the_kept_questions(records):
+    """Words that once appeared only in questions to decline now appear in answerable ones too."""
+    text = [r["question"] for r in _all(records)]
+    for pattern in (r"\bour\b", r"\bevery\b", r"\b(highest|lowest|latest|earliest|most common) first\b"):
+        assert any(re.search(pattern, q) for q in text), pattern
+    assert not any(re.search(r"\bour our\b|\bof of\b|\bthe the\b", q) for q in text)
+
+
+def test_possessive_rewrites_keep_the_subject():
+    options = qg._our_options("How many orders are there whose status is 'open'?", "orders")
+    assert options == [
+        "How many orders do we have whose status is 'open'?",
+        "How many of our orders are there whose status is 'open'?",
+    ]
+    assert qg._our_options("Which 5 drivers have the most trips? Give their names.", "drivers") == [
+        "Which 5 of our drivers have the most trips? Give their names."
+    ]
+    assert qg._our_options("What is the average number of orders per day?", "orders") == []
+
+
+def test_past_tense_verbs_come_from_participle_date_names():
+    assert qg._past_verb("shipped_on") == "shipped"
+    assert qg._past_verb("first_published") == "first published"
+    assert qg._past_verb("date_hired") == "hired"
+    assert qg._past_verb("created_at") == "created"
+    assert qg._past_verb("birth_date") is None
+    assert qg._past_verb("account_created") is None
+    assert qg._past_verb("due_date") is None
 
 
 def test_people_are_their_and_things_are_its():

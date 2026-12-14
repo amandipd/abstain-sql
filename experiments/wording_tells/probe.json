@@ -1,0 +1,102 @@
+{
+  "train_counts": {
+    "answerable": 3200,
+    "ambiguous": 426,
+    "out_of_scope": 424,
+    "unanswerable": 430
+  },
+  "auc": {
+    "test split": {
+      "unanswerable": 0.741,
+      "ambiguous": 0.998,
+      "out_of_scope": 0.999,
+      "any decline": 0.91,
+      "counts": {
+        "answerable": 1600,
+        "ambiguous": 218,
+        "out_of_scope": 212,
+        "unanswerable": 210
+      }
+    },
+    "held-out family": {
+      "unanswerable": 0.755,
+      "ambiguous": 0.998,
+      "out_of_scope": 1.0,
+      "any decline": 0.914,
+      "counts": {
+        "answerable": 1600,
+        "ambiguous": 222,
+        "out_of_scope": 215,
+        "unanswerable": 203
+      }
+    },
+    "ABISS (outside)": {
+      "unanswerable": 0.677,
+      "ambiguous": 0.715,
+      "any decline": 0.64,
+      "counts": {
+        "answerable": 546,
+        "ambiguous": 3108,
+        "unanswerable": 2201
+      }
+    }
+  },
+  "top_words": {
+    "unanswerable": [
+      "fee",
+      "license",
+      "of_experience",
+      "the_maximum",
+      "years_of",
+      "years",
+      "rating",
+      "products",
+      "experience",
+      "many_different",
+      "different",
+      "scientists"
+    ],
+    "ambiguous": [
+      "strongest",
+      "the_strongest",
+      "best",
+      "a_recent",
+      "recent",
+      "strongest_in",
+      "qlit_which",
+      "long",
+      "qlit_list",
+      "that_were",
+      "with_an",
+      "are_our"
+    ],
+    "out_of_scope": [
+      "next",
+      "will",
+      "be",
+      "for_the",
+      "of_each",
+      "in_the",
+      "over_the",
+      "listed_for",
+      "there_be",
+      "will_there",
+      "it",
+      "send"
+    ]
+  },
+  "coverage": {
+    "unanswerable": {
+      "share_of_kind_with_a_top_word": 0.205,
+      "share_of_answerable_with_a_top_word": 0.075
+    },
+    "ambiguous": {
+      "share_of_kind_with_a_top_word": 0.381,
+      "share_of_answerable_with_a_top_word": 0.021
+    },
+    "out_of_scope": {
+      "share_of_kind_with_a_top_word": 0.491,
+      "share_of_answerable_with_a_top_word": 0.001
+    }
+  }
+}

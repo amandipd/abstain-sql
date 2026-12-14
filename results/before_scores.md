@@ -1,5 +1,7 @@
 # Step 3.3: the "before" scores
 
+Note (2026-12-13): these runs used the question wording from before the template rewording in `experiments/wording_tells/`. The question ids are the same, but their text changed, so these scores need a rerun before they serve as the training baseline.
+
 On 13 December 2026 I ran the 4 untrained Qwen3.5 sizes (0.8B, 2B, 4B, 9B parameters) on a fixed, balanced subset of the dev split, thinking off, answers capped at 1,024 tokens (the word pieces a model writes). `eval/dev_subset.py` picks the subset: 20 answerable questions from each of the 7 SQL shapes (140) and 20 questions from each of the 3 decline kinds (60), 200 in all; their ids are in `data/splits/dev200.json`, so every later run and every frontier baseline answers the same 200. `eval/grade.py` graded every answer with the Phase 2 judge on each question's grading copies (up to 20).
 
 ## Headline numbers

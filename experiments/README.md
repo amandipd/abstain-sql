@@ -5,6 +5,7 @@ Each experiment here answers one question behind a design choice: the question, 
 | Experiment | Question | Result | Informs |
 |---|---|---|---|
 | [copies/](copies/) (2026-12-11) | Are 5 filled copies enough for the judge? | 5 copies miss about 0.1% of mistakes that change what a query computes, and 3.6% across every kind tried; 10 would halve that | 5 copies for the training reward, 20 for grading (settled) |
+| [wording_tells/](wording_tells/) (2026-12-13) | Can the question text alone, without the tables, tell which questions to decline? | Yes for ambiguous and out-of-scope (AUC 1.00, where 0.5 means no signal), partly for unanswerable (0.77); the same words carry over only partly to outside questions (ABISS, 0.64 overall) | A stated limitation. Rewording the templates (2026-12-13) removed the accidental cues but not the built-in ones (unanswerable 0.74, others about 1.00); answerable twins come next |
 
 Experiments whose write-ups sit in `results/`, kept where they first landed:
 
@@ -20,4 +21,5 @@ Run any experiment from the repo root after the Phase 1 build (`uv run python -m
 ```bash
 uv run python experiments/copies/margin.py   # about a minute
 uv run python experiments/copies/twenty.py   # about 3 minutes; writes 7,200 extra copies to data/extra_copies/
+uv run python experiments/wording_tells/probe.py   # seconds
 ```

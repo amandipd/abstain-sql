@@ -1180,15 +1180,34 @@ def _num_cond(t: _Table, col: dict, rng: random.Random, qualify: bool, extreme: 
     op, word = (">", rng.choice(ABOVE)) if above else ("<", rng.choice(BELOW))
     sql, used = f"{_ref(t, col['name'], qualify)} {op} {sql_num(value)}", ((t.name, col["name"]),)
     num, said = _num(col["name"]), fmt_number(value, col)
+    # Sometimes "a high price (above 50)": the vague word of an ambiguous question, with the cutoff that pins it.
+    level = num.kind != "year" and _wording_rng("level", sql).random() < LEVEL_SHARE
     if num.count:  # "more than 800 pages", not "a number of pages above 800"
         how = COUNT_COMPARE[word]
         if how == "fewer than" and col["type"] != "integer":
             how = "less than"
         has = f"{how} {said} {num.scale}{num.count}"
+        if level:  # "a high number of pages (more than 800)"
+            scaled = f"{said} {num.scale.strip()}" if num.scale else said
+            has = f"a {'high' if above else 'low'} number of {num.count} ({how} {scaled})"
         return _Cond(sql, has, f"with {has}", used)
     if num.kind == "year":
         word = "after" if above else "before"
     w = num.noun
+    if level:  # "a high FICO score (above 700)", "a large floor area (above 5,000 square feet)"
+        core, _, unit = w.partition(" (")
+        unit = unit.removesuffix(")")
+        if num.kind == "level":
+            adj = "high" if above else "low"
+        elif unit in TIME_UNITS:  # "a long transit time (over 16 days)"
+            adj = "long" if above else "short"
+        else:
+            adj = "large" if above else "small"
+        bound = f"{said}{unit}" if unit == "%" else f"{said} {unit}" if unit else said
+        if unit.startswith("best"):  # "series length (best of)" has no unit to put after the number
+            bound = said
+        has = f"{_some(f'{adj} {core}')} ({word} {bound})"
+        return _Cond(sql, has, f"with {has}", used)
     return _Cond(sql, f"{_some(w)} {word} {said}", f"whose {w} {_is(w)} {word} {said}", used)
 
 
@@ -1230,6 +1249,89 @@ def _pick(rng: random.Random, options: list[str]) -> str:
     return rng.choice(options)
 
 
+# ---------------------------------------------------------------- wording variety
+#
+# Some words appeared only in questions to decline ("our", "top 5", "highest first", "list every ... with its",
+# "a high ...", "were"), so a classifier on the text alone could tell them apart without reading the schema
+# (experiments/wording_tells). The helpers below give a share of answerable questions the same words, with the
+# same meaning: "our top 5 drivers by rating" is still ORDER BY rating DESC LIMIT 5, and "a high price (above 50)"
+# still names its cutoff. Each draw comes from a generator seeded by the question itself, never from the
+# template's own generator, so every query, literal, and cutoff stays exactly as it was drawn.
+
+POSSESSIVE_SHARE = 0.25  # "How many of our shipments ...", "Which of our drivers ..."
+ORDER_SHARE = 0.3  # "our top 5 ... by ...", "..., highest first", "in order of ..."
+EVERY_SHARE = 0.25  # "List every region with its number of stores."
+LEVEL_SHARE = 0.2  # "a high price (above 50)", "a low rating (below 2)"
+PAST_SHARE = 0.3  # "How many orders were shipped in 2021?"
+
+
+def _wording_rng(*key: str) -> random.Random:
+    return random.Random("wording:" + "\x1f".join(key))
+
+
+def _vary(question: str, variants: list[str], share: float, family: str) -> str:
+    """The question, or with probability `share` one of the equivalent `variants`."""
+    if not variants:
+        return question
+    r = _wording_rng(family, question)
+    return r.choice(variants) if r.random() < share else question
+
+
+def _our_options(question: str, plural: str) -> list[str]:
+    """The question with its subject made possessive or first person, every way that reads naturally."""
+    p = re.escape(plural)
+    rules = [
+        (rf"\bHow many {p} are there\b", f"How many {plural} do we have"),
+        (rf"\bHow many {p} ", f"How many of our {plural} "),
+        (rf"\bCount the {p} ", f"Count our {plural} "),
+        (rf"\bWhich {p} ", f"Which of our {plural} "),
+        (rf"\bWhich (\d+) {p} ", rf"Which \1 of our {plural} "),
+        (rf"\bAmong {p} ", f"Among our {plural} "),
+        (rf"\bacross all {p}\b", f"across all our {plural}"),
+        (rf"\bof all {p}\b", f"of all our {plural}"),
+        (rf"\bamong {p}\b", f"among our {plural}"),
+        (rf"\bin {p}\b", f"in our {plural}"),
+        (rf"(?<!number) of {p}(?= whose| with| that| for| by|[?.])", f" of our {plural}"),
+    ]
+    out = []
+    for pattern, new in rules:
+        changed, n = re.subn(pattern, new, question, count=1)
+        if n and changed not in out:
+            out.append(changed)
+    return out
+
+
+def _possessive(c: _Cand, tables: dict[str, _Table]) -> str:
+    """Some questions ask about 'our' rows; the table is the same, so the query is too."""
+    if " our " in f" {c.question} " or " we " in f" {c.question} ":
+        return c.question
+    return _vary(c.question, _our_options(c.question, tables[c.table].plural), POSSESSIVE_SHARE, "our")
+
+
+def _first(col: dict, desc: bool) -> str:
+    """Which end of an ordered list comes first: 'highest first', 'latest first'."""
+    if _num(col["name"]).kind == "year":
+        return "latest first" if desc else "earliest first"
+    return "highest first" if desc else "lowest first"
+
+
+def _past_verb(name: str) -> str | None:
+    """The participle a date column records, for 'were shipped in 2021': shipped_on -> 'shipped',
+    first_published -> 'first published', date_hired -> 'hired'; None when the name has none."""
+    if name in DATE_PHRASES:
+        return None
+    tokens = name.split("_")
+    if tokens[0] == "date":
+        tokens = tokens[1:]
+    elif tokens[-1] in ("on", "at", "date"):
+        tokens = tokens[:-1]
+    if not tokens or len(tokens) > 2 or not _is_participle(tokens[-1]):
+        return None
+    if len(tokens) == 2 and tokens[0] not in ("first", "last"):
+        return None
+    return " ".join(tokens)
+
+
 # ---------------------------------------------------------------- templates, one function per shape
 
 
@@ -1267,6 +1369,11 @@ def _filter(d: _Design, rng: random.Random) -> list[_Cand]:
                         f"What are the {t.name_words} of the {P} {c.whose}?",
                     ],
                 )
+                every = [
+                    f"List every {t.sing} {c.whose}, with {t.poss} {t.name_word}.",
+                    f"Give the {t.name_word} of every {t.sing} {c.whose}.",
+                ]
+                question = _vary(question, every, EVERY_SHARE, "every")
                 sql = f"SELECT {_names_sql(t)} FROM {T} WHERE {c.sql}"
                 cols = [*_name_columns(t), *c.columns]
                 out.append(_Cand("filter", "list", t.name, sql, question, cols, conditions=(c.sql,)))
@@ -1361,6 +1468,7 @@ def _group_by(d: _Design, rng: random.Random) -> list[_Cand]:
                     f"Count the {P} in each {cw}.",
                 ],
             )
+            question = _vary(question, [f"List every {cw} with its number of {P}."], EVERY_SHARE, "every")
             sql = f"SELECT {C}, COUNT(*) FROM {T} GROUP BY {C}"
             out.append(_Cand("group_by", "count", t.name, sql, question, [(t.name, cat["name"])], grouped=True))
 
@@ -1389,6 +1497,7 @@ def _group_by(d: _Design, rng: random.Random) -> list[_Cand]:
                     f"Show the {aw} of {P} by {cw}.",
                 ],
             )
+            question = _vary(question, [f"List every {cw} with the {aw} of its {P}."], EVERY_SHARE, "every")
             sql = f"SELECT {C}, {agg}({q(n['name'])}) FROM {T} GROUP BY {C}"
             cols = [(t.name, cat["name"]), (t.name, n["name"])]
             out.append(_Cand("group_by", "agg", t.name, sql, question, cols, grouped=True))
@@ -1422,6 +1531,8 @@ def _group_by(d: _Design, rng: random.Random) -> list[_Cand]:
                     f"How many {P} {c.whose} are there in each {cw}? Skip any {cw} with none.",
                 ],
             )
+            every = [f"List every {cw} with its number of {P} {c.whose}, leaving out any {cw} with none."]
+            question = _vary(question, every, EVERY_SHARE, "every")
             sql = f"SELECT {C}, COUNT(*) FROM {T} WHERE {c.sql} GROUP BY {C}"
             cols = [(t.name, cat["name"]), *c.columns]
             out.append(_Cand("group_by", "count_where", t.name, sql, question, cols, grouped=True, conditions=(c.sql,)))
@@ -1511,6 +1622,8 @@ def _join(d: _Design, rng: random.Random) -> list[_Cand]:
                     f"Count the {cP} by {pq}, skipping any {pq} with none.",
                 ],
             )
+            every = [f"List every {pq} with its number of {cP}, leaving out any {pq} with none."]
+            question = _vary(question, every, EVERY_SHARE, "every")
             sql = f"SELECT {ref}, COUNT(*) {base} GROUP BY {ref}"
             out.append(_Cand("join", "group_count", c.name, sql, question, [(p.name, cat["name"])], 1, grouped=True))
 
@@ -1526,6 +1639,8 @@ def _join(d: _Design, rng: random.Random) -> list[_Cand]:
                         f"What is the {aw} of {cP} for each {pq}? Leave out any {pq} with no {cP}.",
                     ],
                 )
+                every = [f"For every {pq} that has any {cP}, give the {aw} of its {cP}."]
+                question = _vary(question, every, EVERY_SHARE, "every")
                 sql = f"SELECT {ref}, {agg}({C}.{q(n['name'])}) {base} GROUP BY {ref}"
                 cols = [(p.name, cat["name"]), (c.name, n["name"])]
                 out.append(_Cand("join", "group_agg", c.name, sql, question, cols, 1, grouped=True))
@@ -1592,6 +1707,7 @@ def _order_limit(d: _Design, rng: random.Random) -> list[_Cand]:
             tie = f"SELECT {q(n['name'])} FROM {T} {order} LIMIT {N + 1}"
             top = _top_words(desc, rng)
             best = _most(n, desc, top, many=True)  # "most pages", "highest FICO scores", "latest years founded"
+            nw, first = num_words(n["name"]), _first(n, desc)
             if t.name_cols:
                 question = _pick(
                     rng,
@@ -1600,6 +1716,16 @@ def _order_limit(d: _Design, rng: random.Random) -> list[_Cand]:
                         f"List the {t.name_words} of the {N} {P} with the {best}.",
                     ],
                 )
+                ordered = [
+                    f"List the {t.name_words} of the {N} {P} with the {best}, {first}.",
+                    f"List the {N} {P} with the {best} in order of {nw}, {first}. Give their {t.name_words}.",
+                ]
+                if desc and _num(n["name"]).kind != "year":  # "top" says highest; for a year it could mean either
+                    ordered += [
+                        f"Which are our top {N} {P} by {nw}? Give their {t.name_words}.",
+                        f"What are the {t.name_words} of the top {N} {P} by {nw}?",
+                    ]
+                question = _vary(question, ordered, ORDER_SHARE, "order")
                 sql = f"SELECT {_names_sql(t)} FROM {T} {order} LIMIT {N}"
                 cols = [*_name_columns(t), (t.name, n["name"])]
                 out.append(_Cand("order_limit", "top", t.name, sql, question, cols, limit=N, tie_sql=tie))
@@ -1615,6 +1741,16 @@ def _order_limit(d: _Design, rng: random.Random) -> list[_Cand]:
                             f"List the {t.name_words} of the {N} {P} with the {best} among those {c.whose}.",
                         ],
                     )
+                    ordered = [
+                        f"Among {P} {c.whose}, list the {t.name_words} of the {N} with the {best}, {first}.",
+                        f"Among {P} {c.whose}, list the {N} with the {best} in order of {nw}, {first}. "
+                        f"Give their {t.name_words}.",
+                    ]
+                    if desc and _num(n["name"]).kind != "year":
+                        ordered.append(
+                            f"Among {P} {c.whose}, which are the top {N} by {nw}? Give their {t.name_words}."
+                        )
+                    question = _vary(question, ordered, ORDER_SHARE, "order")
                     sql = f"SELECT {_names_sql(t)} FROM {T} WHERE {c.sql} {order} LIMIT {N}"
                     tie_w = f"SELECT {q(n['name'])} FROM {T} WHERE {c.sql} {order} LIMIT {N + 1}"
                     cols = [*_name_columns(t), (t.name, n["name"]), *c.columns]
@@ -1642,6 +1778,15 @@ def _order_limit(d: _Design, rng: random.Random) -> list[_Cand]:
                         f"List the {N} {top} values of {the} in {P}.",
                     ],
                 )
+                question = _vary(
+                    question,
+                    [
+                        f"List the {N} {top} values of {the} in {P}, {top} first.",
+                        f"List, in order, the {N} {top} values of {the} in {P}.",
+                    ],
+                    ORDER_SHARE,
+                    "order",
+                )
                 sql = f"SELECT {q(n['name'])} FROM {T} {order} LIMIT {N}"
                 out.append(
                     _Cand(
@@ -1662,6 +1807,12 @@ def _order_limit(d: _Design, rng: random.Random) -> list[_Cand]:
                         f"List the {N} most common {plural_words(cw)} among {P}.",
                     ],
                 )
+                ordered = [
+                    f"List the {N} most common {plural_words(cw)} among {P}, most common first.",
+                    f"Which are the top {N} {plural_words(cw)} by number of {P}?",
+                    f"Which are our top {N} {plural_words(cw)} by number of {P}, highest first?",
+                ]
+                question = _vary(question, ordered, ORDER_SHARE, "order")
             tail = f"FROM {T} GROUP BY {C} ORDER BY COUNT(*) DESC LIMIT"
             out.append(
                 _Cand(
@@ -1700,6 +1851,12 @@ def _order_limit(d: _Design, rng: random.Random) -> list[_Cand]:
                     f"List the {p.name_words} of the {N} {p.plural} with the most {c.plural}.",
                 ],
             )
+            ordered = [
+                f"Which are our top {N} {p.plural} by number of {c.plural}? Give their {p.name_words}.",
+                f"List the {p.name_words} of the {N} {p.plural} with the most {c.plural}, in order of their "
+                f"number of {c.plural}, highest first.",
+            ]
+            question = _vary(question, ordered, ORDER_SHARE, "order")
         out.append(
             _Cand(
                 "order_limit",
@@ -1727,6 +1884,12 @@ def _order_limit(d: _Design, rng: random.Random) -> list[_Cand]:
                     f"List the {p.name_words} of the {N} {p.plural} whose {cP} add up to the highest {total}.",
                 ],
             )
+            ordered = [
+                f"Which are our top {N} {p.plural} by {total} across their {cP}? Give their {p.name_words}.",
+                f"List the {p.name_words} of the {N} {p.plural} whose {cP} add up to the highest {total}, "
+                "highest first.",
+            ]
+            question = _vary(question, ordered, ORDER_SHARE, "order")
             out.append(
                 _Cand(
                     "order_limit",
@@ -1775,6 +1938,8 @@ def _subquery(d: _Design, rng: random.Random) -> list[_Cand]:
                     f"List the {t.name_words} of {P} whose {nw} {_is(nw)} {side} the {_avg_of(nw)} of all {P}.",
                 ],
             )
+            every = [f"List every {t.sing} with {vs} the average for all {P}, with {t.poss} {t.name_word}."]
+            question = _vary(question, every, EVERY_SHARE, "every")
             sql = f"SELECT {_names_sql(t)} FROM {T} WHERE {Nc} {op} {avg}"
             cols = [*_name_columns(t), (t.name, n["name"])]
             out.append(_Cand("subquery", "avg_list", t.name, sql, question, cols, nested=True, conditions=vs_avg))
@@ -1872,6 +2037,8 @@ def _subquery(d: _Design, rng: random.Random) -> list[_Cand]:
                     f"List the {p.name_words} of {p.plural} without any {c.plural}.",
                 ],
             )
+            every = [f"List every {p.sing} with no {c.plural}, with {p.poss} {p.name_word}."]
+            question = _vary(question, every, EVERY_SHARE, "every")
             none = f"{q(p.pk)} NOT IN (SELECT {Fk} FROM {C})"
             sql = f"SELECT {_names_sql(p)} FROM {Pt} WHERE {none}"
             out.append(
@@ -1910,6 +2077,11 @@ def _date_range(d: _Design, rng: random.Random) -> list[_Cand]:
         for dc in t.role("date"):
             D, dw = q(dc["name"]), date_words(dc["name"])
             col = [(t.name, dc["name"])]
+            pp = _past_verb(dc["name"])  # "shipped", for "How many orders were shipped in 2021?"
+
+            def past(question: str, variants: list[str], pp=pp) -> str:
+                return _vary(question, variants, PAST_SHARE, "past") if pp else question
+
             years = _full_years(dc)
             if years and len(years) <= 15:
                 y = rng.choice(years)
@@ -1918,6 +2090,7 @@ def _date_range(d: _Design, rng: random.Random) -> list[_Cand]:
                     rng,
                     [f"How many {P} have {_some(dw)} in {y}?", f"Count the {P} whose {dw} falls in {y}."],
                 )
+                question = past(question, [f"How many {P} were {pp} in {y}?"])
                 out.append(
                     _Cand(
                         "date_range",
@@ -1942,6 +2115,7 @@ def _date_range(d: _Design, rng: random.Random) -> list[_Cand]:
                             f"For {P} whose {dw} falls in {y}, what is the {aw}?",
                         ],
                     )
+                    question = past(question, [f"What is the {aw} of {P} that were {pp} in {y}?"])
                     sql = f"SELECT {agg}({q(n['name'])}) FROM {T} WHERE {where}"
                     cols = [(t.name, n["name"]), *col]
                     out.append(_Cand("date_range", "year_agg", t.name, sql, question, cols, conditions=(where,)))
@@ -1956,6 +2130,9 @@ def _date_range(d: _Design, rng: random.Random) -> list[_Cand]:
                         f"How many {P} have {_some(dw)} between {fmt_date(a)} and {fmt_date(b)}, inclusive?",
                         f"Count the {P} whose {dw} {_is(dw)} from {fmt_date(a)} through {fmt_date(b)}.",
                     ],
+                )
+                question = past(
+                    question, [f"How many {P} were {pp} between {fmt_date(a)} and {fmt_date(b)}, inclusive?"]
                 )
                 out.append(
                     _Cand(
@@ -1979,6 +2156,13 @@ def _date_range(d: _Design, rng: random.Random) -> list[_Cand]:
                             f"Which {P} have {_some(dw)} from {start} through {end}? Give their {t.name_words}.",
                         ],
                     )
+                    question = past(
+                        question, [f"Which {P} were {pp} from {start} through {end}? Give their {t.name_words}."]
+                    )
+                    every = [
+                        f"List every {t.sing} whose {dw} {is_} from {start} through {end}, with {t.poss} {t.name_word}."
+                    ]
+                    question = _vary(question, every, EVERY_SHARE, "every")
                     sql = f"SELECT {_names_sql(t)} FROM {T} WHERE {where}"
                     cols = [*_name_columns(t), *col]
                     out.append(_Cand("date_range", "between_list", t.name, sql, question, cols, conditions=(where,)))
@@ -2000,6 +2184,7 @@ def _date_range(d: _Design, rng: random.Random) -> list[_Cand]:
                             f"Count the {P} {c.whose} and whose {dw} {_is(dw)} {said}.",
                         ],
                     )
+                    question = past(question, [f"How many {P} {c.whose} were {pp} {said}?"])
                     sql = f"SELECT COUNT(*) FROM {T} WHERE {c.sql} AND {where}"
                     cols, conds = [*c.columns, *col], (c.sql, where)
                     out.append(_Cand("date_range", "cutoff_where", t.name, sql, question, cols, conditions=conds))
@@ -2007,6 +2192,7 @@ def _date_range(d: _Design, rng: random.Random) -> list[_Cand]:
                     question = _pick(
                         rng, [f"How many {P} have {_some(dw)} {said}?", f"Count the {P} whose {dw} {_is(dw)} {said}."]
                     )
+                    question = past(question, [f"How many {P} were {pp} {said}?"])
                     out.append(
                         _Cand(
                             "date_range",
@@ -2048,10 +2234,12 @@ def _slots(design: _Design, schema_id: str, seed: int) -> dict[str, list[list[_C
     (same template, same tables and columns) share a slot, in the order they were drawn.
     """
     slots: dict[str, dict[tuple[str, str], list[_Cand]]] = {shape: {} for shape in SHAPES}
+    tables = {t.name: t for t in design.tables}
     for k in range(VERSIONS):
         rng = random.Random(f"{seed}:{schema_id}:answerable:{k}")
         for shape in SHAPES:
             for c in _SHAPE_BUILDERS[shape](design, rng):
+                c.question = _possessive(c, tables)
                 versions = slots[shape].setdefault((c.template, _shape_key(c.sql)), [])
                 if all(v.sql != c.sql for v in versions):
                     versions.append(c)

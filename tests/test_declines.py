@@ -214,8 +214,8 @@ def test_hidden_columns_are_real_non_key_columns_from_the_source(generated):
 
 
 def test_a_key_is_never_hidden_even_if_listed():
-    rec = {
-        "question_id": "tiny__clinics__01__a001",
+    rec = {  # ids that fake_answerable never uses, so only these two records can be the sources tested here
+        "question_id": "tiny__clinics__01__k001",
         "question": "How many visits does each patient have, by total cost?",
         "shape": "join",
         "difficulty": "medium",
@@ -225,7 +225,7 @@ def test_a_key_is_never_hidden_even_if_listed():
             {"table": "visits", "column": "total_cost"},
         ],
     }
-    keys_only = {**rec, "question_id": "tiny__clinics__01__a002", "question": "How many visits are there?"}
+    keys_only = {**rec, "question_id": "tiny__clinics__01__k002", "question": "How many visits are there?"}
     keys_only["columns_used"] = rec["columns_used"][:2]
     answerable = [rec, keys_only] + fake_answerable(TINY, 40)
     for seed in range(5):
@@ -392,7 +392,7 @@ def test_forecasts_ask_about_dated_event_amounts_never_standing_figures():
     )
     d = declines._Design(schema, random.Random(0))
     forecasts = [c.question for c in declines._forecast(d)]
-    assert any("total spend of our campaigns" in q for q in forecasts), forecasts
+    assert any("total spend of" in q and "campaigns" in q for q in forecasts), forecasts
     assert not any("budget" in q or "capacity" in q for q in forecasts), forecasts
     assert not any("rooms" in q for q in forecasts), forecasts  # no dates: today's count is a fair answer
 
@@ -404,7 +404,7 @@ def test_a_table_of_measurements_is_never_asked_which_row_was_best():
     )
     d = declines._Design(schema, random.Random(0))
     questions = [c.question for c in declines._undefined_metric(d)]
-    assert "Which token has the best token prices?" in questions
+    assert any(q.endswith(("token prices?", "token prices.")) for q in questions), questions  # the parent is judged
     assert "Which token price was the most successful?" not in questions
     assert "Which were the best token prices?" not in questions
 

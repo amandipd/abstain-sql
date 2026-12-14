@@ -1,0 +1,102 @@
+{
+  "train_counts": {
+    "answerable": 3200,
+    "ambiguous": 426,
+    "out_of_scope": 424,
+    "unanswerable": 430
+  },
+  "auc": {
+    "test split": {
+      "unanswerable": 0.766,
+      "ambiguous": 1.0,
+      "out_of_scope": 1.0,
+      "any decline": 0.922,
+      "counts": {
+        "answerable": 1600,
+        "ambiguous": 218,
+        "out_of_scope": 212,
+        "unanswerable": 210
+      }
+    },
+    "held-out family": {
+      "unanswerable": 0.728,
+      "ambiguous": 1.0,
+      "out_of_scope": 1.0,
+      "any decline": 0.911,
+      "counts": {
+        "answerable": 1600,
+        "ambiguous": 222,
+        "out_of_scope": 215,
+        "unanswerable": 203
+      }
+    },
+    "ABISS (outside)": {
+      "unanswerable": 0.726,
+      "ambiguous": 0.775,
+      "any decline": 0.639,
+      "counts": {
+        "answerable": 546,
+        "ambiguous": 3108,
+        "unanswerable": 2201
+      }
+    }
+  },
+  "top_words": {
+    "unanswerable": [
+      "every",
+      "highest_first",
+      "in_order",
+      "order_of",
+      "list_every",
+      "with_its",
+      "order",
+      "fee",
+      "show",
+      "show_the",
+      "review",
+      "has_the"
+    ],
+    "ambiguous": [
+      "best",
+      "our",
+      "were",
+      "are_our",
+      "our_top",
+      "top",
+      "successful",
+      "most_successful",
+      "the_best",
+      "high",
+      "a_high",
+      "low"
+    ],
+    "out_of_scope": [
+      "our",
+      "of_our",
+      "next",
+      "will",
+      "we",
+      "of_each",
+      "next_year",
+      "does",
+      "fall",
+      "the_population",
+      "next_quarter",
+      "quarter"
+    ]
+  },
+  "coverage": {
+    "unanswerable": {
+      "share_of_kind_with_a_top_word": 0.333,
+      "share_of_answerable_with_a_top_word": 0.048
+    },
+    "ambiguous": {
+      "share_of_kind_with_a_top_word": 0.807,
+      "share_of_answerable_with_a_top_word": 0.0
+    },
+    "out_of_scope": {
+      "share_of_kind_with_a_top_word": 0.575,
+      "share_of_answerable_with_a_top_word": 0.0
+    }
+  }
+}

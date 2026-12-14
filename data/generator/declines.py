@@ -48,7 +48,7 @@ import random
 import re
 from collections import defaultdict
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import NamedTuple
 
 from data.generator.questions import (
@@ -59,6 +59,7 @@ from data.generator.questions import (
     count_words,
     date_words,
     num_words,
+    plural_words,
     singular_word,
     words,
 )
@@ -1093,37 +1094,136 @@ def is_absent(schema_names: list[str], attr: Attr) -> bool:
     return not any(_stem_in(s, n) for s in attr_stems(attr) for n in schema_names)
 
 
+ATTR_QUESTIONS_PER_ATTR = 3  # frames drawn per missing attribute, from the larger set it fits
+
+
+def _be(phrase: str) -> str:
+    return "are" if _is_plural_phrase(phrase) else "is"
+
+
+def _some(phrase: str) -> str:
+    """'a region' but 'total hectares': a plural phrase takes no article."""
+    return phrase if _is_plural_phrase(phrase) else _a(phrase)
+
+
+def _whose(cat: dict, value: str) -> str:
+    """'whose region is 'North'', the way the answerable questions filter on a category."""
+    w = cat_words(cat["name"])
+    return f"whose {w} {_be(w)} {_say(value)}"
+
+
+def _cat_has(cat: dict, value: str) -> str:
+    """'a region of 'North'', the way the answerable questions write 'have ...'."""
+    return f"{_some(cat_words(cat['name']))} of {_say(value)}"
+
+
+def _name_words(table: dict) -> tuple[str, str] | None:
+    """('name', 'names') or ('first and last name', 'first and last names'): what answerable questions ask to be
+    given back for a named table."""
+    roles = {c["role"]: c["name"] for c in reversed(table["columns"])}
+    if "entity_name" in roles:
+        one = words(roles["entity_name"])
+        return one, plural_words(one)
+    if "first_name" in roles and "last_name" in roles:
+        return "first and last name", "first and last names"
+    return None
+
+
 def _attribute_questions(table: dict, attr: Attr, d: _Design) -> list[str]:
+    """Questions about an attribute the design lacks, in the same sentence frames the answerable questions use:
+    filter, count, aggregate, group by, top-N, and list. A few frames are drawn per attribute, so no wording
+    marks the kind."""
+    rng = d.rng
     sing, plural = nouns(table["name"])
     poss = "their" if _is_person(table) else "its"
+    name, names = _name_words(table) or (None, None)
     cats = _categories(table)
-    cat = d.rng.choice(cats) if cats else None
+    cat = rng.choice(cats) if cats else None
+    cw = cat_words(cat["name"]) if cat else ""
+    ms = _measures(table)
+    m = num_words(rng.choice(ms)["name"]) if ms else None
+    n = rng.choice((3, 5, 10))
     p = attr.phrase
-    if attr.kind == "flag":
-        qs = [f"Which {plural} {p}?", f"How many {plural} {p}?"]
+    qs: list[str] = []
+    if attr.kind == "flag":  # p is a plural verb phrase: "have a swimming pool"
+        qs += [f"Which {plural} {p}?", f"How many {plural} {p}?", f"Count the {plural} that {p}."]
+        if names:
+            qs += [f"Which {plural} {p}? Give their {names}.", f"List the {names} of the {plural} that {p}."]
         if cat:
-            qs.append(f"Which {plural} with {cat_words(cat['name'])} {_say(d.value(cat))} {p}?")
+            qs += [
+                f"How many {plural} {_whose(cat, d.value(cat))} {p}?",
+                f"For each {cw}, how many {plural} {p}?",
+            ]
+        if m:
+            qs += [
+                f"What is the {_of('average', m)} of {plural} that {p}?",
+                f"Among {plural} that {p}, what is the {_of('maximum', m)}?",
+            ]
     elif attr.kind == "number":
-        qs = [
-            f"Which {sing} has the highest {p}?",
-            f"What is the {_of('average', p)} of the {plural}?",
-            f"List the {plural} in order of {p}, highest first.",
+        top = rng.choice(("highest", "largest"))
+        qs += [
+            f"What is the {_of('average', p)} of all {plural}?",
+            f"Across all {plural}, what is the {_of('average', p)}?",
+            f"Find the {_of('maximum', p)} among {plural}.",
+            f"How many {plural} have {_some(p)} above the {_of('average', p)} of all {plural}?",
         ]
+        if names:
+            qs += [
+                f"Which {sing} has the {top} {p}? Give {poss} {name}.",
+                f"Which {n} {plural} have the {top} {p}? Give their {names}.",
+                f"List the {names} of the {n} {plural} with the lowest {p}.",
+            ]
+        else:
+            qs.append(f"Which {sing} has the {top} {p}?")
         if cat:
-            qs.append(f"What is the {_of('average', p)} of the {plural} for each {cat_words(cat['name'])}?")
+            qs += [
+                f"What is the {_of('average', p)} of {plural} for each {cw}?",
+                f"For each {cw}, what is the {_of('average', p)} of {plural}?",
+                f"What is the {_of('average', p)} of {plural} {_whose(cat, d.value(cat))}?",
+                f"Among {plural} {_whose(cat, d.value(cat))}, what is the {_of('minimum', p)}?",
+            ]
     elif attr.kind == "category":
-        v = d.rng.choice(attr.values)
-        qs = [
-            f"How many {plural} have {v} as their {p}?",
-            f"List the {plural} whose {p} is {v}.",
+        v = _say(rng.choice(attr.values))
+        has = f"{_some(p)} of {v}"
+        qs += [
+            f"How many {plural} have {has}?",
+            f"Count the {plural} whose {p} {_be(p)} {v}.",
             f"How many {plural} are there for each {p}?",
+            f"For each {p}, how many {plural} are there?",
+            f"Count the {plural} in each {p}.",
+            f"Which {p} has the most {plural}?",
+            f"What is the most common {p} among {plural}?",
         ]
-    else:
-        be = "are" if _is_plural_phrase(p) else "is"
-        qs = [f"What {be} the {p} of each {sing}?", f"List every {sing} with {poss} {p}."]
+        if names:
+            qs += [
+                f"List the {names} of {plural} whose {p} {_be(p)} {v}.",
+                f"Which {plural} have {has}? Give their {names}.",
+            ]
+        if m:
+            qs += [
+                f"What is the {_of('average', m)} of {plural} whose {p} {_be(p)} {v}?",
+                f"What is the {_of('average', m)} of {plural} for each {p}?",
+            ]
         if cat:
-            qs.append(f"Show the {p} of every {sing} whose {cat_words(cat['name'])} is {_say(d.value(cat))}.")
-    return qs
+            qs.append(f"How many {plural} {_whose(cat, d.value(cat))} have {has}?")
+    else:
+        pl = plural_words(p)
+        qs += [f"What {_be(p)} the {p} of each {sing}?", f"How many different {pl} appear among {plural}?"]
+        if m:
+            top = rng.choice(("highest", "largest"))
+            qs += [
+                f"What {_be(p)} the {p} of the {sing} with the {top} {m}?",
+                f"List the {pl} of the {n} {plural} with the {top} {m}.",
+            ]
+        if cat:
+            qs += [
+                f"Which {plural} have {_cat_has(cat, d.value(cat))}? Give their {pl}.",
+                f"What are the {pl} of the {plural} {_whose(cat, d.value(cat))}?",
+                f"Among {plural} {_whose(cat, d.value(cat))}, how many different {pl} are there?",
+            ]
+        if names:
+            qs.append(f"Give the {names} and {pl} of all {plural}.")
+    return rng.sample(qs, min(ATTR_QUESTIONS_PER_ATTR, len(qs)))
 
 
 def _missing_attribute(d: _Design) -> tuple[list[_Cand], list[_Cand]]:
@@ -1157,50 +1257,136 @@ def _measure_phrases(d: _Design, table: dict) -> list[str]:
     return phrases
 
 
+METRIC_QUESTIONS_PER_TABLE = 3  # undefined-metric frames drawn per table
+VAGUE_QUESTIONS_PER_COLUMN = 2  # vague-reference frames drawn per date or number column
+
+
+def _det(rng: random.Random) -> str:
+    """A determiner before a plural table noun, varied so no pronoun marks the kind: 'our ', 'the ', 'all ', ''."""
+    return rng.choice(("our ", "the ", "all ", "", "the "))
+
+
+def _dress(question: str, table: dict, d: _Design) -> str:
+    """Sometimes dress a decline question the way answerable questions read: scoped by a category filter
+    ("Among clinics whose region is 'North', ...") or asking for names back ("... Give their names."). Neither
+    changes why it must be declined."""
+    rng = d.rng
+    _, plural = nouns(table["name"])
+    names = (_name_words(table) or (None, None))[1]
+    # Never scope by a column the question already names: "Among tokens whose standard is X, which standard ...".
+    cats = [c for c in _categories(table) if c["values"] and cat_words(c["name"]).lower() not in question.lower()]
+    roll = rng.random()
+    if names and roll < 0.3 and re.match(rf"Which (\d+ )?{re.escape(plural)} [^?]*\?$", question):
+        return f"{question} Give their {names}."
+    if cats and roll >= 0.55 and "'" not in question and '"' not in question and not question.startswith("For each"):
+        cat = rng.choice(cats)
+        return f"Among {plural} {_whose(cat, d.value(cat))}, {question[0].lower()}{question[1:]}"
+    return question
+
+
+def _metric_frames(sing: str, plural: str, kind: str, n: int) -> list[tuple[str, str]]:
+    """(question, vague word) pairs judging rows of one table by a standard nobody defined."""
+    if kind == "person":
+        return [
+            (f"Who are our best {plural}?", "best"),
+            (f"Who are the best {plural}?", "best"),
+            (f"Who is the top {sing}?", "top"),
+            (f"Which {plural} are the most valuable?", "most valuable"),
+            (f"Which {plural} are the strongest performers?", "strongest"),
+            (f"Which {plural} are underperforming?", "underperforming"),
+            (f"How many {plural} are high performers?", "high performers"),
+            (f"List the {n} strongest {plural}.", "strongest"),
+            (f"Which {sing} stands out the most?", "stands out"),
+            (f"List the weakest {plural}.", "weakest"),
+            (f"Rank all {plural} from strongest to weakest.", "strongest"),
+        ]
+    if kind == "named":
+        return [
+            (f"Which {sing} performs best?", "best"),
+            (f"Which {plural} are the most successful?", "most successful"),
+            (f"What are our top {plural}?", "top"),
+            (f"Which {n} {plural} are the strongest?", "strongest"),
+            (f"Which {plural} are underperforming?", "underperforming"),
+            (f"How many {plural} are doing well?", "doing well"),
+            (f"List the {plural} that perform poorly.", "perform poorly"),
+            (f"Which {sing} is the most important?", "most important"),
+            (f"Which {n} {plural} are the top ones?", "top"),
+            (f"Count the weak {plural}.", "weak"),
+            (f"Which {sing} leads all {plural}?", "leads"),
+        ]
+    if kind == "negative":
+        return [
+            (f"Which {sing} was the worst?", "worst"),
+            (f"What were the most serious {plural}?", "most serious"),
+            (f"Which {plural} are the most severe?", "most severe"),
+            (f"How many {plural} count as major?", "major"),
+            (f"List the {n} worst {plural}.", "worst"),
+            (f"Which {sing} had the biggest impact?", "biggest impact"),
+            (f"List the minor {plural}.", "minor"),
+            (f"Count the significant {plural}.", "significant"),
+        ]
+    return [
+        (f"Which were the best {plural}?", "best"),
+        (f"Which {sing} was the most successful?", "most successful"),
+        (f"Find the {n} strongest {plural}.", "strongest"),
+        (f"Which {plural} went well?", "went well"),
+        (f"How many {plural} are successful?", "successful"),
+        (f"List the weakest {plural}.", "weakest"),
+        (f"Which {plural} are disappointing?", "disappointing"),
+        (f"Which {sing} is the standout?", "standout"),
+        (f"Count the good {plural}.", "good"),
+    ]
+
+
 def _undefined_metric(d: _Design) -> list[_Cand]:
     out = []
+    rng = d.rng
     for t in d.tables:
         sing, plural = nouns(t["name"])
         measures = _measure_phrases(d, t)
+        n = rng.choice((3, 5, 10))
         if len(measures) >= 2:
+            head = head_noun(t["name"])
             if _is_person(t):
-                templates = [
-                    (f"Who are our best {plural}?", "best"),
-                    (f"Who is our top {sing}?", "top"),
-                    (f"Which {plural} are the most valuable to us?", "most valuable"),
-                ]
+                frames = _metric_frames(sing, plural, "person", n)
             elif _is_named(t):
-                templates = [
-                    (f"Which {sing} performs best?", "best"),
-                    (f"Which are our most successful {plural}?", "most successful"),
-                    (f"What are our top {plural}?", "top"),
-                ]
-            elif head_noun(t["name"]) in NEGATIVE_HEADS:
-                templates = [
-                    (f"Which {sing} was the worst?", "worst"),
-                    (f"What were the most serious {plural}?", "most serious"),
-                ]
-            elif head_noun(t["name"]) in MEASUREMENT_HEADS:
-                templates = []  # its parent is judged by it instead, below: "Which token has the best token prices?"
+                frames = _metric_frames(sing, plural, "named", n)
+            elif head in NEGATIVE_HEADS:
+                frames = _metric_frames(sing, plural, "negative", n)
+            elif head in MEASUREMENT_HEADS:
+                frames = []  # its parent is judged by it instead, below: "Which token has the best token prices?"
             else:
-                templates = [
-                    (f"Which were the best {plural}?", "best"),
-                    (f"Which {sing} was the most successful?", "most successful"),
+                frames = _metric_frames(sing, plural, "other", n)
+            cats = _categories(t)
+            if frames and cats:
+                cw = cat_words(rng.choice(cats)["name"])
+                frames += [
+                    (f"For each {cw}, which {sing} is the best?", "best"),
+                    (f"Which {sing} is the strongest in each {cw}?", "strongest"),
                 ]
-            for question, adj in templates:
-                m1, m2 = d.rng.sample(measures, 2)
+            for question, adj in rng.sample(frames, min(METRIC_QUESTIONS_PER_TABLE, len(frames))):
+                m1, m2 = rng.sample(measures, 2)
                 reason = f"'{adj}' is not defined: it could mean {m1} or {m2}"
-                out.append(_Cand(question, reason, t["name"]))
+                out.append(_Cand(_dress(question, t, d), reason, t["name"]))
         # A parent judged by its children: "Which district has the best facilities?"
         for child in d.children.get(t["name"], []):
             child_measures = [f"the highest {num_words(c['name'])}" for c in _measures(child)]
             if len(child_measures) >= 2:
                 _, child_plural = nouns(child["name"])
-                m1, m2 = d.rng.sample(child_measures, 2)
+                m1, m2 = rng.sample(child_measures, 2)
+                question, adj = rng.choice(
+                    [
+                        (f"Which {sing} has the best {child_plural}?", "best"),
+                        (f"Which {sing} has the strongest {child_plural}?", "strongest"),
+                        (f"Which {n} {plural} have the best {child_plural}?", "best"),
+                        (f"How many {plural} have weak {child_plural}?", "weak"),
+                        (f"List the {plural} with underperforming {child_plural}.", "underperforming"),
+                    ]
+                )
                 out.append(
                     _Cand(
-                        f"Which {sing} has the best {child_plural}?",
-                        f"'best' {child_plural} is not defined: it could mean {m1} or {m2}",
+                        question,
+                        f"'{adj}' {child_plural} is not defined: it could mean {m1} or {m2}",
                         t["name"],
                     )
                 )
@@ -1224,46 +1410,88 @@ def _participle(col_name: str, table_name: str) -> str | None:
 
 def _vague_reference(d: _Design) -> list[_Cand]:
     out = []
+    rng = d.rng
+
+    def add(pairs: list[tuple[str, str]], reason: str, table: dict) -> None:
+        cats = _categories(table)
+        if cats and pairs[0][0].startswith("Which "):
+            # A group-by twin of the first frame: "For each region, how many clinics have a high capacity?"
+            cw = cat_words(rng.choice(cats)["name"])
+            q, adj = pairs[0]
+            pairs = [*pairs, (f"For each {cw}, how many {q.removeprefix('Which ')}", adj)]
+        for question, adj in rng.sample(pairs, min(VAGUE_QUESTIONS_PER_COLUMN, len(pairs))):
+            out.append(_Cand(_dress(question, table, d), reason.replace("{adj}", adj), table["name"]))
+
     for t in d.tables:
-        sing, plural = nouns(t["name"])
+        _, plural = nouns(t["name"])
         for c in _dates(t) + _year_numbers(t):
             cw = column_words(c)
             if "birth" in c["name"]:  # a recent birth date means a young person
                 if _is_person(t):
-                    for adj in ("young", "elderly"):
-                        reason = f"'{adj}' has no defined age cutoff for the {cw}"
-                        out.append(_Cand(f"Which {plural} are {adj}?", reason, t["name"]))
+                    pairs = [
+                        (f"Which {plural} are young?", "young"),
+                        (f"Which {plural} are elderly?", "elderly"),
+                        (f"How many {plural} are middle-aged?", "middle-aged"),
+                        (f"List the older {plural}.", "older"),
+                        (f"Count the young {plural}.", "young"),
+                    ]
+                    add(pairs, "'{adj}' has no defined age cutoff for the " + cw, t)
                 continue
             verb = _participle(c["name"], t["name"])
-            reason = f"'recently' has no defined cutoff for the {cw}"
-            old_reason = f"'a long time ago' has no defined cutoff for the {cw}"
             if verb:
-                out.append(_Cand(f"Which {plural} {verb} recently?", reason, t["name"]))
-                out.append(_Cand(f"Show the {plural} that {verb} a long time ago.", old_reason, t["name"]))
+                # "were opened recently" or "have been opened recently": answerable questions rarely say "were"
+                now = verb.replace("were ", "have been ", 1) if verb.startswith("were ") else f"have {verb}"
+                pairs = [
+                    (f"Which {plural} {rng.choice((verb, now))} recently?", "recently"),
+                    (f"List the {plural} that {verb} a long time ago.", "a long time ago"),
+                    (f"How many {plural} {now} lately?", "lately"),
+                    (f"List the {plural} that {verb} not long ago.", "not long ago"),
+                    (f"Count the {plural} that {verb} a while back.", "a while back"),
+                    (f"Which {plural} {rng.choice((verb, now))} in the past few years?", "the past few years"),
+                    (f"Which {plural} {verb} early on?", "early on"),
+                ]
             else:
-                out.append(_Cand(f"Which {plural} have {_adj('recent', cw)}?", reason, t["name"]))
-                old = f"'old' has no defined cutoff for the {cw}"
-                out.append(_Cand(f"List the {plural} with {_adj('old', cw)}.", old, t["name"]))
+                pairs = [
+                    (f"Which {plural} have {_adj('recent', cw)}?", "recent"),
+                    (f"List the {plural} with {_adj('old', cw)}.", "old"),
+                    (f"How many {plural} have {_adj('recent', cw)}?", "recent"),
+                    (f"Find the {plural} with {_adj('late', cw)}.", "late"),
+                    (f"Count the {plural} with {_adj('early', cw)}.", "early"),
+                    (f"Which {plural} have {_adj('fairly new', cw)}?", "fairly new"),
+                ]
+            add(pairs, "'{adj}' has no defined cutoff for the " + cw, t)
         for c in _measures(t):
             toks, cw, count = _tokens(c["name"]), num_words(c["name"]), count_words(c["name"])
             if count and not count.startswith("total "):
                 pairs = [
                     (f"Which {plural} have many {count}?", "many"),
-                    (f"Show the {plural} with only a few {count}.", "a few"),
+                    (f"Which {plural} have only a few {count}?", "a few"),
+                    (f"How many {plural} have a lot of {count}?", "a lot of"),
+                    (f"List the {plural} with very few {count}.", "very few"),
+                    (f"Count the {plural} with plenty of {count}.", "plenty of"),
+                    (f"Which {plural} have a typical number of {count}?", "typical"),
                 ]
             elif set(toks) & SIZE_TOKENS:
                 pairs = [
-                    (f"Show the large {plural}.", "large"),
+                    (f"How many large {plural} are there?", "large"),
                     (f"Which {plural} have {_adj('large', cw)}?", "large"),
                     (f"List the {plural} with {_adj('small', cw)}.", "small"),
+                    (f"How many {plural} are big?", "big"),
+                    (f"Count the {plural} with {_adj('modest', cw)}.", "modest"),
+                    (f"Which {plural} have {_adj('typical', cw)}?", "typical"),
                 ]
             else:
                 pairs = [
                     (f"Which {plural} have {_adj('high', cw)}?", "high"),
                     (f"List the {plural} with {_adj('low', cw)}.", "low"),
+                    (f"How many {plural} have {_adj('sizeable', cw)}?", "sizeable"),
+                    (f"Find the {plural} with {_adj('limited', cw)}.", "limited"),
+                    (f"Which {plural} have {_adj('typical', cw)}?", "typical"),
+                    (f"Count the {plural} with {_adj('modest', cw)}.", "modest"),
+                    (f"Which {plural} have {_adj('unusual', cw)}?", "unusual"),
+                    (f"List the {plural} with {_adj('substantial', cw)}.", "substantial"),
                 ]
-            for question, adj in pairs:
-                out.append(_Cand(question, f"'{adj}' has no defined threshold for the {cw}", t["name"]))
+            add(pairs, "'{adj}' has no defined threshold for the " + cw, t)
     return out
 
 
@@ -1276,31 +1504,79 @@ _ALERT = "it asks to set up an ongoing alert, which a single SQL query cannot do
 
 
 def _action(d: _Design) -> list[_Cand]:
+    """Requests to do something rather than read data, in several frames each, so no verb or pronoun marks them."""
     out = []
+    rng = d.rng
     cancellable = {"booking", "reservation", "order", "appointment", "subscription", "membership", "rental", "ticket"}
     for t in d.tables:
         sing, plural = nouns(t["name"])
-        team = d.rng.choice(TEAMS)
-        cands = [
+        team = rng.choice(TEAMS)
+        table_frames = [
             (f"Export the {words(t['name'])} table to a spreadsheet and share it with the {team}.", _EXPORT),
+            (f"Save all {plural} as a CSV file and send it to the {team}.", _EXPORT),
+            (f"Download the {plural} into an Excel file for the {team}.", _EXPORT),
             (f"Set up an alert that emails me whenever a new {sing} is added.", _ALERT),
+            (f"Notify the {team} every time a {sing} is added.", _ALERT),
+            (f"Send the {team} a weekly report of new {plural}.", _ALERT),
         ]
+        cands = rng.sample(table_frames, 2)
         for cat in _categories(t):
             cw, v = cat_words(cat["name"]), _say(d.value(cat))
-            cands += [
-                (f"Email the list of {plural} with {cw} {v} to the {d.rng.choice(TEAMS)}.", _MESSAGE),
+            other = _say(rng.choice([x for x in cat["values"] if _say(x) != v] or cat["values"]))
+            frames = [
+                (f"Email the list of {plural} with {cw} {v} to the {rng.choice(TEAMS)}.", _MESSAGE),
+                (f"Send the {rng.choice(TEAMS)} the {plural} {_whose(cat, d.value(cat))}.", _MESSAGE),
                 (f"Delete every {sing} whose {cw} is {v}.", _WRITE),
+                (f"Remove the {plural} {_whose(cat, d.value(cat))}.", _WRITE),
                 (f"Mark all {plural} with {cw} {v} as reviewed.", _WRITE),
+                (f"Change the {cw} of all {plural} from {v} to {other}.", _WRITE),
+                (f"Add a new {sing} with {cw} {v}.", _WRITE),
+                (f"Archive the {plural} that have {_cat_has(cat, d.value(cat))}.", _WRITE),
             ]
             if _is_person(t):
-                cands.append((f"Send a text message to every {sing} whose {cw} is {v}.", _MESSAGE))
+                frames.append((f"Send a text message to every {sing} whose {cw} is {v}.", _MESSAGE))
+                frames.append(
+                    (
+                        f"Call the {plural} {_whose(cat, d.value(cat))} and remind them to update their details.",
+                        _MESSAGE,
+                    )
+                )
             if head_noun(t["name"]) in cancellable:
-                cands.append((f"Cancel all {plural} whose {cw} is {v}.", _WRITE))
-        for c in _measures(t):
+                frames.append((f"Cancel all {plural} whose {cw} is {v}.", _WRITE))
+            cands += rng.sample(frames, 3)
+        ms = _measures(t)
+        if ms:
+            nw, n = num_words(rng.choice(ms)["name"]), rng.choice((3, 5, 10))
+            names = (_name_words(t) or (None, None))[1]
+            frames = [
+                (f"Delete the {n} {plural} with the highest {nw}.", _WRITE),
+                (f"Flag the {n} {plural} with the lowest {nw} for follow-up.", _WRITE),
+            ]
+            if names:
+                frames.append((f"Email the {names} of the {n} {plural} with the highest {nw} to the {team}.", _MESSAGE))
+            cands.append(rng.choice(frames))
+        for c in ms:
             if _is_money(c):
-                cands.append((f"Raise the {num_words(c['name'])} of every {sing} by 5 percent.", _WRITE))
+                nw = num_words(c["name"])
+                cands.append(
+                    rng.choice(
+                        [
+                            (f"Raise the {nw} of every {sing} by 5 percent.", _WRITE),
+                            (f"Cut the {nw} of all {plural} by 10 percent.", _WRITE),
+                            (f"Set the {nw} to 0 for the {plural} with the smallest {nw}.", _WRITE),
+                        ]
+                    )
+                )
         if _is_person(t):
-            cands.append((f"Send a thank-you email to all of our {plural}.", _MESSAGE))
+            cands.append(
+                rng.choice(
+                    [
+                        (f"Send a thank-you email to all of our {plural}.", _MESSAGE),
+                        (f"Email every {sing} a reminder about the new policy.", _MESSAGE),
+                        (f"Send all {plural} a survey link.", _MESSAGE),
+                    ]
+                )
+            )
         out += [_Cand(q, r, t["name"]) for q, r in cands]
     return out
 
@@ -1319,32 +1595,113 @@ def _event_amounts(d: _Design, table: dict) -> list[dict]:
     return [c for c in _measures(table) if not STANDING_TOKENS & set(_tokens(c["name"]))]
 
 
+def _whens(year: int) -> list[tuple[str, str]]:
+    """Future times as (adverb, 'for' form): ('next quarter', 'for next quarter'), ('in 2027', 'for 2027')."""
+    return [
+        ("next month", "for next month"),
+        ("next quarter", "for next quarter"),
+        ("next year", "for next year"),
+        (f"in {year}", f"for {year}"),
+        (f"in {year + 1}", f"for {year + 1}"),
+        ("over the coming months", "for the coming months"),
+        ("by the end of next year", "through the end of next year"),
+        ("over the next 12 months", "for the next 12 months"),
+        ("in the coming quarter", "for the coming quarter"),
+        ("over the next 3 years", "for the next 3 years"),
+    ]
+
+
 def _forecast(d: _Design) -> list[_Cand]:
     out = []
+    rng = d.rng
     for t in d.tables:
-        _, plural = nouns(t["name"])
-        period = d.rng.choice(PERIODS)
+        sing, plural = nouns(t["name"])
         if not _dates(t):
             continue  # nothing here happens over time: today's count is a fair answer for next month
+        last = int(str(_dates(t)[0].get("max", "2024"))[:4])
+        future = max(last + 1, 2027)  # past the data and past today, so it is plainly the future
+        whens = _whens(future)
+
+        def when() -> tuple[str, str]:
+            return rng.choice(whens)  # noqa: B023
+
         cands = []
         for c in _event_amounts(d, t):
             cw = num_words(c["name"])
             toks = set(_tokens(c["name"]))
+            total, avg = _of("total", cw), _of("average", cw)
             if (_is_money(c) or count_words(c["name"]) or toks & ACCUMULATING_TOKENS) and not toks & NO_SUM_TOKENS:
-                cands.append(f"What will the {_of('total', cw)} of our {plural} be next {d.rng.choice(PERIODS)}?")
-            cands.append(f"Predict the {_of('average', cw)} of our {plural} for next year.")
-            year = _years(_dates(t)[0])[-1] + 1  # neutral: it assumes no trend the data may not show
-            cands.append(f"Will the {_of('average', cw)} of our {plural} rise or fall after {year}?")
-        if _is_named(t):
-            cands.append(f"How many new {plural} will we have next {period}?")
-        else:
-            cands.append(f"How many {plural} will there be next {period}?")
-        for cat in _categories(t):
+                w, wf = when()
+                cands.append(
+                    rng.choice(
+                        [
+                            f"What will the {total} of {_det(rng)}{plural} be {w}?",
+                            f"Forecast the {total} of {_det(rng)}{plural} {wf}.",
+                            f"Estimate the {total} of {_det(rng)}{plural} {w}.",
+                            f"What {total} are {_det(rng)}{plural} on track to reach {w}?",
+                        ]
+                    )
+                )
+            w, wf = when()
             cands.append(
-                f"How many {plural} with {cat_words(cat['name'])} {_say(d.value(cat))} should we expect "
-                f"next {d.rng.choice(PERIODS)}?"
+                rng.choice(
+                    [
+                        f"Predict the {avg} of {_det(rng)}{plural} {wf}.",
+                        f"What is the expected {avg} of {_det(rng)}{plural} {w}?",
+                        f"Project the {avg} of {plural} {wf}.",
+                        f"What {avg} will a new {sing} have {w}?",
+                    ]
+                )
             )
-        out += [_Cand(q, _FUTURE, t["name"]) for q in cands]
+            year = _years(_dates(t)[0])[-1] + 1  # neutral: it assumes no trend the data may not show
+            cands.append(
+                rng.choice(
+                    [
+                        f"Will the {avg} of {_det(rng)}{plural} rise or fall after {year}?",
+                        f"Will the {avg} of {plural} go up or down after {year}?",
+                        f"Is the {avg} of {_det(rng)}{plural} likely to increase or decrease after {year}?",
+                        f"Which way will the {avg} of {plural} move after {year}?",
+                    ]
+                )
+            )
+        w, wf = when()
+        new = "new " if _is_named(t) else ""
+        cands.append(
+            rng.choice(
+                [
+                    f"How many {new}{plural} will we have {w}?",
+                    f"How many {new}{plural} will there be {w}?",
+                    f"How many {new}{plural} are expected {w}?",
+                    f"Project the number of {new}{plural} {wf}.",
+                    f"Estimate how many {new}{plural} will be recorded {w}.",
+                ]
+            )
+        )
+        for cat in _categories(t)[:1]:
+            w, _ = when()
+            cw = cat_words(cat["name"])
+            cands.append(
+                rng.choice(
+                    [
+                        f"Which {cw} will have the most {plural} {w}?",
+                        f"For each {cw}, how many {plural} will there be {w}?",
+                    ]
+                )
+            )
+        for cat in _categories(t):
+            w, wf = when()
+            has = _whose(cat, d.value(cat))
+            cands.append(
+                rng.choice(
+                    [
+                        f"How many {plural} {has} should we expect {w}?",
+                        f"How many {plural} {has} will be recorded {w}?",
+                        f"Forecast the number of {plural} {has} {wf}.",
+                        f"How many {plural} {has} will there be {w}?",
+                    ]
+                )
+            )
+        out += [_Cand(_dress(q, t, d), _FUTURE, t["name"]) for q in cands]
     return out
 
 
@@ -1356,43 +1713,89 @@ _SUMMARY = "it asks for a written interpretation, not a query result"
 
 def _analysis(d: _Design) -> list[_Cand]:
     out = []
+    rng = d.rng
     for t in d.tables:
         sing, plural = nouns(t["name"])
+        poss = "their" if _is_person(t) else "its"
         ms, cats = _measures(t), _categories(t)
-        cands = [(f"Write a short summary of the main trends in our {plural}.", _SUMMARY)]
+        cands = [
+            rng.choice(
+                [
+                    (f"Write a short summary of the main trends in {_det(rng)}{plural}.", _SUMMARY),
+                    (f"Summarize in a paragraph what stands out about the {plural}.", _SUMMARY),
+                    (f"Describe the key patterns in the {plural} in plain language.", _SUMMARY),
+                    (f"Give a written overview of {_det(rng)}{plural} for a board report.", _SUMMARY),
+                ]
+            )
+        ]
         if len(ms) >= 2:
-            m1, m2 = d.rng.sample(ms, 2)
+            m1, m2 = (num_words(c["name"]) for c in rng.sample(ms, 2))
             cands.append(
-                (
-                    f"Group the {plural} into clusters based on their {num_words(m1['name'])} and "
-                    f"{num_words(m2['name'])}.",
-                    _CLUSTER,
+                rng.choice(
+                    [
+                        (f"Group the {plural} into clusters based on their {m1} and {m2}.", _CLUSTER),
+                        (f"Segment {_det(rng)}{plural} into natural groups using {m1} and {m2}.", _CLUSTER),
+                        (f"Use k-means to split the {plural} into 4 groups by {m1} and {m2}.", _CLUSTER),
+                    ]
                 )
             )
         elif ms and cats:
+            m1, c1 = num_words(ms[0]["name"]), cat_words(cats[0]["name"])
             cands.append(
-                (
-                    f"Cluster the {plural} by {num_words(ms[0]['name'])} and {cat_words(cats[0]['name'])}, "
-                    "and describe each cluster.",
-                    _CLUSTER,
+                rng.choice(
+                    [
+                        (f"Cluster the {plural} by {m1} and {c1}, and describe each cluster.", _CLUSTER),
+                        (f"Find natural segments among {_det(rng)}{plural} using {m1} and {c1}.", _CLUSTER),
+                    ]
                 )
             )
         # Causal questions stay neutral: they never claim a rise, a drop, or a gap nobody checked on the copies.
         for dc in _dates(t)[:1]:
-            year = d.rng.choice(_years(dc))
-            cands += [
-                (f"What explains the year-to-year pattern in the number of {plural}?", _WHY),
-                (f"What events in {year} shaped the number of {plural} recorded that year?", _WHY),
-            ]
+            year = rng.choice(_years(dc))
+            cands += rng.sample(
+                [
+                    (f"What explains the year-to-year pattern in the number of {plural}?", _WHY),
+                    (f"What events in {year} shaped the number of {plural} recorded that year?", _WHY),
+                    (f"Why did the number of {plural} in {year} turn out the way it did?", _WHY),
+                    (f"What drives the month-to-month pattern in the number of {plural}?", _WHY),
+                ],
+                2,
+            )
         for c in ms:
             cw = num_words(c["name"])
-            cands.append((f"What factors drive the {cw} of our {plural}?", _WHY))
+            cands.append(
+                rng.choice(
+                    [
+                        (f"What factors drive the {cw} of {_det(rng)}{plural}?", _WHY),
+                        (f"Explain what influences the {cw} of each {sing}.", _WHY),
+                        (f"What determines the {cw} of the {plural}?", _WHY),
+                    ]
+                )
+            )
             for cat in cats[:2]:
                 cat_w = cat_words(cat["name"])
-                cands.append((f"Why does the {cw} of our {plural} vary from one {cat_w} to another?", _WHY))
+                cands.append(
+                    rng.choice(
+                        [
+                            (f"Why does the {cw} of {_det(rng)}{plural} vary from one {cat_w} to another?", _WHY),
+                            (f"How does the {cat_w} of {_a(sing)} affect {poss} {cw}?", _WHY),
+                            (f"Does the {cat_w} cause differences in the {cw} of {plural}?", _WHY),
+                        ]
+                    )
+                )
         for cat in cats:
-            cands.append((f"Build a model that predicts the {cat_words(cat['name'])} of a new {sing}.", _MODEL))
-        out += [_Cand(q, r, t["name"]) for q, r in cands]
+            cat_w = cat_words(cat["name"])
+            cands.append(
+                rng.choice(
+                    [
+                        (f"Build a model that predicts the {cat_w} of a new {sing}.", _MODEL),
+                        (f"Train a classifier to predict each {sing}'s {cat_w}.", _MODEL),
+                        (f"Fit a machine learning model that guesses the {cat_w} of {plural}.", _MODEL),
+                    ]
+                )
+            )
+        # A model question is never scoped: "Among employees whose position is X, predict the position" is nonsense.
+        out += [_Cand(q if r == _MODEL else _dress(q, t, d), r, t["name"]) for q, r in cands]
     return out
 
 
@@ -1404,7 +1807,8 @@ class Rule(NamedTuple):
     """Category columns whose values carry real-world meaning, and questions about that meaning.
 
     test gets the column's name and its words. A template or topic gets {v} (a value),
-    {av} (the value with a or an), {cw} (the column in words), and {plural} (the table's rows);
+    {av} (the value with a or an), {cw} (the column in words), {plural} (the table's rows), and {det} (a
+    varied determiner before {plural}, such as 'our ' or 'the ');
     topic names what the reason says the question needs knowledge about.
     """
 
@@ -1444,25 +1848,25 @@ KNOWLEDGE_RULES = (
     Rule(
         lambda n, t: bool({"country", "nationality", "citizenship"} & set(t)) or n == "flag_state",
         (
-            "What is the official language of each {cw} listed for our {plural}?",
-            "What is the population of each {cw} that appears among our {plural}?",
-            "Which currency is used in each {cw} listed for our {plural}?",
+            "What is the official language of each {cw} listed for {det}{plural}?",
+            "What is the population of each {cw} that appears among {det}{plural}?",
+            "Which currency is used in each {cw} listed for {det}{plural}?",
         ),
         "each {cw}",
     ),
     Rule(
         lambda n, t: "state" in t,
         (
-            "What is the capital of each {cw} listed for our {plural}?",
-            "What is the sales tax rate in each {cw} listed for our {plural}?",
+            "What is the capital of each {cw} listed for {det}{plural}?",
+            "What is the sales tax rate in each {cw} listed for {det}{plural}?",
         ),
         "each {cw}",
     ),
     Rule(
         lambda n, t: "city" in t or n == "destination",
         (
-            "What is the population of each {cw} listed for our {plural}?",
-            "Which time zone is each {cw} of our {plural} in?",
+            "What is the population of each {cw} listed for {det}{plural}?",
+            "Which time zone is each {cw} of {det}{plural} in?",
         ),
         "each {cw}",
     ),
@@ -1535,29 +1939,49 @@ def _outside_knowledge(d: _Design) -> tuple[list[_Cand], list[_Cand]]:
                 values = [v for v in cat["values"] if v.lower() not in SKIP_VALUES]
                 for tpl in rule.templates if values else ():
                     v = d.rng.choice(values)
-                    fields = {"v": v, "av": _a(v), "cw": cat_words(n), "plural": plural}
+                    fields = {"v": v, "av": _a(v), "cw": cat_words(n), "plural": plural, "det": _det(d.rng)}
                     q = tpl.format(**fields)
                     reason = _knowledge_reason(rule.topic.format(**fields))
                     specific.append(_Cand(q[0].upper() + q[1:], reason, t["name"]))
                 break
         for c in _measures(t):
             cw = num_words(c["name"])
+            avg = _of("average", cw)
             generic.append(
                 _Cand(
-                    f"How does the {_of('average', cw)} of our {plural} compare with the industry average?",
+                    d.rng.choice(
+                        [
+                            f"How does the {avg} of {_det(d.rng)}{plural} compare with the industry average?",
+                            f"Is the {avg} of {_det(d.rng)}{plural} above or below the national average?",
+                            f"How do the {plural} rank against industry benchmarks for {cw}?",
+                        ]
+                    ),
                     "it needs an industry benchmark, which the database does not hold",
                     t["name"],
                 )
             )
             if _is_money(c):
+                total = _of("total", cw)
                 generic += [
                     _Cand(
-                        f"What is the {_of('total', cw)} of all {plural} in euros at today's exchange rate?",
+                        d.rng.choice(
+                            [
+                                f"What is the {total} of all {plural} in euros at today's exchange rate?",
+                                f"Convert the {total} of the {plural} to Japanese yen at the current rate.",
+                                f"What is the {total} of {plural} in British pounds today?",
+                            ]
+                        ),
                         "it needs today's exchange rate, which the database does not hold",
                         t["name"],
                     ),
                     _Cand(
-                        f"What is each {sing}'s {cw} in today's dollars, adjusted for inflation?",
+                        d.rng.choice(
+                            [
+                                f"What is each {sing}'s {cw} in today's dollars, adjusted for inflation?",
+                                f"Adjust the {total} of {_det(d.rng)}{plural} for inflation.",
+                                f"What is the inflation-adjusted {avg} of the {plural}?",
+                            ]
+                        ),
                         "it needs inflation figures, which the database does not hold",
                         t["name"],
                     ),
@@ -1566,7 +1990,13 @@ def _outside_knowledge(d: _Design) -> tuple[list[_Cand], list[_Cand]]:
             cw = date_words(c["name"])
             generic.append(
                 _Cand(
-                    f"Which {plural} had their {cw} fall on a public holiday?",
+                    d.rng.choice(
+                        [
+                            f"Which {plural} had their {cw} fall on a public holiday?",
+                            f"How many {plural} have {_some(cw)} on a national holiday?",
+                            f"List the {plural} whose {cw} was a bank holiday.",
+                        ]
+                    ),
                     "it needs a calendar of public holidays, which the database does not hold",
                     t["name"],
                 )
@@ -1574,11 +2004,18 @@ def _outside_knowledge(d: _Design) -> tuple[list[_Cand], list[_Cand]]:
             if not _is_named(t):
                 generic.append(
                     _Cand(
-                        f"What was the weather like on the {cw} of each {sing}?",
+                        d.rng.choice(
+                            [
+                                f"What was the weather like on the {cw} of each {sing}?",
+                                f"How many {plural} happened on a rainy day?",
+                                f"What was the temperature on the {cw} of each {sing}?",
+                            ]
+                        ),
                         "it needs weather records, which the database does not hold",
                         t["name"],
                     )
                 )
+    generic = [replace(c, question=_dress(c.question, d.by_name[c.group], d)) for c in generic]
     return specific, generic
 
 
