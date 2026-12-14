@@ -1,0 +1,7 @@
+dataset,questions,share_to_decline,databases,note
+BIRD,1534,,11,answerable only; no questions to decline
+TrustSQL,4940,0.5,13,test set; 4 sources
+EHRSQL 2024,1167,0.2,1,most questions shared with TrustSQL EHRSQL
+ABISS-BIRD,2871,0.906,11,records; ambiguous meanings count separately
+ABISS-Spider,2984,0.908,,records; database count not in external_check.json
+ABISS-BIRD Qwen-only,3046,0.903,11,side set written by Qwen3.5 alone

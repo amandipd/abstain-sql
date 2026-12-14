@@ -1,0 +1,35 @@
+check,value,unit,note
+gold_queries_passing,9600,count,of 9600 gold queries
+order_flag_disagreements,0,count,gold queries
+judgement_time,2.78,ms,mean per judgement
+planted_mistakes_rejected,13087,count,of 13946 planted mistakes
+planted_rejected_between_endpoint,1.0,share,1036 of 1036
+planted_rejected_drop_condition,1.0,share,7695 of 7695
+planted_rejected_reverse_sort,1.0,share,1388 of 1388
+planted_rejected_strict_inclusive_average,0.1453,share,34 of 234
+planted_rejected_strict_inclusive_computed,0.0075,share,5 of 664
+planted_rejected_strict_inclusive_count,1.0,share,238 of 238
+planted_rejected_strict_inclusive_date_column,1.0,share,286 of 286
+planted_rejected_strict_inclusive_number_column,1.0,share,2405 of 2405
+blind_rewrites_agree,200,count,"of 200 questions, 4 independent writers"
+blind_rewrites_agree_rebuilt,199,count,"of 200, re-scored on rebuilt copies"
+template_audit_pass,69,count,of 92 reviewed questions
+template_audit_minor,23,count,of 92 reviewed questions
+template_audit_fail,0,count,of 92 reviewed questions
+templates_audited,46,count,templates
+caught_before_drop_one_where_or_having_condition,1.0,share,"7,841 of 7,841; Drop one WHERE or HAVING condition"
+caught_after_drop_one_where_or_having_condition,1.0,share,"7,690 of 7,690; Drop one WHERE or HAVING condition"
+caught_before_reverse_a_sort_desc_for_asc,1.0,share,"1,377 of 1,377; Reverse a sort (DESC for ASC)"
+caught_after_reverse_a_sort_desc_for_asc,1.0,share,"1,377 of 1,377; Reverse a sort (DESC for ASC)"
+caught_before_swap_and_or_and_on_a_number_column,0.2513,share,"584 of 2,324; Swap `>` and `>=`, or `<` and `<=`, on a number column"
+caught_after_swap_and_or_and_on_a_number_column,1.0,share,"2,191 of 2,191; Swap `>` and `>=`, or `<` and `<=`, on a number column"
+caught_before_the_same_swap_on_a_date_column,0.1149,share,40 of 348; The same swap on a date column
+caught_after_the_same_swap_on_a_date_column,1.0,share,296 of 296; The same swap on a date column
+caught_before_the_same_swap_on_a_count_having_count_5,0.6693,share,168 of 251; The same swap on a count (`HAVING COUNT(*) > 5`)
+caught_after_the_same_swap_on_a_count_having_count_5,1.0,share,232 of 232; The same swap on a count (`HAVING COUNT(*) > 5`)
+caught_before_make_one_end_of_a_date_window_between_wh,0.1017,share,"108 of 1,062; Make one end of a date window (`BETWEEN`, which includes both ends) exclusive"
+caught_after_make_one_end_of_a_date_window_between_wh,1.0,share,"1,078 of 1,078; Make one end of a date window (`BETWEEN`, which includes both ends) exclusive"
+caught_before_the_same_swap_on_an_average_or_against_a,0.0344,share,"30 of 871; The same swap on an average, or against a subquery (exempt)"
+caught_after_the_same_swap_on_an_average_or_against_a,0.0486,share,"44 of 906; The same swap on an average, or against a subquery (exempt)"
+completions_per_second_1_workers,600.0,per_second,median of 3 passes
+completions_per_second_8_workers,2770.0,per_second,median of 3 passes

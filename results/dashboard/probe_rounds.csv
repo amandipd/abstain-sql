@@ -1,0 +1,17 @@
+round,round_label,kind,auc
+0,Before fixes,unanswerable,0.766
+0,Before fixes,ambiguous,1.0
+0,Before fixes,out_of_scope,1.0
+0,Before fixes,any,0.922
+1,Reworded templates,unanswerable,0.74
+1,Reworded templates,ambiguous,1.0
+1,Reworded templates,out_of_scope,1.0
+1,Reworded templates,any,0.91
+2,Answerable twins,unanswerable,0.74
+2,Answerable twins,ambiguous,0.995
+2,Answerable twins,out_of_scope,0.999
+2,Answerable twins,any,
+3,Template columns,unanswerable,0.709
+3,Template columns,ambiguous,0.991
+3,Template columns,out_of_scope,0.999
+3,Template columns,any,0.897

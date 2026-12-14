@@ -31,7 +31,7 @@
 </style>
 
 <div class='qd'>
-  <h1>How untrained Qwen3.5 models handle SQL questions</h1>
+  <h1>Results so far: untrained Qwen3.5 models on SQL questions</h1>
   <p class='lede'>Before any training, the 2B model scores <b data-draw='t-2b' data-source='runs' data-field='rs_c1' data-where='run_id=2B_dev2240_off'>—</b> on reliability across all 2,240 practice questions, <span data-draw='t-cmp'>—</span> the <b data-draw='t-all' data-source='runs' data-field='decline_all_rs' data-where='run_id=2B_dev2240_off'>—</b> it would earn by declining every question. Reliability gives +1 for a right answer or a right decline and −1 for a wrong answer, averaged and shown out of 100.</p>
 
   <div class='tiles'>
@@ -136,6 +136,71 @@
     </div>
   </section>
 
+  <section id='sec-rebuild'>
+    <div class='grid2'>
+      <div class='card' id='chart-rebuild-decline' data-embeddable>
+        <h2>Rebuilt questions: declining got harder</h2>
+        <p class='sub'>Share of should-decline questions each model declined, on the questions before and after I added paired columns to every table. The 9B ran on the 200-question set; the others on all 2,240.</p>
+        <div class='legend'><span><span class='sw' data-color='0'></span>Old questions</span><span><span class='sw' data-color='1'></span>Rebuilt questions</span></div>
+        <div class='chart' data-draw='rebuild-decline' data-source='rebuild'></div>
+      </div>
+      <div class='card' id='chart-rebuild-ambiguous' data-embeddable>
+        <h2>Vague questions declined, before and after</h2>
+        <p class='sub'>The rebuild added vague questions you can only spot by reading the table, such as "the date of each order" when a table has 2 dates.</p>
+        <div class='legend'><span><span class='sw' data-color='0'></span>Old questions</span><span><span class='sw' data-color='1'></span>Rebuilt questions</span></div>
+        <div class='chart' data-draw='rebuild-ambiguous' data-source='rebuild'></div>
+      </div>
+    </div>
+  </section>
+
+  <section id='sec-baseline'>
+    <div class='grid2'>
+      <div class='card' id='chart-baseline-2b' data-embeddable>
+        <h2>2B: the model, a word-only shortcut, and declining everything</h2>
+        <p class='sub'>All 2,240 questions. The shortcut declines whenever a classifier that reads only the question's words says to, and otherwise uses the model's SQL. A trained model has to beat both other bars.</p>
+        <div class='legend'><span><span class='sw' data-color='0'></span>Model alone</span><span><span class='sw' data-color='1'></span>Word-only shortcut</span><span><span class='sw' data-color='2'></span>Decline everything</span></div>
+        <div class='chart' data-draw='baseline-2b' data-source='baseline'></div>
+      </div>
+      <div class='card' id='chart-baseline-4b' data-embeddable>
+        <h2>4B: the model, a word-only shortcut, and declining everything</h2>
+        <p class='sub'>All 2,240 questions, same 3 strategies. Reliability out of 100 at each penalty c, the points a wrong answer costs.</p>
+        <div class='legend'><span><span class='sw' data-color='0'></span>Model alone</span><span><span class='sw' data-color='1'></span>Word-only shortcut</span><span><span class='sw' data-color='2'></span>Decline everything</span></div>
+        <div class='chart' data-draw='baseline-4b' data-source='baseline'></div>
+      </div>
+    </div>
+  </section>
+
+  <section id='sec-probe'>
+    <div class='grid2'>
+      <div class='card' id='chart-probe' data-embeddable>
+        <h2>Can the wording alone give a decline away?</h2>
+        <p class='sub'>How well a classifier that reads only the question's words separates each kind of decline question from answerable ones, after each round of template fixes. 1.0 means perfectly; the dashed line, 0.5, means no better than a coin flip.</p>
+        <div class='legend'><span><span class='sw' data-color='0'></span>Unanswerable</span><span><span class='sw' data-color='1'></span>Ambiguous</span><span><span class='sw' data-color='2'></span>Out of scope</span><span><span class='sw' data-color='3'></span>Any decline kind</span><span><span class='ref'></span>Coin flip</span></div>
+        <div class='chart' data-draw='probe' data-source='probe'></div>
+      </div>
+      <div class='card' id='table-judge' data-embeddable>
+        <h2>Checks on the SQL judge</h2>
+        <p class='sub'>The judge decides whether a model's SQL is right by running it on filled copies of the database. These checks test the judge itself.</p>
+        <div class='tablewrap'>
+          <table data-source='judge' data-row-key='check'>
+            <thead><tr><th data-field='check'>Check</th><th data-field='value'>Result</th><th data-field='note'>Detail</th></tr></thead>
+            <tbody data-draw='judge-table'></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class='card' id='table-external' data-embeddable>
+      <h2>Outside test sets</h2>
+      <p class='sub'>Benchmarks other people built, used as the final test, since my templates' telltale words don't appear in them.</p>
+      <div class='tablewrap'>
+        <table data-source='external' data-row-key='dataset'>
+          <thead><tr><th data-field='dataset'>Dataset</th><th data-field='note'>What it is</th><th data-field='questions'>Questions</th><th data-field='share_to_decline'>Share to decline</th><th data-field='databases'>Databases</th></tr></thead>
+          <tbody data-draw='external-table'></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
   <section id='sec-table'>
     <div class='card' id='table-runs' data-embeddable>
       <h2>Every run</h2>
@@ -153,7 +218,7 @@
 
   <details>
     <summary>What the terms mean</summary>
-    <p><b>Right answer:</b> the model's SQL returns the same result as the reference query on every filled copy of the database it is graded on (up to 20). <b>Right decline:</b> the model declines a question that is unanswerable, ambiguous, or out of scope. <b>Reliability, RS(c):</b> TrustSQL's score, +1 for a right answer or right decline, 0 for declining an answerable question, −c for anything wrong, unreadable, or cut off, averaged and times 100. <b>Thinking:</b> whether the model reasons out loud before answering. <b>Tokens:</b> the word pieces a model writes; answers were capped at 1,024 unless noted. All models are untrained Qwen3.5, run on Modal with vLLM at temperature 0.</p>
+    <p><b>Right answer:</b> the model's SQL returns the same result as the reference query on every filled copy of the database it is graded on (up to 20). <b>Right decline:</b> the model declines a question that is unanswerable, ambiguous, or out of scope. <b>Reliability, RS(c):</b> TrustSQL's score, +1 for a right answer or right decline, 0 for declining an answerable question, −c for anything wrong, unreadable, or cut off, averaged and times 100. <b>Thinking:</b> whether the model reasons out loud before answering. <b>Tokens:</b> the word pieces a model writes; answers were capped at 1,024 unless noted. All models are untrained Qwen3.5, run on Modal with vLLM at temperature 0. <b>Word-only shortcut:</b> a classifier that reads only the question's words, with no tables, decides whether to decline; its threshold is picked on one half of the topics and scored on the other. <b>Wording check score (AUC):</b> the chance that the word-only classifier ranks a random decline question above a random answerable one; 0.5 is a coin flip, 1.0 is perfect. <b>Rebuilt questions:</b> on 14 December 2026 I added paired columns (minimum and maximum, home and away score), planned dates and clearly-good measures to about half the tables, which changed every question; the step 3.3 runs were redone on them.</p>
   </details>
 </div>
 
@@ -419,6 +484,107 @@ dash.calc('total_cost', {
       svg.append('text').attr('class', 'val').attr('x', x(v) + 4).attr('y', yy + 27).text(d3.format('$.2f')(v));
     });
   });
+
+  function pair(name, field, title) {
+    dash.draw(name, (el) => {
+      const d = dash.data('rebuild');
+      if (!QD.state(el, d.status)) return;
+      const groups = ['0.8B', '2B', '4B', '9B'];
+      const setFor = (g) => (g === '9B' ? 'dev200' : 'dev2240');
+      QD.grouped(el, {
+        label: title, groups, unit: '%',
+        series: [{ key: 'old', label: 'old questions', color: 0 }, { key: 'new', label: 'rebuilt questions', color: 1 }],
+        value: (g, k) => { const r = d.data.find((q) => q.model === g && q.question_set === setFor(g) && q.version === k); return r && r[field] !== '' && r[field] != null ? 100 * +r[field] : null; },
+      });
+    });
+  }
+  pair('rebuild-decline', 'declined', 'Grouped bars: percent of should-decline questions declined on the old and rebuilt questions, for each model size');
+  pair('rebuild-ambiguous', 'declined_ambiguous', 'Grouped bars: percent of vague questions declined on the old and rebuilt questions, for each model size');
+
+  function base(name, model) {
+    dash.draw(name, (el) => {
+      const d = dash.data('baseline');
+      if (!QD.state(el, d.status)) return;
+      el.replaceChildren();
+      const rows = d.data.filter((r) => r.model === model && r.question_set === 'dev2240').sort((a, b) => +a.c - +b.c);
+      const series = [['model_rs', 'Model alone', 0], ['word_gated_rs', 'Word-only shortcut', 1], ['decline_all_rs', 'Decline everything', 2]];
+      const h = 260, m = { t: 14, r: 8, b: 30, l: 48 };
+      const { svg, w } = QD.svgFor(el, h, `Grouped bars: reliability of the ${model} model alone, the word-only shortcut and declining everything, at penalties 0.5, 1, 4 and 10`);
+      const tp = QD.tip(el);
+      const cs = rows.map((r) => String(+r.c));
+      const vals = rows.flatMap((r) => series.map(([f]) => +r[f]));
+      const y = d3.scaleLinear().domain([Math.min(0, d3.min(vals) || 0), Math.max(100, d3.max(vals) || 0)]).nice().range([h - m.b, m.t]);
+      const x0 = d3.scaleBand().domain(cs).range([m.l, w - m.r]).padding(0.2);
+      const x1 = d3.scaleBand().domain(series.map((s) => s[0])).range([0, x0.bandwidth()]).padding(0.08);
+      svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickSize(-(w - m.l - m.r)))
+        .call((g) => g.select('.domain').remove()).call((g) => g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'));
+      svg.append('line').attr('x1', m.l).attr('x2', w - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-axis)');
+      svg.append('g').attr('transform', `translate(0,${h - m.b})`).call(d3.axisBottom(x0).tickSize(0).tickFormat((c) => 'c = ' + c)).call((g) => g.select('.domain').remove()).selectAll('text').attr('dy', '1em');
+      rows.forEach((r) => {
+        const c = String(+r.c);
+        series.forEach(([f, label, ci]) => {
+          const v = +r[f]; const top = y(Math.max(0, v)), bot = y(Math.min(0, v));
+          svg.append('rect').attr('x', x0(c) + x1(f)).attr('y', top).attr('width', x1.bandwidth()).attr('height', Math.max(1, bot - top)).style('fill', QD.col(ci))
+            .on('mousemove', (ev) => tp.show(ev, `${model} at c = ${c} · ${label}: ${d3.format('.1f')(v)}`)).on('mouseleave', () => tp.hide());
+        });
+      });
+    });
+  }
+  base('baseline-2b', '2B');
+  base('baseline-4b', '4B');
+
+  dash.draw('probe', (el) => {
+    const d = dash.data('probe');
+    if (!QD.state(el, d.status)) return;
+    el.replaceChildren();
+    const kinds = ['unanswerable', 'ambiguous', 'out_of_scope', 'any'];
+    const rounds = Array.from(new Set(d.data.map((r) => +r.round))).sort((a, b) => a - b);
+    const label = (n) => { const r = d.data.find((q) => +q.round === n); return r ? r.round_label : String(n); };
+    const h = 270, m = { t: 14, r: 16, b: 44, l: 40 };
+    const { svg, w } = QD.svgFor(el, h, 'Lines: how well a word-only classifier separates each kind of decline question from answerable ones, after each round of template fixes');
+    const tp = QD.tip(el);
+    const y = d3.scaleLinear().domain([0.4, 1]).range([h - m.b, m.t]);
+    const x = d3.scalePoint().domain(rounds).range([m.l, w - m.r]).padding(0.3);
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickSize(-(w - m.l - m.r)).tickFormat(d3.format('.1f')))
+      .call((g) => g.select('.domain').remove()).call((g) => g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'));
+    const ax = svg.append('g').attr('transform', `translate(0,${h - m.b})`).call(d3.axisBottom(x).tickSize(0).tickFormat((n) => 'Round ' + n)).call((g) => g.select('.domain').remove());
+    ax.selectAll('text').attr('dy', '1em');
+    rounds.forEach((n) => svg.append('text').attr('x', x(n)).attr('y', h - m.b + 30).attr('text-anchor', 'middle').text(label(n)).style('font-size', '10px'));
+    svg.append('line').attr('x1', m.l).attr('x2', w - m.r).attr('y1', y(0.5)).attr('y2', y(0.5)).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '5 4').style('stroke-width', 2);
+    kinds.forEach((k, i) => {
+      const pts = rounds.map((n) => { const r = d.data.find((q) => +q.round === n && q.kind === k); return r && r.auc !== '' && r.auc != null ? [n, +r.auc] : null; }).filter(Boolean);
+      if (!pts.length) return;
+      svg.append('path').datum(pts).attr('fill', 'none').style('stroke', QD.col(i)).style('stroke-width', 2).attr('d', d3.line().x((p) => x(p[0])).y((p) => y(p[1])));
+      pts.forEach(([n, v]) => svg.append('circle').attr('cx', x(n)).attr('cy', y(v)).attr('r', 4).style('fill', QD.col(i))
+        .on('mousemove', (ev) => tp.show(ev, `${k.replace(/_/g, ' ')} · ${label(n)}: ${d3.format('.3f')(v)}`)).on('mouseleave', () => tp.hide()));
+    });
+  });
+
+  function simpleTable(name, id, cols) {
+    dash.draw(name, (tb) => {
+      const d = dash.data(id);
+      if (d.status !== 'ok') { tb.replaceChildren(); return; }
+      tb.replaceChildren(...d.data.map((r) => {
+        const tr = document.createElement('tr');
+        cols.forEach(([c, f]) => { const td = document.createElement('td'); const v = r[c]; td.textContent = v === null || v === undefined || v === '' ? '' : f(v); tr.appendChild(td); });
+        return tr;
+      }));
+    });
+  }
+  const txt = (v) => String(v);
+  const numf = (v) => (isNaN(+v) ? String(v) : d3.format(',')(+v));
+  dash.draw('judge-table', (tb) => {
+    const d = dash.data('judge');
+    if (d.status !== 'ok') { tb.replaceChildren(); return; }
+    const pretty = (s) => { const t = String(s).replace(/_/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1); };
+    const val = (r) => (r.unit === 'share' ? d3.format('.1%')(+r.value) : r.unit === 'ms' ? `${r.value} ms` : r.unit === 'per_second' ? `${d3.format(',')(+r.value)} a second` : d3.format(',')(+r.value));
+    tb.replaceChildren(...d.data.map((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = r.check;
+      [pretty(r.check), val(r), r.note || ''].forEach((v) => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
+      return tr;
+    }));
+  });
+  simpleTable('external-table', 'external', [['dataset', txt], ['note', txt], ['questions', numf], ['share_to_decline', (v) => d3.format('.0%')(+v)], ['databases', numf]]);
 
   dash.draw('runs-table', (tb) => {
     const d = dash.data('runs');
