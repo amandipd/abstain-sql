@@ -291,6 +291,7 @@ def test_sql_reward_logs_each_outcome_to_trl_completions_table(records, question
 # --- the completions log (plan step 6.2's hand audit) ---
 
 
+@needs_data
 def test_completions_log_writes_one_line_per_graded_completion(tmp_path, records, questions):
     from types import SimpleNamespace
 
@@ -308,6 +309,7 @@ def test_completions_log_writes_one_line_per_graded_completion(tmp_path, records
     assert rows[0]["completion"] == completions[0] and rows[0]["kind"] == q["kind"] and rows[0]["shape"] == q["shape"]
 
 
+@needs_data
 def test_completions_log_is_off_by_default_and_skips_other_processes(tmp_path, records, questions):
     from types import SimpleNamespace
 

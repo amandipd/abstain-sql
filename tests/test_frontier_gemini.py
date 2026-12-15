@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 from types import SimpleNamespace
 
@@ -12,6 +13,11 @@ from eval.frontier.common import PRESETS
 
 PRESET = PRESETS["gemini-3.1-pro-preview"]
 ITEM = {"custom_id": "q000000", "question_id": "x", "system": "SYS", "user": "USER"}
+
+needs_sdk = pytest.mark.skipif(
+    importlib.util.find_spec("google.genai") is None if importlib.util.find_spec("google") else True,
+    reason="the frontier extra (google-genai) is not installed",
+)
 
 
 def _line(key="q000000", text="SELECT 1", finish="STOP", thought=True, camel=True):
@@ -89,6 +95,7 @@ def test_parse_blocked_prompt_has_no_candidates():
     assert gb.parse_result(line)["error"] == "no candidates: SAFETY"
 
 
+@needs_sdk
 def test_parse_sdk_object():
     from google.genai import types
 
@@ -140,6 +147,7 @@ def fake_client(job=None, output=b""):
     return SimpleNamespace(files=FakeFiles(output), batches=FakeBatches(job))
 
 
+@needs_sdk
 def test_submit_uploads_jsonl_and_creates_job():
     client = fake_client()
     items = [dict(ITEM, custom_id=f"q{i:06d}") for i in range(3)]
@@ -178,6 +186,7 @@ def test_poll_states(state, expected):
     assert status["counts"] == {}
 
 
+@needs_sdk
 def test_poll_accepts_sdk_enum():
     from google.genai import types
 

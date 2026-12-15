@@ -3,6 +3,7 @@
 Nothing here touches the network or needs an API key: the fake client records each call and returns fixed objects.
 """
 
+import importlib.util
 import json
 from types import SimpleNamespace
 
@@ -260,6 +261,7 @@ def test_results_become_rows():
     assert row["provider"] == "openai" and row["completion"] == "SELECT 1;" and row["thinking"] is True
 
 
+@pytest.mark.skipif(importlib.util.find_spec("openai") is None, reason="the frontier extra is not installed")
 def test_make_client_is_lazy_and_module_names_exist():
     assert ob.PROVIDER == "openai" and ob.KEY_ENV == "OPENAI_API_KEY"
     for name in ("make_client", "build_request", "submit", "poll", "parse_result", "fetch"):

@@ -38,3 +38,7 @@ The 4B's groups had no spread half the time (50% against 30% for the 2B): it get
 ## Gate G2 (plan step 5.5)
 
 The technical half passes: Qwen3.5-2B stays the main model, with no switch to SmolLM3-3B. The budget half needs a decision. The 2B's round 0 (4 runs) plus 3 more rounds (9 runs) is 13 runs: about $82 at Modal's price or about $50 at RunPod's, against $30 of Modal credit a month and a $30–50 cash budget. 3 ways to close the gap, cheapest in effort first: find and cut the fixed per-step cost (more CPU cores for the reward is a one-line change on Modal); spread the runs across several months of Modal credit; or shorten runs below 300 steps where the reward curve has flattened.
+
+## Is the grading the fixed cost? No (checked 2026-12-15)
+
+I timed the reward's grading on the laptop: 64 real answers from the 2B's dev pass, each judged on copies 1 to 5 by a fresh grader with no cached verdicts. With 2 threads, as the Modal container had 2 CPU cores, a batch took about 0.33 seconds (median of 6 batches); with 16 threads, about 0.16. Against a 25-second step that is about 1%, so more CPU cores would save almost nothing. The fixed part of each step is somewhere else: likely candidates are copying the updated LoRA weights into vLLM before each generation, and the 8 forward and backward passes of gradient accumulation (8 micro-batches of 8 answers). A profiled step on the GPU would say which; until then, the measured 25 seconds a step stands in every cost estimate.
