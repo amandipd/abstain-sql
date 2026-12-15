@@ -1,0 +1,25 @@
+# Plan step 5.4: a 5-step timing run on Qwen3.5-0.8B, so its cost is measured rather than scaled by size.
+# Every key not named here takes its default in train/grpo_train.py DEFAULTS, which carry the plan's loss
+# settings (dr_grpo, scale_rewards false, beta 0, clip 0.2, masked truncation, LoRA r 16, vLLM colocate at 0.3).
+# run_config.json in the output folder records every resolved value.
+run_name: smoke_0p8b_c1
+model: Qwen/Qwen3.5-0.8B
+enable_thinking: false        # decision D2: set explicitly in every config
+c: 1.0                        # the middle penalty, the main c by default (decision D14)
+allow_abstain: true
+seed: 0
+round: 0
+init_checkpoint: null         # a fresh LoRA adapter on the base model
+# The unfiltered train split: the difficulty filter (step 6.0) samples from the model after this test.
+train_questions: split:train
+num_questions: null
+max_steps: 5
+# 8 completions per micro-batch x 8 micro-batches = 64 completions per step = 8 questions x 8 answers (step 5.2).
+num_generations: 8
+per_device_train_batch_size: 8
+gradient_accumulation_steps: 8
+learning_rate: 1.0e-6         # written with a dot: YAML reads a bare 1e-6 as a string
+max_completion_length: 512    # thinking-off answers averaged about 132 tokens in step 3.2
+# A checkpoint at step 10 lets the smoke test stop there and resume once (step 5.2), as rounds will on preemptible
+# machines; 25 would leave no checkpoint inside 20 steps.
+save_steps: 5

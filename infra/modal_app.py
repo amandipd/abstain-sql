@@ -112,7 +112,7 @@ SPLIT_PREFIX = "split:"  # train/grpo_train.py: train_questions is "split:train"
 RESUME_CHOICES = ("auto", "none")
 # What comes back to runs/train/<run_name>/: the logs, the latest checkpoint's trainer state, the final adapter.
 # Checkpoints themselves (adapter plus optimizer state) stay on the volume for --resume.
-TRAIN_LOG_FILES = ("metrics.jsonl", "run_config.json", "ALARM.txt")
+TRAIN_LOG_FILES = ("metrics.jsonl", "completions.jsonl", "run_config.json", "ALARM.txt")
 FINAL_ADAPTER_DIR = "final"  # train/grpo_train.py FINAL_DIR
 ADAPTER_FILES = ("adapter_config.json", "adapter_model.safetensors")
 CHECKPOINT_RE = re.compile(r"checkpoint-(\d+)")
@@ -640,7 +640,8 @@ def _optional_number(value: str, kind: type) -> int | float | None:
 # The Modal app. Defined only where modal is installed.
 # ---------------------------------------------------------------------------
 
-if modal is not None:
+# infra/ssh_runner.py imports the helpers above without wanting a Modal app, whose import builds an upload bundle.
+if modal is not None and not os.environ.get("ABSTAIN_SQL_SKIP_MODAL_APP"):
     app = modal.App(APP_NAME)
 
     if modal.is_local():

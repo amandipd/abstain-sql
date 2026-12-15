@@ -125,6 +125,22 @@ def test_the_three_configs_exist_with_their_plan_settings():
         assert gt.batch_layout(c) == {"completions_per_step": 64, "questions_per_step": 8}
 
 
+def test_the_round0_baseline_matches_the_abstention_run_but_cannot_decline():
+    by_name = {p.stem: gt.load_config(p) for p in CONFIGS}
+    acc, abst = by_name["round0_2b_acc"], by_name["round0_2b_c1"]
+    assert acc["allow_abstain"] is False and abst["allow_abstain"] is True
+    same = {k for k in abst if k not in ("run_name", "allow_abstain")}
+    assert {k: acc[k] for k in same} == {k: abst[k] for k in same}
+    assert acc["log_completions"] is True and abst["log_completions"] is True
+
+
+def test_trim_also_cuts_the_completions_log_past_a_checkpoint(tmp_path):
+    path = tmp_path / gt.COMPLETIONS_FILE
+    path.write_text("".join(f'{{"step": {s}, "completion": "x"}}\n' for s in (24, 25, 25, 26, 27)), encoding="utf-8")
+    assert gt.trim_metrics(path, 25) == 2
+    assert [json.loads(line)["step"] for line in path.read_text(encoding="utf-8").splitlines()] == [24, 25, 25]
+
+
 # --- the GRPOConfig keywords against TRL 1.19's source ---
 
 

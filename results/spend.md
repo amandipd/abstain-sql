@@ -2,7 +2,7 @@
 
 Every dollar this project spends goes here, the day it is spent. The core budget is $30–50 of cash, covering cloud GPU time on Modal or RunPod and the API calls to frontier models. The estimates below include training 3 model sizes, extra seeds, and 3 frontier baselines. Nothing above $1 gets spent before the smoke test passes (gate G2), and every cloud session and API batch gets an explicit go-ahead before it starts.
 
-**Spent so far: about $2.50 of Modal credit (estimate; $0 cash), against a $30–50 core cash budget.**
+**Spent so far: about $4.10 of Modal credit (estimate; $0 cash), against a $30–50 core cash budget.**
 
 ## Sessions
 
@@ -18,10 +18,12 @@ One line per cloud session or API batch. Dollars are the list price, even when M
 | 2026-12-14 | Modal, L4 (0.8B, 2B, 4B) and L40S (9B) | about 15 | about 0.28 (credit, upper bound) | Step 3.3 part 1 rerun on the rebuilt questions: 4 sizes on the 200-question dev subset, thinking off. Results in results/before_scores.md. |
 | 2026-12-14 | Modal, L4 | about 21 | about 0.34 (credit, upper bound) | Step 3.3 part 2 rerun on the rebuilt questions: 0.8B, 2B, 4B on the full dev split. Results in results/before_scores.md. |
 | 2026-12-14 | Modal, L4 | about 16 | about 0.25 (credit, upper bound) | Step 4.7 dry run: Qwen3.5-0.8B, 1 training step, then a resumed launch to step 2; then the dry-run adapter merged and scored on 20 dev questions (one launch failed in seconds on a path that Git Bash rewrote, about $0.004). |
+| 2026-12-14 | Modal, A100 80 GB (training) and L4 (scoring) | about 39 | about 1.58 (credit, upper bound) | Phase 5 smoke test: Qwen3.5-2B, 20 GRPO steps at c = 1 in 2 launches (stopped at 10, resumed), about $0.79; 5-step timing runs on the 0.8B ($0.28) and 4B ($0.36); the base 2B and the merged smoke adapter each answered 20 dev questions ($0.15). Go-ahead given in chat. Results in results/smoke_test.md. |
+| 2026-12-15 | Modal, L4 (4 containers side by side) | about 100 (estimate) | about 1.60 (credit, estimate) | Step 6.0 difficulty filter: the untrained Qwen3.5-2B answers each of the 4,480 train questions 8 times (35,840 answers, thinking off, temperature 1.0, 512-token cap), split into 4 equal parts run at once. Go-ahead given in chat. |
 
 ## Cost estimates
 
-These are planning estimates, not measurements, rewritten on 2026-12-13 for the hill-climbing plan. The smoke test (step 5.4) replaces them with costs computed from its measured seconds per training step.
+These are planning estimates, not measurements, rewritten on 2026-12-13 for the hill-climbing plan. **Measured on 2026-12-14 (results/smoke_test.md):** a 300-step run takes about 1.8 hours for the 0.8B, 2.2 for the 2B and 4.1 for the 4B on an A100, so about $5.15, $6.29 and $11.80 at Modal's $2.91 an hour, or $3.17, $3.87 and $7.27 at RunPod's $1.79. That is 1.5 to 3.2 times the estimates below, which I keep for the record until the budget decision at gate G2 rewrites them.
 
 How I got them. A full 2B run (300 training steps) costs about $2.45 at the plan's central estimate, priced at RunPod's Secure A100 rate of $1.79 an hour; Modal's rates differ, which the smoke test settles. Runs for other sizes scale with model size: about $1 a run for the 0.8B and about $4.90 for the 4B. The last column assumes every run takes twice as long as planned. 3 terms recur. c is the penalty for a wrong answer in TrustSQL's Reliability Score, RS(c), which gives +1 for a right answer or a right decline and −c for a wrong one. A seed is one repeat of a run with different randomness. The accuracy-only baseline is a run trained with no reward for declining, for comparison.
 

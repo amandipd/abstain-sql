@@ -11,3 +11,6 @@ runs/
 # Extra filled copies made by experiments/copies (regenerable, about 7,200 files)
 data/extra_copies/
 
+# Frontier API keys (eval/frontier/README.md)
+.env.frontier
+.env

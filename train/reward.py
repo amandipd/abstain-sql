@@ -142,22 +142,66 @@ def _question_ids(kwargs: dict, n: int) -> list[str]:
     return ids
 
 
+class CompletionsLog:
+    """Appends every graded training completion to completions.jsonl, for the hand audit (plan step 6.2).
+
+    One line per completion: the step it was generated for (TRL's global_step + 1, since the step is not yet
+    done), the question, its kind and shape, the outcome and reward the grader gave, and the completion text.
+    About 600 bytes a line, so a 300-step run of 64 completions a step writes about 12 MB.
+    """
+
+    def __init__(self, path: Path, records: dict[str, dict]):
+        self.path = Path(path)
+        self.records = records
+        self._lock = threading.Lock()
+
+    def write(self, rows: Sequence[dict], trainer_state) -> None:
+        if trainer_state is None or not getattr(trainer_state, "is_world_process_zero", True):
+            return
+        step = int(getattr(trainer_state, "global_step", 0)) + 1
+        lines = []
+        for r in rows:
+            record = self.records.get(r["question_id"], {})
+            lines.append(
+                json.dumps(
+                    {
+                        "step": step,
+                        "question_id": r["question_id"],
+                        "kind": r.get("kind"),
+                        "shape": record.get("shape"),
+                        "outcome": r.get("outcome"),
+                        "reward": r.get("reward"),
+                        "completion": r.get("completion"),
+                    },
+                    ensure_ascii=False,
+                )
+            )
+        with self._lock:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            with self.path.open("a", encoding="utf-8") as f:
+                f.write("".join(line + "\n" for line in lines))
+
+
 def build_reward_funcs(
     c: float,
     records: dict[str, dict] | None = None,
     root: Path | None = None,
     allow_abstain: bool = True,
     timeout_s: float | None = None,
+    completions_path: Path | None = None,
 ) -> tuple[list[Callable], list[float]]:
     """The reward functions for GRPOTrainer(reward_funcs=...) and their weights for GRPOConfig(reward_weights=...).
 
     c: the penalty for a wrong answer. records: question_id -> record, by default every record in
     data/instances/questions.jsonl. root: the folder of database copies, by default data/instances. allow_abstain:
     False for the accuracy-only baseline. timeout_s: seconds per query per copy, by default the checker's.
+    completions_path: if given, every graded completion is appended there (CompletionsLog).
     """
+    records = load_records() if records is None else records
+    log = CompletionsLog(completions_path, records) if completions_path is not None else None
     shared = SharedGrading(
         c,
-        load_records() if records is None else records,
+        records,
         INSTANCES if root is None else root,
         allow_abstain=allow_abstain,
         timeout_s=DEFAULT_TIMEOUT_S if timeout_s is None else timeout_s,
@@ -169,6 +213,8 @@ def build_reward_funcs(
     async def sql_reward(prompts, completions, **kwargs) -> list[float]:
         """plan.md's reward table, through eval/grade.py's Grader."""
         rows = await asyncio.to_thread(graded, completions, kwargs)
+        if log is not None:
+            await asyncio.to_thread(log.write, rows, kwargs.get("trainer_state"))
         log_extra = kwargs.get("log_extra")
         if callable(log_extra):  # TRL adds the outcome as a column of its completions table
             log_extra("outcome", [r["outcome"] for r in rows])

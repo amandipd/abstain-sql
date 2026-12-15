@@ -1,4 +1,4 @@
-# Cloud runner on Modal (plan steps 3.2 and 4.6)
+# Cloud runners: Modal, and rented GPU machines over SSH (plan steps 3.2 and 4.6)
 
 The laptop has no NVIDIA GPU, so every model run happens on Modal, a service that rents GPUs by the second and runs a Python function on them. I wrote `modal_app.py` to do one thing: run a repo command on a cloud GPU and copy its output files back to `runs/` on the laptop. Grading stays on the laptop, where the filled `.sqlite` copies live.
 
@@ -81,7 +81,7 @@ It runs `python -m train.grpo_train --config <config> --output-dir /outputs/trai
 
 **The bundle carries database copies.** The reward judges each answer by running it on copies 1 to 5 of its database, so a training bundle adds those 5 `.sqlite` files and `copies.json` for every schema the config's questions use, and the config itself. For `split:train` that is 160 schemas, 960 files, about 44 MB; the whole bundle is about 59 MB in about 1,500 files, against 15 MB without them. Nothing else from `data/instances` goes up (copies 6 to 20 are for grading, which stays on the laptop), and `data/external` never does. A config whose `train_questions` names a `.jsonl` file sends that file too, and the launch fails before any GPU time if the file is missing; round 0's `data/rounds/round_0/train.jsonl` does not exist yet. The config's `data_root` must stay `data/instances`.
 
-**Checkpoints stay on the volume.** The run writes to `/outputs/train/<run_name>/` on `abstain-sql-outputs`: `checkpoint-N/` every `save_steps` steps (the newest 4 kept), `final/` at the end. The container commits the volume every 5 minutes while training runs, so a run killed at its timeout keeps every checkpoint saved before the last commit. Back on the laptop, `runs/train/<run_name>/` receives only the small files: `metrics.jsonl`, `run_config.json`, `ALARM.txt` if the collapse alarm fired, the newest checkpoint's `trainer_state.json`, and `final/adapter_model.safetensors` with `final/adapter_config.json` (a few tens of MB). The optimizer state stays on the volume.
+**Checkpoints stay on the volume.** The run writes to `/outputs/train/<run_name>/` on `abstain-sql-outputs`: `checkpoint-N/` every `save_steps` steps (the newest 4 kept), `final/` at the end. The container commits the volume every 5 minutes while training runs, so a run killed at its timeout keeps every checkpoint saved before the last commit. Back on the laptop, `runs/train/<run_name>/` receives only the small files: `metrics.jsonl`, `completions.jsonl` (every graded training answer, about 12 MB for 300 steps, for the step 6.2 audit), `run_config.json`, `ALARM.txt` if the collapse alarm fired, the newest checkpoint's `trainer_state.json`, and `final/adapter_model.safetensors` with `final/adapter_config.json` (a few tens of MB). The optimizer state stays on the volume.
 
 **Resuming.** A second launch with the same config and `--resume auto` continues from the newest complete checkpoint, one with a `trainer_state.json`, which the trainer writes last. The resume test in plan step 4.5 is 2 launches:
 
@@ -149,3 +149,30 @@ Still open:
 - Whether building the image is billed. UNVERIFIED.
 - The `train` entrypoint and the merge step before `--lora` evaluation have run only in tests and, for the merge, on a tiny random model on the laptop; no cloud run has used them yet. The dry run in plan step 4.7 and the smoke test in Phase 5 are their first real runs.
 - Whether TRL's colocate mode needs the `RANK` and `WORLD_SIZE` settings above when started with plain `python`. UNVERIFIED; setting them for 1 process is harmless either way.
+
+## Rented GPU machines over SSH (`ssh_runner.py`)
+
+Modal charges about $2.91 an hour for an A100 80 GB; Thunder Compute rents the same card for $1.09 and a verified Vast.ai host for about $0.87 (`results/compute_options.md`). Training is about 55 A100-hours in all, so the difference is about $160 against about $50–60. I wrote `ssh_runner.py` to run the same jobs on any Linux GPU machine I can reach with SSH, the standard remote-login tool. It imports `modal_app.py`'s bundle builder and job planners, so the commands, the paths inside a job (`/outputs`, `/cache`, `/tmp/merged`), and the files that come back to `runs/` are the same as on Modal.
+
+3 files do the work. `ssh_runner.py` runs on the laptop: it packs the bundle as one tar.gz, sends it, starts the jobs, waits, and streams the results back as one tar archive. `remote_setup.sh` runs on the machine after every upload: it checks for an NVIDIA GPU, creates `/outputs` and `/cache`, installs gcc, uv 0.12.23 and Python 3.12, and installs exactly the packages in `uv.lock` into `~/abstain-sql/.venv` (about 10 GB the first time, a no-op after). `remote_jobs.py` runs the jobs on the machine, detached from the SSH session, so a dropped connection or a closed laptop does not stop a run; it writes `result.json` and then `DONE` into `~/jobs/<job id>/`, and stops the whole process group, vLLM's workers included, if a run passes `--timeout-minutes`.
+
+### Starting on Thunder Compute
+
+Thunder's documentation (read 2026-12-14) says each machine has its own address and SSH port, logs in as `ubuntu`, includes 100 GB of disk, and bills by the minute while it exists. It has no stop button: to pause without paying for the GPU, take a snapshot ($0.05 per GB per month) and delete the machine, then create a new one from the snapshot. Its docs do not say whether vLLM, Triton or CUDA graphs work on its GPUs, which is why `gpu-check` comes first.
+
+1. Make an account at thundercompute.com, add credit, and save an SSH public key in the console (`ssh-keygen -t ed25519 -f ~/.ssh/thunder` makes one; paste `~/.ssh/thunder.pub`).
+2. Create one A100 80 GB machine from the base template, in the console or with the `tnr` CLI. Note its address and SSH port.
+3. Check the machine before any training, about 15 minutes and $0.30:
+
+       python -m infra.ssh_runner gpu-check --host ubuntu@<address> --port <port> --identity ~/.ssh/thunder
+
+   It installs the environment and starts vLLM on the 0.8B once. If it fails, delete the machine and try a verified Vast.ai host instead; the same commands work there.
+4. Time 5 steps of the 2B and compare with Modal's 25 seconds a step (`results/smoke_test.md`):
+
+       python -m infra.ssh_runner train --host ubuntu@<address> --port <port> --identity ~/.ssh/thunder --config train/configs/smoke_2b_c1.yaml --max-steps 5 --resume none
+
+5. When the work is done, snapshot and delete the machine.
+
+`train` and `zero-shot` take the same options as on Modal, plus `--usd-per-hour` for the cost line (default 1.09) and `--detach`, which starts a run and returns; `attach --job <job id>` waits for it later and brings its files back. Checkpoints stay on the machine's disk under `/outputs/train/<run_name>/`, so `--resume auto` continues a run on the same machine, or on one created from its snapshot. Paths such as `--lora /outputs/train/x/final` go through the same Git Bash fix as on Modal.
+
+Every machine session needs a go-ahead and a spend-log line, as on Modal. The cost line counts only the time the jobs ran; the provider bills for every minute the machine exists, setup and idle time included.

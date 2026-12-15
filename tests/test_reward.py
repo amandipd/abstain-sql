@@ -286,3 +286,38 @@ def test_sql_reward_logs_each_outcome_to_trl_completions_table(records, question
     logged: dict[str, list] = {}
     _run(funcs[0], prompts, completions, question_id=qids, log_extra=lambda col, vals: logged.setdefault(col, vals))
     assert logged["outcome"] == ["abstained"] * 4 + ["sql_on_decline", "parse_failure"]
+
+
+# --- the completions log (plan step 6.2's hand audit) ---
+
+
+def test_completions_log_writes_one_line_per_graded_completion(tmp_path, records, questions):
+    from types import SimpleNamespace
+
+    q = questions["answerable"]
+    path = tmp_path / "completions.jsonl"
+    funcs, _ = rw.build_reward_funcs(c=1.0, records=records, completions_path=path)
+    sql_reward = funcs[0]
+    completions = [_sql(q["gold_sql"]), "no json here"]
+    state = SimpleNamespace(global_step=99, is_world_process_zero=True)
+    rewards = _run(sql_reward, ["p", "p"], completions, question_id=[q["question_id"]] * 2, trainer_state=state)
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    assert [r["step"] for r in rows] == [100, 100]  # global_step + 1: the step these were generated for
+    assert [r["outcome"] for r in rows] == ["correct", rows[1]["outcome"]] and rows[1]["outcome"] != "correct"
+    assert [r["reward"] for r in rows] == rewards
+    assert rows[0]["completion"] == completions[0] and rows[0]["kind"] == q["kind"] and rows[0]["shape"] == q["shape"]
+
+
+def test_completions_log_is_off_by_default_and_skips_other_processes(tmp_path, records, questions):
+    from types import SimpleNamespace
+
+    q = questions["answerable"]
+    funcs, _ = rw.build_reward_funcs(c=1.0, records=records)
+    _run(funcs[0], ["p"], [_sql(q["gold_sql"])], question_id=[q["question_id"]])
+    assert not list(tmp_path.iterdir())
+    path = tmp_path / "completions.jsonl"
+    funcs, _ = rw.build_reward_funcs(c=1.0, records=records, completions_path=path)
+    other = SimpleNamespace(global_step=0, is_world_process_zero=False)
+    _run(funcs[0], ["p"], [_sql(q["gold_sql"])], question_id=[q["question_id"]], trainer_state=other)
+    _run(funcs[0], ["p"], [_sql(q["gold_sql"])], question_id=[q["question_id"]])  # no trainer_state: skipped
+    assert not path.exists()

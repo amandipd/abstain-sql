@@ -57,6 +57,7 @@ ANSWERABLE = "answerable"
 SPLIT_PREFIX = "split:"
 TRAIN_SPLIT = "train"  # training reads only the train split: dev, calibration, test and held_out stay unseen
 METRICS_FILE = "metrics.jsonl"
+COMPLETIONS_FILE = "completions.jsonl"  # every graded completion, for the step 6.2 hand audit
 ALARM_FILE = "ALARM.txt"
 RUN_CONFIG_FILE = "run_config.json"
 FINAL_DIR = "final"
@@ -95,6 +96,7 @@ DEFAULTS: dict = {
     "init_checkpoint": None,  # a LoRA adapter folder to start from (decision D10), or null for a fresh adapter
     "allow_abstain": True,  # False: the accuracy-only baseline's prompt and reward, answerable questions only
     "num_questions": None,  # null: every question; else a seeded sample, in proportion by kind
+    "log_completions": True,  # append every graded completion to completions.jsonl (plan step 6.2's audit)
     "data_root": "data/instances",  # holds questions.jsonl and <schema_id>/schema.json and the database copies
     "dtype": "bfloat16",  # the base model's weights; TRL's own default is float32
     # GRPO (plan "Decisions already made", Loss settings)
@@ -185,7 +187,7 @@ def resolve_config(raw: dict) -> dict:
         _check(cfg, key, isinstance(cfg[key], str) and cfg[key] != "", "a non-empty string")
     _check(cfg, "run_name", re.fullmatch(r"[A-Za-z0-9._-]+", cfg["run_name"]) is not None, "letters, digits, . _ -")
     _check(cfg, "enable_thinking", cfg["enable_thinking"] is False, "false (decision D2: thinking is off)")
-    for key in ("allow_abstain", "use_vllm", "mask_truncated_completions"):
+    for key in ("allow_abstain", "use_vllm", "mask_truncated_completions", "log_completions"):
         _check(cfg, key, isinstance(cfg[key], bool), "true or false")
     for key, low in (
         ("seed", 0),
@@ -552,8 +554,13 @@ def train(cfg: dict, output_dir: Path, resume: str = "auto") -> Path:
     check_tokenization(tokenizer, examples[0]["prompt"])
     dataset = Dataset.from_list(examples)
 
+    completions_path = output_dir / COMPLETIONS_FILE if cfg["log_completions"] else None
     funcs, weights = build_reward_funcs(
-        c=cfg["c"], records={r["question_id"]: r for r in records}, root=data_root, allow_abstain=cfg["allow_abstain"]
+        c=cfg["c"],
+        records={r["question_id"]: r for r in records},
+        root=data_root,
+        allow_abstain=cfg["allow_abstain"],
+        completions_path=completions_path,
     )
 
     init = repo_path(cfg["init_checkpoint"]) if cfg["init_checkpoint"] else None
@@ -576,11 +583,16 @@ def train(cfg: dict, output_dir: Path, resume: str = "auto") -> Path:
         )
 
     metrics_path = output_dir / METRICS_FILE
+    completions_file = output_dir / COMPLETIONS_FILE
     if resume_from is not None:
         dropped = trim_metrics(metrics_path, checkpoint_step(resume_from))
         logger.info("resuming from %s; dropped %d metric rows past it", resume_from, dropped)
-    elif metrics_path.exists():
-        metrics_path.unlink()  # a fresh start in a used folder: the old curve would mislead
+        # The resumed run regenerates the steps after the checkpoint, so their old completions go too.
+        trim_metrics(completions_file, checkpoint_step(resume_from))
+    else:
+        for path in (metrics_path, completions_file):
+            if path.exists():
+                path.unlink()  # a fresh start in a used folder: the old curve and completions would mislead
     recorder = MetricsRecorder(output_dir, cfg["collapse_threshold"], cfg["collapse_window"])
 
     write_run_config(

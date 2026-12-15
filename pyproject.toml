@@ -24,6 +24,13 @@ train = [
     "accelerate==1.15.0",
     "datasets==5.1.0",
 ]
+# The frontier-model comparison (plan step 10.4; eval/frontier/): the 3 companies' official SDKs, pinned exactly.
+# Laptop only: the batch APIs run on their servers, so no GPU image installs this extra.
+frontier = [
+    "anthropic==2.5.0",
+    "google-genai==3.9.0",
+    "openai==3.45.0",
+]
 
 [dependency-groups]
 dev = [

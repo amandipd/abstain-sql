@@ -183,30 +183,32 @@ Week of 14 December 2026. Cost: $0.
 
 Week of 21 December 2026. Cost: at most $0.60 (estimate).
 
-- [ ] **5.1 Get the go-ahead.** This is the first real GPU training spend.
-- [ ] **5.2 Run 20 steps** on the 2B with thinking off, on Modal free credit or a RunPod Secure A100: group size 8, 8 prompts per step, completions capped at 512 tokens, LoRA r=16, vLLM colocate. Checkpoint and resume once along the way. Expect 5–20 minutes.
-- [ ] **5.3 Check every item:**
+- [x] **5.1 Get the go-ahead.** This is the first real GPU training spend. Given in chat on 2026-12-14.
+- [x] **5.2 Run 20 steps** on the 2B with thinking off, on Modal free credit or a RunPod Secure A100: group size 8, 8 prompts per step, completions capped at 512 tokens, LoRA r=16, vLLM colocate. Checkpoint and resume once along the way. Expect 5–20 minutes. Done 2026-12-14 on a Modal A100 80 GB: 2 launches of about 8 minutes each, stopped at step 10 and resumed to 20.
+- [x] **5.3 Check every item:** Done 2026-12-14: all pass (`results/smoke_test.md`); 11 of 20 merged answers differ from the base's, and peak memory was 28.5 GB on the A100, which includes vLLM's 24 GB reservation, so the 4090 question stays open.
   - vLLM starts and generates for Qwen3.5-2B, in text-only mode if needed. This is the architecture-risk check.
   - Rewards vary within groups. A constant reward means zero learning signal under GRPO.
   - Reward, length, and abstention curves all log, with the all-decline group share.
   - Checkpoint save and resume both work.
   - The merged smoke-test checkpoint's answers on 20 dev questions differ from the base model's, which proves evaluation sees the adapter (step 4.0).
   - Peak GPU memory, which decides whether the $0.34/hr RTX 4090 (24 GB) can run the rounds.
-- [ ] **5.4 Replace the estimate with a measurement.** Record real seconds per step, which replaces the planning assumption of 800–2,000 tokens/sec end to end, and recompute the cost of round 0 and the rounds in `results/spend.md`. Run 5 steps each on the 0.8B and 4B as well, so their cost is measured rather than scaled by size. Settle decision D9 with the measured cost.
-- [ ] **5.5 Pass gate G2.** Qwen3.5-2B stays the main model only if 5.3 passes cleanly; otherwise switch to SmolLM3-3B the same day and rerun the smoke test (decision D5). Proceed to full runs only if the measured cost of the 2B's round 0 (4 runs) and 3 more rounds (9 runs) fits in about 2/3 of what remains of the core budget and the Modal credit. If the A100 measures over 25 seconds per step, cut completions to 256 tokens or move seed runs to the 4090.
+- [x] **5.4 Replace the estimate with a measurement.** Done 2026-12-14: about 20, 25 and 48 seconds a step for the 0.8B, 2B and 4B, so about $3.87 a 300-step 2B run at RunPod's rate and $6.29 at Modal's, against the planned $2.45. D9 waits on the budget decision in 5.5. Record real seconds per step, which replaces the planning assumption of 800–2,000 tokens/sec end to end, and recompute the cost of round 0 and the rounds in `results/spend.md`. Run 5 steps each on the 0.8B and 4B as well, so their cost is measured rather than scaled by size. Settle decision D9 with the measured cost.
+- [ ] **5.5 Pass gate G2.** 2026-12-14: the technical half passes, so the 2B stays; the budget half needs a decision, since the 2B's 13 runs come to about $50 at RunPod's rate and $82 at Modal's. Qwen3.5-2B stays the main model only if 5.3 passes cleanly; otherwise switch to SmolLM3-3B the same day and rerun the smoke test (decision D5). Proceed to full runs only if the measured cost of the 2B's round 0 (4 runs) and 3 more rounds (9 runs) fits in about 2/3 of what remains of the core budget and the Modal credit. If the A100 measures over 25 seconds per step, cut completions to 256 tokens or move seed runs to the 4090.
 
 ## Phase 6: The difficulty filter, the first 2 runs, and the hacking audit
 
 Week of 21 December 2026. Cost: about $6 (estimate).
 
-- [ ] **6.0 Filter round 0 by difficulty.** Sample 8 answers per training question from the untrained 2B, thinking off, at the training temperature, and judge them on copies 1 to 5. Keep the answerable questions it gets right on 1 to 7 of the 8 samples, as DAPO (a GRPO recipe that drops questions with no learning signal) and SQL-Trail do; keep every question to decline. Record how many survive by shape and decline kind in `results/rounds/round_0.md`. A 300-step run draws about 2,400 questions, so if fewer survive, the run repeats some, and the record says how often. Inference only, under $1 of credit (estimate), with a go-ahead. Added 2026-12-13.
-- [ ] **6.1 Run 2 jobs of 300 steps each** on the 2B, on the round-0 data: the accuracy-only baseline (on the kept answerable questions) and one abstention run at the middle penalty, c = 1. Each costs about $2.45 on a Secure A100 at the central estimate; thinking-off answers are short, so the real cost is likely lower, and step 5.4 replaces the estimate.
+- [ ] **6.0 Filter round 0 by difficulty.** Sample 8 answers per training question from the untrained 2B, thinking off, at the training temperature, and judge them on copies 1 to 5. Keep the answerable questions it gets right on 1 to 7 of the 8 samples, as DAPO (a GRPO recipe that drops questions with no learning signal) and SQL-Trail do; keep every question to decline. Record how many survive by shape and decline kind in `results/rounds/round_0.md`. A 300-step run draws about 2,400 questions, so if fewer survive, the run repeats some, and the record says how often. Inference only, under $1 of credit (estimate), with a go-ahead. Added 2026-12-13. Built 2026-12-15, not yet run: `train/difficulty_filter.py` grades a samples file from `eval/generate.py` (the train split is 4,480 questions, so 35,840 answers) on copies 1 to 5 and writes `data/rounds/round_0/train.jsonl` and this record; its docstring gives the generation command. 35,840 answers is about 16 times step 3.3's full dev pass, so the estimate is closer to $1–2 of L4 time than under $1.
+- [ ] **6.1 Run 2 jobs of 300 steps each** on the 2B, on the round-0 data: the accuracy-only baseline (on the kept answerable questions) and one abstention run at the middle penalty, c = 1. Each costs about $2.45 on a Secure A100 at the central estimate; thinking-off answers are short, so the real cost is likely lower, and step 5.4 replaces the estimate. Built 2026-12-15: `train/configs/round0_2b_acc.yaml` (the baseline, identical to `round0_2b_c1.yaml` except that it cannot decline).
 - [ ] **6.2 Audit 100 sampled completions per run by hand,** drawn at steps 100, 200, and 300. Look for:
   - SQL that returns empty or constant results;
   - degenerate queries that pass the oracle anyway (this should be impossible; any found is a checker bug);
   - abstaining on easy answerable questions;
   - answers that hit the length cap;
   - abstain reasons that do not match the question's actual problem.
+
+  Built 2026-12-15: every training run now writes `completions.jsonl`, one line per graded completion (step, question, outcome, reward, text), which comes back with the run; `train/audit_sample.py` draws the 100, stratified so every outcome at a step appears, and writes a review sheet with automatic flags.
 - [ ] **6.3 Read the curves.** Reward should rise, abstention on answerable questions should stay low, and abstention on questions to decline should climb. Unsloth's guidance says to expect no reward movement before about 300 steps, so a flat curve at step 150 is not yet a failure. If reward is still flat at step 300, extend the c = 1 run to 500 steps (about $4.08 per run) before round 0's other runs, and make 500 the length of every round (decision D6).
 - [ ] **6.4 Pass gate G3.** Pass only if the audit finds no exploit and abstention behaves as described. Any exploit means fixing the checker or data, rerunning both jobs, and holding the rounds.
 
