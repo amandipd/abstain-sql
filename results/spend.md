@@ -2,7 +2,7 @@
 
 Every dollar this project spends goes here, the day it is spent. The core budget is $30–50 of cash, covering cloud GPU time on Modal or RunPod and the API calls to frontier models. The estimates below include training 3 model sizes, extra seeds, and 3 frontier baselines. Nothing above $1 gets spent before the smoke test passes (gate G2), and every cloud session and API batch gets an explicit go-ahead before it starts.
 
-**Spent so far: about $4.10 of Modal credit (estimate; $0 cash), against a $30–50 core cash budget.**
+**Spent so far: about $7.85 of Modal credit (estimate; $0 cash), against a $30–50 core cash budget.**
 
 ## Sessions
 
@@ -19,7 +19,8 @@ One line per cloud session or API batch. Dollars are the list price, even when M
 | 2026-12-14 | Modal, L4 | about 21 | about 0.34 (credit, upper bound) | Step 3.3 part 2 rerun on the rebuilt questions: 0.8B, 2B, 4B on the full dev split. Results in results/before_scores.md. |
 | 2026-12-14 | Modal, L4 | about 16 | about 0.25 (credit, upper bound) | Step 4.7 dry run: Qwen3.5-0.8B, 1 training step, then a resumed launch to step 2; then the dry-run adapter merged and scored on 20 dev questions (one launch failed in seconds on a path that Git Bash rewrote, about $0.004). |
 | 2026-12-14 | Modal, A100 80 GB (training) and L4 (scoring) | about 39 | about 1.58 (credit, upper bound) | Phase 5 smoke test: Qwen3.5-2B, 20 GRPO steps at c = 1 in 2 launches (stopped at 10, resumed), about $0.79; 5-step timing runs on the 0.8B ($0.28) and 4B ($0.36); the base 2B and the merged smoke adapter each answered 20 dev questions ($0.15). Go-ahead given in chat. Results in results/smoke_test.md. |
-| 2026-12-15 | Modal, L4 (4 containers side by side) | about 100 (estimate) | about 1.60 (credit, estimate) | Step 6.0 difficulty filter: the untrained Qwen3.5-2B answers each of the 4,480 train questions 8 times (35,840 answers, thinking off, temperature 1.0, 512-token cap), split into 4 equal parts run at once. Go-ahead given in chat. |
+| 2026-12-15 | Modal, L4 (4 containers side by side, launched twice) | about 75 | about 1.20 (credit, upper bound) | Step 6.0 difficulty filter: the untrained Qwen3.5-2B answered each of the 4,480 train questions 8 times (35,840 answers, thinking off, temperature 1.0, 512-token cap), split into 4 parts run at once, about 13.5 minutes and $0.87 for the 4. The first launch, about $0.30, died after about 5 minutes when the laptop lost its connection; the relaunch used `modal run --detach`. Go-ahead given in chat. Results in results/rounds/round_0.md. |
+| 2026-12-15 | Modal, L4 (8 containers side by side) | about 140 | about 2.53 (credit, upper bound) | Step 6.0 difficulty filters for the 0.8B and 4B: each untrained model answered each of the 4,480 train questions 8 times (thinking off, temperature 1.0, 512-token cap), 4 parts per model run at once with `modal run --detach`; about 12 minutes and $0.77 for the 0.8B's 4 parts, about 27 minutes and $1.75 for the 4B's. Go-ahead given in chat. Results in results/rounds/round_0_0.8b.md and round_0_4b.md. |
 
 ## Cost estimates
 
