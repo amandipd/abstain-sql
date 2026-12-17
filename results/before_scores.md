@@ -78,3 +78,16 @@ About $0.62 of Modal credit at list price for the 7 runs (upper bounds from wall
 ## Files
 
 Raw answers, graded rows, and per-run summaries are in `runs/zero_shot/*__dev200-n200__think-off.*` and `runs/zero_shot/*__dev-n2240__think-off.*` (not in git). `runs/zero_shot/report_dev200.md` and `runs/zero_shot/report_dev2240.md` have the full breakdown by kind, shape, and difficulty. The 13 December runs on the old questions are in `runs/zero_shot/old_wording/`.
+
+## Re-graded under the 2026-12-17 column rule
+
+On 17 December I changed rule 3 of the result comparison: an extra column now passes when it holds a value the gold query itself ranks, groups or filters groups by (`results/decisions.md`, `results/rounds/round_0_failures.md`). I re-graded every run above; the tables above keep the strict numbers. Reliability at c = 1 under the new rule:
+
+| Model size | 200 subset, strict | 200 subset, new rule | Full split, strict | Full split, new rule |
+|---|---|---|---|---|
+| 0.8B | −56 | −55.0 | −50 | −48.7 |
+| 2B | −37 | −35.0 | −22 | −19.2 |
+| 4B | 61 | 66.0 | 60 | 64.4 |
+| 9B | 84 | 89.0 | not run | not run |
+
+Declining everything still scores 30 on the subset and 28.6 on the full split.

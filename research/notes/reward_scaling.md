@@ -53,6 +53,16 @@ I trained the 2B at c = 0.5, 1 and 4, all without scaling, for 300 steps each, a
 
 Reliability is out of 100; declining every question scores 28.6 at every c. The 3 models behave almost alike. The c = 4 model declines more answerable questions (24% against 16% for c = 0.5), so the sign channel did something, but not enough to beat declining everything at c = 4.
 
+Under the column rule I adopted on 17 December (an extra column passes when the gold query ranks, groups or filters groups by it), the same 3 models score:
+
+| Trained at | Scored at c = 0.5 | Scored at c = 1 | Scored at c = 4 |
+|---|---|---|---|
+| c = 0.5 | 60.4 | 50.7 | −7.9 |
+| c = 1 | 60.9 | 51.8 | −2.7 |
+| c = 4 | 58.0 | 49.4 | −2.6 |
+
+Every model gains about 10 points and the finding holds: the 3 penalties produce nearly the same model.
+
 The penalties already act nearly alike without scaling, so the outcome that scaling is predicted to cause is already here. Possible reasons, none tested yet:
 
 - **The optimizer evens out step sizes.** Adam rescales each update by a running average of recent gradient sizes, which undoes much of the size channel.

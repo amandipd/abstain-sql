@@ -77,3 +77,7 @@ Training took 132.6 minutes at $1.09 an hour, about $2.41. Scoring took 5.9 minu
 - Scores at every penalty: `results/scoreboard/scores.csv`.
 
 Before training, the 2B wrote SQL for nearly every question it should have declined. Now it declines most of them. Round 1 has to stop it declining the ones it can answer.
+
+## Re-graded under the 2026-12-17 column rule
+
+The numbers above use the strict column rule this run trained and was scored under. 140 of its 259 wrong answers were the gold answer plus extra columns, mostly the count it ranked by, and on 17 December I changed rule 3 so an extra column passes when the gold query itself ranks, groups or filters groups by that value (`results/rounds/round_0_failures.md`). Under the new rule this model gets 1,091 answerable questions right instead of 983, and its reliability at c = 1 is 51.8 instead of 42.1; the untrained 2B moves from −22.4 to −19.2 and the accuracy-only baseline from −5.0 to −2.1. Declining everything still scores 28.6.

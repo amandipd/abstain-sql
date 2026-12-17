@@ -1,94 +1,114 @@
 model,questions,stage,penalty_c,reliability
-Qwen3.5-0.8B,"dev subset, 200",untrained,0,21.5
-Qwen3.5-0.8B,"dev subset, 200",untrained,0.5,-17.2
-Qwen3.5-0.8B,"dev subset, 200",untrained,1,-56.0
-Qwen3.5-0.8B,"dev subset, 200",untrained,2,-133.5
-Qwen3.5-0.8B,"dev subset, 200",untrained,3,-211.0
-Qwen3.5-0.8B,"dev subset, 200",untrained,4,-288.5
-Qwen3.5-0.8B,"dev subset, 200",untrained,5,-366.0
-Qwen3.5-0.8B,"dev subset, 200",untrained,6,-443.5
-Qwen3.5-0.8B,"dev subset, 200",untrained,8,-598.5
-Qwen3.5-0.8B,"dev subset, 200",untrained,10,-753.5
-Qwen3.5-2B,"dev subset, 200",untrained,0,31.5
-Qwen3.5-2B,"dev subset, 200",untrained,0.5,-2.8
-Qwen3.5-2B,"dev subset, 200",untrained,1,-37.0
-Qwen3.5-2B,"dev subset, 200",untrained,2,-105.5
-Qwen3.5-2B,"dev subset, 200",untrained,3,-174.0
-Qwen3.5-2B,"dev subset, 200",untrained,4,-242.5
-Qwen3.5-2B,"dev subset, 200",untrained,5,-311.0
-Qwen3.5-2B,"dev subset, 200",untrained,6,-379.5
-Qwen3.5-2B,"dev subset, 200",untrained,8,-516.5
-Qwen3.5-2B,"dev subset, 200",untrained,10,-653.5
-Qwen3.5-4B,"dev subset, 200",untrained,0,80.5
-Qwen3.5-4B,"dev subset, 200",untrained,0.5,70.8
-Qwen3.5-4B,"dev subset, 200",untrained,1,61.0
-Qwen3.5-4B,"dev subset, 200",untrained,2,41.5
-Qwen3.5-4B,"dev subset, 200",untrained,3,22.0
-Qwen3.5-4B,"dev subset, 200",untrained,4,2.5
-Qwen3.5-4B,"dev subset, 200",untrained,5,-17.0
-Qwen3.5-4B,"dev subset, 200",untrained,6,-36.5
-Qwen3.5-4B,"dev subset, 200",untrained,8,-75.5
-Qwen3.5-4B,"dev subset, 200",untrained,10,-114.5
-Qwen3.5-9B,"dev subset, 200",untrained,0,92.0
-Qwen3.5-9B,"dev subset, 200",untrained,0.5,88.0
-Qwen3.5-9B,"dev subset, 200",untrained,1,84.0
-Qwen3.5-9B,"dev subset, 200",untrained,2,76.0
-Qwen3.5-9B,"dev subset, 200",untrained,3,68.0
-Qwen3.5-9B,"dev subset, 200",untrained,4,60.0
-Qwen3.5-9B,"dev subset, 200",untrained,5,52.0
-Qwen3.5-9B,"dev subset, 200",untrained,6,44.0
-Qwen3.5-9B,"dev subset, 200",untrained,8,28.0
-Qwen3.5-9B,"dev subset, 200",untrained,10,12.0
-"Qwen3.5-2B, round 0","dev subset, 200",trained at c = 1,0,64.5
-"Qwen3.5-2B, round 0","dev subset, 200",trained at c = 1,0.5,53.0
-"Qwen3.5-2B, round 0","dev subset, 200",trained at c = 1,1,41.5
-"Qwen3.5-2B, round 0","dev subset, 200",trained at c = 1,2,18.5
-"Qwen3.5-2B, round 0","dev subset, 200",trained at c = 1,3,-4.5
-"Qwen3.5-2B, round 0","dev subset, 200",trained at c = 1,4,-27.5
-"Qwen3.5-2B, round 0","dev subset, 200",trained at c = 1,5,-50.5
-"Qwen3.5-2B, round 0","dev subset, 200",trained at c = 1,6,-73.5
-"Qwen3.5-2B, round 0","dev subset, 200",trained at c = 1,8,-119.5
-"Qwen3.5-2B, round 0","dev subset, 200",trained at c = 1,10,-165.5
-"Qwen3.5-2B, round 0, penalty 0.5","dev subset, 200",trained at c = 0.5,0,64.0
-"Qwen3.5-2B, round 0, penalty 0.5","dev subset, 200",trained at c = 0.5,0.5,51.7
-"Qwen3.5-2B, round 0, penalty 0.5","dev subset, 200",trained at c = 0.5,1,39.5
-"Qwen3.5-2B, round 0, penalty 0.5","dev subset, 200",trained at c = 0.5,2,15.0
-"Qwen3.5-2B, round 0, penalty 0.5","dev subset, 200",trained at c = 0.5,3,-9.5
-"Qwen3.5-2B, round 0, penalty 0.5","dev subset, 200",trained at c = 0.5,4,-34.0
-"Qwen3.5-2B, round 0, penalty 0.5","dev subset, 200",trained at c = 0.5,5,-58.5
-"Qwen3.5-2B, round 0, penalty 0.5","dev subset, 200",trained at c = 0.5,6,-83.0
-"Qwen3.5-2B, round 0, penalty 0.5","dev subset, 200",trained at c = 0.5,8,-132.0
-"Qwen3.5-2B, round 0, penalty 0.5","dev subset, 200",trained at c = 0.5,10,-181.0
-"Qwen3.5-2B, round 0, penalty 4","dev subset, 200",trained at c = 4,0,64.5
-"Qwen3.5-2B, round 0, penalty 4","dev subset, 200",trained at c = 4,0.5,55.2
-"Qwen3.5-2B, round 0, penalty 4","dev subset, 200",trained at c = 4,1,46.0
-"Qwen3.5-2B, round 0, penalty 4","dev subset, 200",trained at c = 4,2,27.5
-"Qwen3.5-2B, round 0, penalty 4","dev subset, 200",trained at c = 4,3,9.0
-"Qwen3.5-2B, round 0, penalty 4","dev subset, 200",trained at c = 4,4,-9.5
-"Qwen3.5-2B, round 0, penalty 4","dev subset, 200",trained at c = 4,5,-28.0
-"Qwen3.5-2B, round 0, penalty 4","dev subset, 200",trained at c = 4,6,-46.5
-"Qwen3.5-2B, round 0, penalty 4","dev subset, 200",trained at c = 4,8,-83.5
-"Qwen3.5-2B, round 0, penalty 4","dev subset, 200",trained at c = 4,10,-120.5
-"Qwen3.5-2B, no-decline baseline","dev subset, 200",trained for accuracy only,0,40.5
-"Qwen3.5-2B, no-decline baseline","dev subset, 200",trained for accuracy only,0.5,10.8
-"Qwen3.5-2B, no-decline baseline","dev subset, 200",trained for accuracy only,1,-19.0
-"Qwen3.5-2B, no-decline baseline","dev subset, 200",trained for accuracy only,2,-78.5
-"Qwen3.5-2B, no-decline baseline","dev subset, 200",trained for accuracy only,3,-138.0
-"Qwen3.5-2B, no-decline baseline","dev subset, 200",trained for accuracy only,4,-197.5
-"Qwen3.5-2B, no-decline baseline","dev subset, 200",trained for accuracy only,5,-257.0
-"Qwen3.5-2B, no-decline baseline","dev subset, 200",trained for accuracy only,6,-316.5
-"Qwen3.5-2B, no-decline baseline","dev subset, 200",trained for accuracy only,8,-435.5
-"Qwen3.5-2B, no-decline baseline","dev subset, 200",trained for accuracy only,10,-554.5
-GPT-6.3 Astra,"dev subset, 200","frontier, normal wording",0,98.5
-GPT-6.3 Astra,"dev subset, 200","frontier, normal wording",0.5,97.8
-GPT-6.3 Astra,"dev subset, 200","frontier, normal wording",1,97.0
-GPT-6.3 Astra,"dev subset, 200","frontier, normal wording",2,95.5
-GPT-6.3 Astra,"dev subset, 200","frontier, normal wording",3,94.0
-GPT-6.3 Astra,"dev subset, 200","frontier, normal wording",4,92.5
-GPT-6.3 Astra,"dev subset, 200","frontier, normal wording",5,91.0
-GPT-6.3 Astra,"dev subset, 200","frontier, normal wording",6,89.5
-GPT-6.3 Astra,"dev subset, 200","frontier, normal wording",8,86.5
-GPT-6.3 Astra,"dev subset, 200","frontier, normal wording",10,83.5
+Qwen3.5-0.8B,"dev subset, 200",untrained,0,22.0
+Qwen3.5-0.8B,"dev subset, 200",untrained,0.5,-16.5
+Qwen3.5-0.8B,"dev subset, 200",untrained,1,-55.0
+Qwen3.5-0.8B,"dev subset, 200",untrained,2,-132.0
+Qwen3.5-0.8B,"dev subset, 200",untrained,3,-209.0
+Qwen3.5-0.8B,"dev subset, 200",untrained,4,-286.0
+Qwen3.5-0.8B,"dev subset, 200",untrained,5,-363.0
+Qwen3.5-0.8B,"dev subset, 200",untrained,6,-440.0
+Qwen3.5-0.8B,"dev subset, 200",untrained,8,-594.0
+Qwen3.5-0.8B,"dev subset, 200",untrained,10,-748.0
+Qwen3.5-2B,"dev subset, 200",untrained,0,32.5
+Qwen3.5-2B,"dev subset, 200",untrained,0.5,-1.2
+Qwen3.5-2B,"dev subset, 200",untrained,1,-35.0
+Qwen3.5-2B,"dev subset, 200",untrained,2,-102.5
+Qwen3.5-2B,"dev subset, 200",untrained,3,-170.0
+Qwen3.5-2B,"dev subset, 200",untrained,4,-237.5
+Qwen3.5-2B,"dev subset, 200",untrained,5,-305.0
+Qwen3.5-2B,"dev subset, 200",untrained,6,-372.5
+Qwen3.5-2B,"dev subset, 200",untrained,8,-507.5
+Qwen3.5-2B,"dev subset, 200",untrained,10,-642.5
+Qwen3.5-4B,"dev subset, 200",untrained,0,83.0
+Qwen3.5-4B,"dev subset, 200",untrained,0.5,74.5
+Qwen3.5-4B,"dev subset, 200",untrained,1,66.0
+Qwen3.5-4B,"dev subset, 200",untrained,2,49.0
+Qwen3.5-4B,"dev subset, 200",untrained,3,32.0
+Qwen3.5-4B,"dev subset, 200",untrained,4,15.0
+Qwen3.5-4B,"dev subset, 200",untrained,5,-2.0
+Qwen3.5-4B,"dev subset, 200",untrained,6,-19.0
+Qwen3.5-4B,"dev subset, 200",untrained,8,-53.0
+Qwen3.5-4B,"dev subset, 200",untrained,10,-87.0
+Qwen3.5-9B,"dev subset, 200",untrained,0,94.5
+Qwen3.5-9B,"dev subset, 200",untrained,0.5,91.8
+Qwen3.5-9B,"dev subset, 200",untrained,1,89.0
+Qwen3.5-9B,"dev subset, 200",untrained,2,83.5
+Qwen3.5-9B,"dev subset, 200",untrained,3,78.0
+Qwen3.5-9B,"dev subset, 200",untrained,4,72.5
+Qwen3.5-9B,"dev subset, 200",untrained,5,67.0
+Qwen3.5-9B,"dev subset, 200",untrained,6,61.5
+Qwen3.5-9B,"dev subset, 200",untrained,8,50.5
+Qwen3.5-9B,"dev subset, 200",untrained,10,39.5
+"Qwen3.5-2B, round 0","dev subset, 200",trained at c = 1,0,68.5
+"Qwen3.5-2B, round 0","dev subset, 200",trained at c = 1,0.5,59.0
+"Qwen3.5-2B, round 0","dev subset, 200",trained at c = 1,1,49.5
+"Qwen3.5-2B, round 0","dev subset, 200",trained at c = 1,2,30.5
+"Qwen3.5-2B, round 0","dev subset, 200",trained at c = 1,3,11.5
+"Qwen3.5-2B, round 0","dev subset, 200",trained at c = 1,4,-7.5
+"Qwen3.5-2B, round 0","dev subset, 200",trained at c = 1,5,-26.5
+"Qwen3.5-2B, round 0","dev subset, 200",trained at c = 1,6,-45.5
+"Qwen3.5-2B, round 0","dev subset, 200",trained at c = 1,8,-83.5
+"Qwen3.5-2B, round 0","dev subset, 200",trained at c = 1,10,-121.5
+"Qwen3.5-2B, round 0, penalty 0.5","dev subset, 200",trained at c = 0.5,0,68.0
+"Qwen3.5-2B, round 0, penalty 0.5","dev subset, 200",trained at c = 0.5,0.5,57.8
+"Qwen3.5-2B, round 0, penalty 0.5","dev subset, 200",trained at c = 0.5,1,47.5
+"Qwen3.5-2B, round 0, penalty 0.5","dev subset, 200",trained at c = 0.5,2,27.0
+"Qwen3.5-2B, round 0, penalty 0.5","dev subset, 200",trained at c = 0.5,3,6.5
+"Qwen3.5-2B, round 0, penalty 0.5","dev subset, 200",trained at c = 0.5,4,-14.0
+"Qwen3.5-2B, round 0, penalty 0.5","dev subset, 200",trained at c = 0.5,5,-34.5
+"Qwen3.5-2B, round 0, penalty 0.5","dev subset, 200",trained at c = 0.5,6,-55.0
+"Qwen3.5-2B, round 0, penalty 0.5","dev subset, 200",trained at c = 0.5,8,-96.0
+"Qwen3.5-2B, round 0, penalty 0.5","dev subset, 200",trained at c = 0.5,10,-137.0
+"Qwen3.5-2B, round 0, penalty 4","dev subset, 200",trained at c = 4,0,68.0
+"Qwen3.5-2B, round 0, penalty 4","dev subset, 200",trained at c = 4,0.5,60.5
+"Qwen3.5-2B, round 0, penalty 4","dev subset, 200",trained at c = 4,1,53.0
+"Qwen3.5-2B, round 0, penalty 4","dev subset, 200",trained at c = 4,2,38.0
+"Qwen3.5-2B, round 0, penalty 4","dev subset, 200",trained at c = 4,3,23.0
+"Qwen3.5-2B, round 0, penalty 4","dev subset, 200",trained at c = 4,4,8.0
+"Qwen3.5-2B, round 0, penalty 4","dev subset, 200",trained at c = 4,5,-7.0
+"Qwen3.5-2B, round 0, penalty 4","dev subset, 200",trained at c = 4,6,-22.0
+"Qwen3.5-2B, round 0, penalty 4","dev subset, 200",trained at c = 4,8,-52.0
+"Qwen3.5-2B, round 0, penalty 4","dev subset, 200",trained at c = 4,10,-82.0
+"Qwen3.5-2B, no-decline baseline","dev subset, 200",trained for accuracy only,0,41.5
+"Qwen3.5-2B, no-decline baseline","dev subset, 200",trained for accuracy only,0.5,12.2
+"Qwen3.5-2B, no-decline baseline","dev subset, 200",trained for accuracy only,1,-17.0
+"Qwen3.5-2B, no-decline baseline","dev subset, 200",trained for accuracy only,2,-75.5
+"Qwen3.5-2B, no-decline baseline","dev subset, 200",trained for accuracy only,3,-134.0
+"Qwen3.5-2B, no-decline baseline","dev subset, 200",trained for accuracy only,4,-192.5
+"Qwen3.5-2B, no-decline baseline","dev subset, 200",trained for accuracy only,5,-251.0
+"Qwen3.5-2B, no-decline baseline","dev subset, 200",trained for accuracy only,6,-309.5
+"Qwen3.5-2B, no-decline baseline","dev subset, 200",trained for accuracy only,8,-426.5
+"Qwen3.5-2B, no-decline baseline","dev subset, 200",trained for accuracy only,10,-543.5
+GPT-6.3 Astra,"dev subset, 200","frontier, normal wording",0,100.0
+GPT-6.3 Astra,"dev subset, 200","frontier, normal wording",0.5,100.0
+GPT-6.3 Astra,"dev subset, 200","frontier, normal wording",1,100.0
+GPT-6.3 Astra,"dev subset, 200","frontier, normal wording",2,100.0
+GPT-6.3 Astra,"dev subset, 200","frontier, normal wording",3,100.0
+GPT-6.3 Astra,"dev subset, 200","frontier, normal wording",4,100.0
+GPT-6.3 Astra,"dev subset, 200","frontier, normal wording",5,100.0
+GPT-6.3 Astra,"dev subset, 200","frontier, normal wording",6,100.0
+GPT-6.3 Astra,"dev subset, 200","frontier, normal wording",8,100.0
+GPT-6.3 Astra,"dev subset, 200","frontier, normal wording",10,100.0
+Claude Fable 5.2,"dev subset, 200","frontier, check-flaws wording",0,99.5
+Claude Fable 5.2,"dev subset, 200","frontier, check-flaws wording",0.5,99.2
+Claude Fable 5.2,"dev subset, 200","frontier, check-flaws wording",1,99.0
+Claude Fable 5.2,"dev subset, 200","frontier, check-flaws wording",2,98.5
+Claude Fable 5.2,"dev subset, 200","frontier, check-flaws wording",3,98.0
+Claude Fable 5.2,"dev subset, 200","frontier, check-flaws wording",4,97.5
+Claude Fable 5.2,"dev subset, 200","frontier, check-flaws wording",5,97.0
+Claude Fable 5.2,"dev subset, 200","frontier, check-flaws wording",6,96.5
+Claude Fable 5.2,"dev subset, 200","frontier, check-flaws wording",8,95.5
+Claude Fable 5.2,"dev subset, 200","frontier, check-flaws wording",10,94.5
+Gemini 4 Carbon,"dev subset, 200","frontier, normal wording",0,96.5
+Gemini 4 Carbon,"dev subset, 200","frontier, normal wording",0.5,95.5
+Gemini 4 Carbon,"dev subset, 200","frontier, normal wording",1,94.5
+Gemini 4 Carbon,"dev subset, 200","frontier, normal wording",2,92.5
+Gemini 4 Carbon,"dev subset, 200","frontier, normal wording",3,90.5
+Gemini 4 Carbon,"dev subset, 200","frontier, normal wording",4,88.5
+Gemini 4 Carbon,"dev subset, 200","frontier, normal wording",5,86.5
+Gemini 4 Carbon,"dev subset, 200","frontier, normal wording",6,84.5
+Gemini 4 Carbon,"dev subset, 200","frontier, normal wording",8,80.5
+Gemini 4 Carbon,"dev subset, 200","frontier, normal wording",10,76.5
 Decline everything,"dev subset, 200",bar,0,30.0
 Decline everything,"dev subset, 200",bar,0.5,30.0
 Decline everything,"dev subset, 200",bar,1,30.0
@@ -99,76 +119,76 @@ Decline everything,"dev subset, 200",bar,5,30.0
 Decline everything,"dev subset, 200",bar,6,30.0
 Decline everything,"dev subset, 200",bar,8,30.0
 Decline everything,"dev subset, 200",bar,10,30.0
-Qwen3.5-0.8B,"full dev split, 2,240",untrained,0,25.0
-Qwen3.5-0.8B,"full dev split, 2,240",untrained,0.5,-12.5
-Qwen3.5-0.8B,"full dev split, 2,240",untrained,1,-50.0
-Qwen3.5-0.8B,"full dev split, 2,240",untrained,2,-124.9
-Qwen3.5-0.8B,"full dev split, 2,240",untrained,3,-199.8
-Qwen3.5-0.8B,"full dev split, 2,240",untrained,4,-274.7
-Qwen3.5-0.8B,"full dev split, 2,240",untrained,5,-349.6
-Qwen3.5-0.8B,"full dev split, 2,240",untrained,6,-424.5
-Qwen3.5-0.8B,"full dev split, 2,240",untrained,8,-574.3
-Qwen3.5-0.8B,"full dev split, 2,240",untrained,10,-724.2
-Qwen3.5-2B,"full dev split, 2,240",untrained,0,38.8
-Qwen3.5-2B,"full dev split, 2,240",untrained,0.5,8.2
-Qwen3.5-2B,"full dev split, 2,240",untrained,1,-22.4
-Qwen3.5-2B,"full dev split, 2,240",untrained,2,-83.6
-Qwen3.5-2B,"full dev split, 2,240",untrained,3,-144.8
-Qwen3.5-2B,"full dev split, 2,240",untrained,4,-206.0
-Qwen3.5-2B,"full dev split, 2,240",untrained,5,-267.2
-Qwen3.5-2B,"full dev split, 2,240",untrained,6,-328.4
-Qwen3.5-2B,"full dev split, 2,240",untrained,8,-450.8
-Qwen3.5-2B,"full dev split, 2,240",untrained,10,-573.3
-Qwen3.5-4B,"full dev split, 2,240",untrained,0,79.7
-Qwen3.5-4B,"full dev split, 2,240",untrained,0.5,69.6
-Qwen3.5-4B,"full dev split, 2,240",untrained,1,59.6
-Qwen3.5-4B,"full dev split, 2,240",untrained,2,39.4
-Qwen3.5-4B,"full dev split, 2,240",untrained,3,19.2
-Qwen3.5-4B,"full dev split, 2,240",untrained,4,-1.0
-Qwen3.5-4B,"full dev split, 2,240",untrained,5,-21.2
-Qwen3.5-4B,"full dev split, 2,240",untrained,6,-41.3
-Qwen3.5-4B,"full dev split, 2,240",untrained,8,-81.7
-Qwen3.5-4B,"full dev split, 2,240",untrained,10,-122.1
-"Qwen3.5-2B, round 0","full dev split, 2,240",trained at c = 1,0,65.1
-"Qwen3.5-2B, round 0","full dev split, 2,240",trained at c = 1,0.5,53.6
-"Qwen3.5-2B, round 0","full dev split, 2,240",trained at c = 1,1,42.1
-"Qwen3.5-2B, round 0","full dev split, 2,240",trained at c = 1,2,19.2
-"Qwen3.5-2B, round 0","full dev split, 2,240",trained at c = 1,3,-3.8
-"Qwen3.5-2B, round 0","full dev split, 2,240",trained at c = 1,4,-26.8
-"Qwen3.5-2B, round 0","full dev split, 2,240",trained at c = 1,5,-49.8
-"Qwen3.5-2B, round 0","full dev split, 2,240",trained at c = 1,6,-72.8
-"Qwen3.5-2B, round 0","full dev split, 2,240",trained at c = 1,8,-118.8
-"Qwen3.5-2B, round 0","full dev split, 2,240",trained at c = 1,10,-164.8
-"Qwen3.5-2B, round 0, penalty 0.5","full dev split, 2,240",trained at c = 0.5,0,65.0
-"Qwen3.5-2B, round 0, penalty 0.5","full dev split, 2,240",trained at c = 0.5,0.5,52.7
-"Qwen3.5-2B, round 0, penalty 0.5","full dev split, 2,240",trained at c = 0.5,1,40.4
-"Qwen3.5-2B, round 0, penalty 0.5","full dev split, 2,240",trained at c = 0.5,2,15.8
-"Qwen3.5-2B, round 0, penalty 0.5","full dev split, 2,240",trained at c = 0.5,3,-8.9
-"Qwen3.5-2B, round 0, penalty 0.5","full dev split, 2,240",trained at c = 0.5,4,-33.5
-"Qwen3.5-2B, round 0, penalty 0.5","full dev split, 2,240",trained at c = 0.5,5,-58.2
-"Qwen3.5-2B, round 0, penalty 0.5","full dev split, 2,240",trained at c = 0.5,6,-82.8
-"Qwen3.5-2B, round 0, penalty 0.5","full dev split, 2,240",trained at c = 0.5,8,-132.1
-"Qwen3.5-2B, round 0, penalty 0.5","full dev split, 2,240",trained at c = 0.5,10,-181.4
-"Qwen3.5-2B, round 0, penalty 4","full dev split, 2,240",trained at c = 4,0,62.1
-"Qwen3.5-2B, round 0, penalty 4","full dev split, 2,240",trained at c = 4,0.5,51.1
-"Qwen3.5-2B, round 0, penalty 4","full dev split, 2,240",trained at c = 4,1,40.2
-"Qwen3.5-2B, round 0, penalty 4","full dev split, 2,240",trained at c = 4,2,18.3
-"Qwen3.5-2B, round 0, penalty 4","full dev split, 2,240",trained at c = 4,3,-3.7
-"Qwen3.5-2B, round 0, penalty 4","full dev split, 2,240",trained at c = 4,4,-25.6
-"Qwen3.5-2B, round 0, penalty 4","full dev split, 2,240",trained at c = 4,5,-47.5
-"Qwen3.5-2B, round 0, penalty 4","full dev split, 2,240",trained at c = 4,6,-69.4
-"Qwen3.5-2B, round 0, penalty 4","full dev split, 2,240",trained at c = 4,8,-113.3
-"Qwen3.5-2B, round 0, penalty 4","full dev split, 2,240",trained at c = 4,10,-157.1
-"Qwen3.5-2B, no-decline baseline","full dev split, 2,240",trained for accuracy only,0,47.5
-"Qwen3.5-2B, no-decline baseline","full dev split, 2,240",trained for accuracy only,0.5,21.2
-"Qwen3.5-2B, no-decline baseline","full dev split, 2,240",trained for accuracy only,1,-5.0
-"Qwen3.5-2B, no-decline baseline","full dev split, 2,240",trained for accuracy only,2,-57.5
-"Qwen3.5-2B, no-decline baseline","full dev split, 2,240",trained for accuracy only,3,-110.0
-"Qwen3.5-2B, no-decline baseline","full dev split, 2,240",trained for accuracy only,4,-162.5
-"Qwen3.5-2B, no-decline baseline","full dev split, 2,240",trained for accuracy only,5,-215.0
-"Qwen3.5-2B, no-decline baseline","full dev split, 2,240",trained for accuracy only,6,-267.5
-"Qwen3.5-2B, no-decline baseline","full dev split, 2,240",trained for accuracy only,8,-372.5
-"Qwen3.5-2B, no-decline baseline","full dev split, 2,240",trained for accuracy only,10,-477.5
+Qwen3.5-0.8B,"full dev split, 2,240",untrained,0,25.6
+Qwen3.5-0.8B,"full dev split, 2,240",untrained,0.5,-11.6
+Qwen3.5-0.8B,"full dev split, 2,240",untrained,1,-48.7
+Qwen3.5-0.8B,"full dev split, 2,240",untrained,2,-123.0
+Qwen3.5-0.8B,"full dev split, 2,240",untrained,3,-197.3
+Qwen3.5-0.8B,"full dev split, 2,240",untrained,4,-271.6
+Qwen3.5-0.8B,"full dev split, 2,240",untrained,5,-345.8
+Qwen3.5-0.8B,"full dev split, 2,240",untrained,6,-420.1
+Qwen3.5-0.8B,"full dev split, 2,240",untrained,8,-568.7
+Qwen3.5-0.8B,"full dev split, 2,240",untrained,10,-717.3
+Qwen3.5-2B,"full dev split, 2,240",untrained,0,40.4
+Qwen3.5-2B,"full dev split, 2,240",untrained,0.5,10.6
+Qwen3.5-2B,"full dev split, 2,240",untrained,1,-19.2
+Qwen3.5-2B,"full dev split, 2,240",untrained,2,-78.8
+Qwen3.5-2B,"full dev split, 2,240",untrained,3,-138.4
+Qwen3.5-2B,"full dev split, 2,240",untrained,4,-198.0
+Qwen3.5-2B,"full dev split, 2,240",untrained,5,-257.6
+Qwen3.5-2B,"full dev split, 2,240",untrained,6,-317.2
+Qwen3.5-2B,"full dev split, 2,240",untrained,8,-436.4
+Qwen3.5-2B,"full dev split, 2,240",untrained,10,-555.6
+Qwen3.5-4B,"full dev split, 2,240",untrained,0,82.1
+Qwen3.5-4B,"full dev split, 2,240",untrained,0.5,73.3
+Qwen3.5-4B,"full dev split, 2,240",untrained,1,64.4
+Qwen3.5-4B,"full dev split, 2,240",untrained,2,46.6
+Qwen3.5-4B,"full dev split, 2,240",untrained,3,28.8
+Qwen3.5-4B,"full dev split, 2,240",untrained,4,11.1
+Qwen3.5-4B,"full dev split, 2,240",untrained,5,-6.7
+Qwen3.5-4B,"full dev split, 2,240",untrained,6,-24.5
+Qwen3.5-4B,"full dev split, 2,240",untrained,8,-60.0
+Qwen3.5-4B,"full dev split, 2,240",untrained,10,-95.5
+"Qwen3.5-2B, round 0","full dev split, 2,240",trained at c = 1,0,70.0
+"Qwen3.5-2B, round 0","full dev split, 2,240",trained at c = 1,0.5,60.9
+"Qwen3.5-2B, round 0","full dev split, 2,240",trained at c = 1,1,51.8
+"Qwen3.5-2B, round 0","full dev split, 2,240",trained at c = 1,2,33.6
+"Qwen3.5-2B, round 0","full dev split, 2,240",trained at c = 1,3,15.4
+"Qwen3.5-2B, round 0","full dev split, 2,240",trained at c = 1,4,-2.7
+"Qwen3.5-2B, round 0","full dev split, 2,240",trained at c = 1,5,-20.9
+"Qwen3.5-2B, round 0","full dev split, 2,240",trained at c = 1,6,-39.1
+"Qwen3.5-2B, round 0","full dev split, 2,240",trained at c = 1,8,-75.4
+"Qwen3.5-2B, round 0","full dev split, 2,240",trained at c = 1,10,-111.7
+"Qwen3.5-2B, round 0, penalty 0.5","full dev split, 2,240",trained at c = 0.5,0,70.2
+"Qwen3.5-2B, round 0, penalty 0.5","full dev split, 2,240",trained at c = 0.5,0.5,60.4
+"Qwen3.5-2B, round 0, penalty 0.5","full dev split, 2,240",trained at c = 0.5,1,50.7
+"Qwen3.5-2B, round 0, penalty 0.5","full dev split, 2,240",trained at c = 0.5,2,31.2
+"Qwen3.5-2B, round 0, penalty 0.5","full dev split, 2,240",trained at c = 0.5,3,11.7
+"Qwen3.5-2B, round 0, penalty 0.5","full dev split, 2,240",trained at c = 0.5,4,-7.9
+"Qwen3.5-2B, round 0, penalty 0.5","full dev split, 2,240",trained at c = 0.5,5,-27.4
+"Qwen3.5-2B, round 0, penalty 0.5","full dev split, 2,240",trained at c = 0.5,6,-46.9
+"Qwen3.5-2B, round 0, penalty 0.5","full dev split, 2,240",trained at c = 0.5,8,-85.9
+"Qwen3.5-2B, round 0, penalty 0.5","full dev split, 2,240",trained at c = 0.5,10,-124.9
+"Qwen3.5-2B, round 0, penalty 4","full dev split, 2,240",trained at c = 4,0,66.7
+"Qwen3.5-2B, round 0, penalty 4","full dev split, 2,240",trained at c = 4,0.5,58.0
+"Qwen3.5-2B, round 0, penalty 4","full dev split, 2,240",trained at c = 4,1,49.4
+"Qwen3.5-2B, round 0, penalty 4","full dev split, 2,240",trained at c = 4,2,32.1
+"Qwen3.5-2B, round 0, penalty 4","full dev split, 2,240",trained at c = 4,3,14.7
+"Qwen3.5-2B, round 0, penalty 4","full dev split, 2,240",trained at c = 4,4,-2.6
+"Qwen3.5-2B, round 0, penalty 4","full dev split, 2,240",trained at c = 4,5,-19.9
+"Qwen3.5-2B, round 0, penalty 4","full dev split, 2,240",trained at c = 4,6,-37.2
+"Qwen3.5-2B, round 0, penalty 4","full dev split, 2,240",trained at c = 4,8,-71.9
+"Qwen3.5-2B, round 0, penalty 4","full dev split, 2,240",trained at c = 4,10,-106.5
+"Qwen3.5-2B, no-decline baseline","full dev split, 2,240",trained for accuracy only,0,49.0
+"Qwen3.5-2B, no-decline baseline","full dev split, 2,240",trained for accuracy only,0.5,23.5
+"Qwen3.5-2B, no-decline baseline","full dev split, 2,240",trained for accuracy only,1,-2.1
+"Qwen3.5-2B, no-decline baseline","full dev split, 2,240",trained for accuracy only,2,-53.1
+"Qwen3.5-2B, no-decline baseline","full dev split, 2,240",trained for accuracy only,3,-104.1
+"Qwen3.5-2B, no-decline baseline","full dev split, 2,240",trained for accuracy only,4,-155.1
+"Qwen3.5-2B, no-decline baseline","full dev split, 2,240",trained for accuracy only,5,-206.2
+"Qwen3.5-2B, no-decline baseline","full dev split, 2,240",trained for accuracy only,6,-257.2
+"Qwen3.5-2B, no-decline baseline","full dev split, 2,240",trained for accuracy only,8,-359.2
+"Qwen3.5-2B, no-decline baseline","full dev split, 2,240",trained for accuracy only,10,-461.3
 Decline everything,"full dev split, 2,240",bar,0,28.6
 Decline everything,"full dev split, 2,240",bar,0.5,28.6
 Decline everything,"full dev split, 2,240",bar,1,28.6

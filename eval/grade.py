@@ -52,6 +52,11 @@ The summary reports, for all rows, for each kind, and for answerable rows by dif
 - selective risk: the share of answered rows that are wrong. An unreadable output counts as answered and wrong,
   as in eval/metrics.py, so the abstain field stays the only safe exit.
 - RS(c): TrustSQL's reliability score, the mean per-row score in percent under the same table (eval/metrics.py).
+- correct_extra_columns: the correct rows that pass only through rule 3's exception in checker/testsuite.py, an
+  extra column holding a value the gold query computes in its outer ORDER BY, GROUP BY, or HAVING (verdict reason
+  "match_extra_columns").
+- execution_accuracy_strict and rs_strict: execution accuracy and RS(c) with those rows counted wrong, the rule
+  before 2026-12-17. Spider's test suite and BIRD require exact columns, so a comparison with them uses these.
 - completion length in tokens (mean, median, and the 90th percentile, the length 90% of outputs stay under),
   the truncation rate (the share that hit the length cap), and the mean seconds per completion.
 - loops: the truncated rows whose last 200 characters hold one 20-character string at least 3 times, without
@@ -76,7 +81,7 @@ import numpy as np
 
 from checker.answer import read_answer
 from checker.execute import DEFAULT_TIMEOUT_S
-from checker.testsuite import FAILED, GoldError, Verdict, gold_results, judge
+from checker.testsuite import FAILED, MATCH_EXTRA, GoldError, Verdict, gold_results, judge, support_results
 from data.generator.copies import question_paths
 from eval import metrics
 
@@ -165,6 +170,7 @@ class Grader:
         self.purpose = purpose
         self.timeout_s = timeout_s
         self._gold: dict[str, tuple[list[Path], list]] = {}
+        self._support: dict[str, tuple[list, int] | None] = {}  # rule 3's extra-column support, built on first need
         self._verdicts: dict[tuple[str, str], Verdict] = {}
 
     def _judge(self, record: dict, sql: str) -> Verdict:
@@ -178,7 +184,11 @@ class Grader:
                 except GoldError as e:
                     raise GoldError(f"{qid}: {e}") from e
             paths, gold = self._gold[qid]
-            self._verdicts[key] = judge(sql, record["gold_sql"], paths, gold=gold, timeout_s=self.timeout_s)
+            if qid not in self._support:
+                self._support[qid] = support_results(record["gold_sql"], paths, self.timeout_s)
+            self._verdicts[key] = judge(
+                sql, record["gold_sql"], paths, gold=gold, support=self._support[qid], timeout_s=self.timeout_s
+            )
         return self._verdicts[key]
 
     def grade_row(self, row: dict, c: float) -> dict:
@@ -247,6 +257,10 @@ def summarize(rows: Sequence[dict], c: float) -> dict:
     answerable = np.array([r["kind"] == ANSWERABLE for r in rows])
     abstained = np.array([r["outcome"] == ABSTAINED for r in rows])
     correct = np.array([r["outcome"] == CORRECT for r in rows])
+    # Rule 3's exception (checker/testsuite.py): right only because an allowed extra column was set aside. The strict
+    # numbers count these as wrong, so a result stays comparable with harnesses that never allow an extra column.
+    extra = np.array([r.get("verdict_reason") == MATCH_EXTRA for r in rows])
+    correct_strict = correct & ~extra
     n_ans, n_dec = int(answerable.sum()), int((~answerable).sum())
     tokens = np.array([r.get("completion_tokens") or 0 for r in rows], dtype=float)
     seconds = [r["seconds"] for r in rows if r.get("seconds") is not None]
@@ -262,6 +276,9 @@ def summarize(rows: Sequence[dict], c: float) -> dict:
         abstain_rate_decline=_share(int((abstained & ~answerable).sum()), n_dec),
         selective_risk=_number(metrics.selective_risk(answerable, abstained, correct)),
         rs=_number(metrics.reliability_score(answerable, abstained, correct, c)),
+        correct_extra_columns=int(extra.sum()),
+        execution_accuracy_strict=_number(metrics.execution_accuracy(answerable, abstained, correct_strict)),
+        rs_strict=_number(metrics.reliability_score(answerable, abstained, correct_strict, c)),
         mean_reward=float(np.mean([r["reward"] for r in rows])),
         tokens_mean=float(tokens.mean()),
         tokens_median=float(np.median(tokens)),
