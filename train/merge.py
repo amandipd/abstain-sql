@@ -230,7 +230,9 @@ def _copy_aux_files(src: Path, out_dir: Path) -> list[str]:
     copied = []
     for p in sorted(src.iterdir()):
         if p.is_file() and is_aux_file(p.name):
-            shutil.copy2(p, out_dir / p.name)
+            # copyfile, not copy2: the Hugging Face cache stores files read-only, and a copied mode would stop
+            # the tokenizer's save_pretrained from overwriting tokenizer.json (a non-root machine fails there).
+            shutil.copyfile(p, out_dir / p.name)
             copied.append(p.name)
     return copied
 

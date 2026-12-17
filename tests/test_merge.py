@@ -126,3 +126,24 @@ def test_cli_needs_all_merge_arguments():
         mg.parse_args(["--base", "Qwen/Qwen3.5-2B", "--adapter", "x"])
     args = mg.parse_args(["--base", "Qwen/Qwen3.5-2B", "--adapter", "a", "--out", "o"])
     assert (args.base, args.dtype) == ("Qwen/Qwen3.5-2B", "bfloat16")
+
+
+def test_copy_aux_files_leaves_copies_writable(tmp_path):
+    """The Hugging Face cache stores files read-only; a copy that kept that mode broke the tokenizer save on a
+    non-root machine (Thunder Compute, 2026-12-17)."""
+    import os
+    import stat
+
+    from train.merge import _copy_aux_files
+
+    src, out = tmp_path / "src", tmp_path / "out"
+    src.mkdir()
+    out.mkdir()
+    cached = src / "tokenizer.json"
+    cached.write_text("{}", encoding="utf-8")
+    os.chmod(cached, stat.S_IREAD)
+    try:
+        assert "tokenizer.json" in _copy_aux_files(src, out)
+        (out / "tokenizer.json").write_text('{"saved": true}', encoding="utf-8")  # raises if read-only
+    finally:
+        os.chmod(cached, stat.S_IREAD | stat.S_IWRITE)

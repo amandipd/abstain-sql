@@ -231,7 +231,8 @@ def _run(argv: list[str], *, capture: bool = False, check: bool = True) -> subpr
 
 
 def upload_and_setup(host: Host, train_config: str | None) -> None:
-    stage = STAGE_DIR.with_name(f"{STAGE_DIR.name}_{int(time.time())}")
+    # The process id keeps 2 launches in the same second (one per machine) from sharing a folder.
+    stage = STAGE_DIR.with_name(f"{STAGE_DIR.name}_{int(time.time())}_{os.getpid()}")
     try:
         tarball = stage_bundle(train_config, stage)
         _run(host.scp_argv(tarball, REMOTE_TARBALL))
@@ -346,6 +347,7 @@ def cmd_zero_shot(args) -> int:
         source=Path(args.questions).stem if args.questions else args.split,
         max_tokens=args.max_tokens,
         samples=args.samples,
+        extra=["--no-abstain"] if args.no_abstain else None,
     )
     host = _host(args)
     upload_and_setup(host, None)
@@ -404,6 +406,7 @@ def build_parser() -> argparse.ArgumentParser:
     z.add_argument("--questions", default="", help="a local .jsonl of questions, uploaded; replaces --split")
     z.add_argument("--max-tokens", type=int, default=1024)
     z.add_argument("--samples", type=int, default=1)
+    z.add_argument("--no-abstain", action="store_true", help="the accuracy-only baseline prompt")
     z.add_argument("--timeout-minutes", type=int, default=DEFAULT_TIMEOUT_MINUTES)
     z.add_argument("--detach", action="store_true")
     z.set_defaults(func=cmd_zero_shot)
