@@ -95,6 +95,12 @@ class Host:
 
     def _common(self) -> list[str]:
         opts = ["-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=accept-new", "-o", "ServerAliveInterval=30"]
+        opts += [
+            "-o",
+            "IdentitiesOnly=yes",
+            "-o",
+            "IdentityAgent=none",
+        ]  # only the key given, as Thunder's own command does
         if self.identity:
             opts += ["-i", str(Path(self.identity).expanduser())]
         return opts

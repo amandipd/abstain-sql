@@ -21,6 +21,7 @@ from infra import ssh_runner as s
 
 POSIX_ONLY = pytest.mark.skipif(sys.platform == "win32", reason="process groups (os.killpg) are POSIX-only")
 COMMON = ["-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=accept-new", "-o", "ServerAliveInterval=30"]
+COMMON += ["-o", "IdentitiesOnly=yes", "-o", "IdentityAgent=none"]
 
 
 def _touch(root: Path, rel: str, text: str = "x") -> None:
