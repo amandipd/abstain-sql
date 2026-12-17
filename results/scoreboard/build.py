@@ -32,6 +32,8 @@ RUNS = [
 ]
 FRONTIER = [
     ("GPT-6.3 Astra", "openai_gpt-6.3-astra__dev200__{variant}"),
+    ("Claude Fable 5.2", "anthropic_claude-fable-5.2__dev200__{variant}"),
+    ("Gemini 4 Carbon", "google_gemini-4-carbon__dev200__{variant}"),
 ]
 FRONTIER_DIR = ROOT / "runs" / "frontier"
 C = [0, 0.5, 1, 2, 3, 4, 5, 6, 8, 10]

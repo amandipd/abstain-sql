@@ -113,7 +113,13 @@ def submit(client, requests: list[dict]) -> str:
 
 def poll(client, batch_id: str) -> dict:
     """{"state": "running" or "ended", "provider_status": ..., "counts": {...}}, plus the batch's error if any."""
-    batch = client.request("GET", f"/batches/{batch_id}")
+    try:
+        batch = client.request("GET", f"/batches/{batch_id}")
+    except HTTPStatusError as e:
+        if e.code != 503:
+            raise
+        # For a few seconds after a submit OpenRouter answers 503, "was just accepted and is not readable yet".
+        return {"state": "running", "provider_status": "accepted, not readable yet", "counts": {}}
     counts = batch.get("request_counts") or {}
     status = {
         "state": "ended" if batch.get("status") in ENDED else "running",

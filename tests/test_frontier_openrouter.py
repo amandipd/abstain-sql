@@ -463,3 +463,21 @@ def test_submit_dry_run_writes_a_preview_and_sends_nothing(tmp_path, monkeypatch
     assert preview["body"]["max_tokens"] == common.PRESETS[FABLE].max_tokens
     assert [m["role"] for m in preview["body"]["messages"]] == ["system", "user"]
     assert not common.state_path(name).exists()
+
+
+def test_poll_reads_a_just_accepted_503_as_running():
+    class JustAccepted(FakeClient):
+        def request(self, method, path, payload=None, query=None):
+            raise orb.HTTPStatusError("HTTP 503", 503)
+
+    status = orb.poll(JustAccepted(), "b")
+    assert status["state"] == "running" and status["counts"] == {}
+
+
+def test_poll_raises_other_http_errors():
+    class Broken(FakeClient):
+        def request(self, method, path, payload=None, query=None):
+            raise orb.HTTPStatusError("HTTP 401", 401)
+
+    with pytest.raises(orb.HTTPStatusError):
+        orb.poll(Broken(), "b")
