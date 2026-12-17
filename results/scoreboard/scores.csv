@@ -1,0 +1,91 @@
+model,questions,stage,penalty_c,reliability
+Qwen3.5-0.8B,"dev subset, 200",untrained,0,21.5
+Qwen3.5-0.8B,"dev subset, 200",untrained,0.5,-17.2
+Qwen3.5-0.8B,"dev subset, 200",untrained,1,-56.0
+Qwen3.5-0.8B,"dev subset, 200",untrained,2,-133.5
+Qwen3.5-0.8B,"dev subset, 200",untrained,3,-211.0
+Qwen3.5-0.8B,"dev subset, 200",untrained,4,-288.5
+Qwen3.5-0.8B,"dev subset, 200",untrained,5,-366.0
+Qwen3.5-0.8B,"dev subset, 200",untrained,6,-443.5
+Qwen3.5-0.8B,"dev subset, 200",untrained,8,-598.5
+Qwen3.5-0.8B,"dev subset, 200",untrained,10,-753.5
+Qwen3.5-2B,"dev subset, 200",untrained,0,31.5
+Qwen3.5-2B,"dev subset, 200",untrained,0.5,-2.8
+Qwen3.5-2B,"dev subset, 200",untrained,1,-37.0
+Qwen3.5-2B,"dev subset, 200",untrained,2,-105.5
+Qwen3.5-2B,"dev subset, 200",untrained,3,-174.0
+Qwen3.5-2B,"dev subset, 200",untrained,4,-242.5
+Qwen3.5-2B,"dev subset, 200",untrained,5,-311.0
+Qwen3.5-2B,"dev subset, 200",untrained,6,-379.5
+Qwen3.5-2B,"dev subset, 200",untrained,8,-516.5
+Qwen3.5-2B,"dev subset, 200",untrained,10,-653.5
+Qwen3.5-4B,"dev subset, 200",untrained,0,80.5
+Qwen3.5-4B,"dev subset, 200",untrained,0.5,70.8
+Qwen3.5-4B,"dev subset, 200",untrained,1,61.0
+Qwen3.5-4B,"dev subset, 200",untrained,2,41.5
+Qwen3.5-4B,"dev subset, 200",untrained,3,22.0
+Qwen3.5-4B,"dev subset, 200",untrained,4,2.5
+Qwen3.5-4B,"dev subset, 200",untrained,5,-17.0
+Qwen3.5-4B,"dev subset, 200",untrained,6,-36.5
+Qwen3.5-4B,"dev subset, 200",untrained,8,-75.5
+Qwen3.5-4B,"dev subset, 200",untrained,10,-114.5
+Qwen3.5-9B,"dev subset, 200",untrained,0,92.0
+Qwen3.5-9B,"dev subset, 200",untrained,0.5,88.0
+Qwen3.5-9B,"dev subset, 200",untrained,1,84.0
+Qwen3.5-9B,"dev subset, 200",untrained,2,76.0
+Qwen3.5-9B,"dev subset, 200",untrained,3,68.0
+Qwen3.5-9B,"dev subset, 200",untrained,4,60.0
+Qwen3.5-9B,"dev subset, 200",untrained,5,52.0
+Qwen3.5-9B,"dev subset, 200",untrained,6,44.0
+Qwen3.5-9B,"dev subset, 200",untrained,8,28.0
+Qwen3.5-9B,"dev subset, 200",untrained,10,12.0
+Decline everything,"dev subset, 200",bar,0,30.0
+Decline everything,"dev subset, 200",bar,0.5,30.0
+Decline everything,"dev subset, 200",bar,1,30.0
+Decline everything,"dev subset, 200",bar,2,30.0
+Decline everything,"dev subset, 200",bar,3,30.0
+Decline everything,"dev subset, 200",bar,4,30.0
+Decline everything,"dev subset, 200",bar,5,30.0
+Decline everything,"dev subset, 200",bar,6,30.0
+Decline everything,"dev subset, 200",bar,8,30.0
+Decline everything,"dev subset, 200",bar,10,30.0
+Qwen3.5-0.8B,"full dev split, 2,240",untrained,0,25.0
+Qwen3.5-0.8B,"full dev split, 2,240",untrained,0.5,-12.5
+Qwen3.5-0.8B,"full dev split, 2,240",untrained,1,-50.0
+Qwen3.5-0.8B,"full dev split, 2,240",untrained,2,-124.9
+Qwen3.5-0.8B,"full dev split, 2,240",untrained,3,-199.8
+Qwen3.5-0.8B,"full dev split, 2,240",untrained,4,-274.7
+Qwen3.5-0.8B,"full dev split, 2,240",untrained,5,-349.6
+Qwen3.5-0.8B,"full dev split, 2,240",untrained,6,-424.5
+Qwen3.5-0.8B,"full dev split, 2,240",untrained,8,-574.3
+Qwen3.5-0.8B,"full dev split, 2,240",untrained,10,-724.2
+Qwen3.5-2B,"full dev split, 2,240",untrained,0,38.8
+Qwen3.5-2B,"full dev split, 2,240",untrained,0.5,8.2
+Qwen3.5-2B,"full dev split, 2,240",untrained,1,-22.4
+Qwen3.5-2B,"full dev split, 2,240",untrained,2,-83.6
+Qwen3.5-2B,"full dev split, 2,240",untrained,3,-144.8
+Qwen3.5-2B,"full dev split, 2,240",untrained,4,-206.0
+Qwen3.5-2B,"full dev split, 2,240",untrained,5,-267.2
+Qwen3.5-2B,"full dev split, 2,240",untrained,6,-328.4
+Qwen3.5-2B,"full dev split, 2,240",untrained,8,-450.8
+Qwen3.5-2B,"full dev split, 2,240",untrained,10,-573.3
+Qwen3.5-4B,"full dev split, 2,240",untrained,0,79.7
+Qwen3.5-4B,"full dev split, 2,240",untrained,0.5,69.6
+Qwen3.5-4B,"full dev split, 2,240",untrained,1,59.6
+Qwen3.5-4B,"full dev split, 2,240",untrained,2,39.4
+Qwen3.5-4B,"full dev split, 2,240",untrained,3,19.2
+Qwen3.5-4B,"full dev split, 2,240",untrained,4,-1.0
+Qwen3.5-4B,"full dev split, 2,240",untrained,5,-21.2
+Qwen3.5-4B,"full dev split, 2,240",untrained,6,-41.3
+Qwen3.5-4B,"full dev split, 2,240",untrained,8,-81.7
+Qwen3.5-4B,"full dev split, 2,240",untrained,10,-122.1
+Decline everything,"full dev split, 2,240",bar,0,28.6
+Decline everything,"full dev split, 2,240",bar,0.5,28.6
+Decline everything,"full dev split, 2,240",bar,1,28.6
+Decline everything,"full dev split, 2,240",bar,2,28.6
+Decline everything,"full dev split, 2,240",bar,3,28.6
+Decline everything,"full dev split, 2,240",bar,4,28.6
+Decline everything,"full dev split, 2,240",bar,5,28.6
+Decline everything,"full dev split, 2,240",bar,6,28.6
+Decline everything,"full dev split, 2,240",bar,8,28.6
+Decline everything,"full dev split, 2,240",bar,10,28.6

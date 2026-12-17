@@ -124,6 +124,75 @@ PRESETS: dict[str, Preset] = {
         max_tokens=8192,
         est_output_tokens=800,
     ),
+    # The top model of each lab, read 2026-12-16 from each lab's listing through OpenRouter's public models API
+    # (results/router_options.md). Direct ids: Anthropic's is confirmed; Google's Gemini 4 id is unverified until a
+    # 5-question batch returns. Neither model can turn thinking off.
+    "claude-fable-5-2": Preset(
+        provider="anthropic",
+        model="claude-fable-5-2",
+        settings={"output_config": {"effort": "low"}},
+        thinking_off=False,
+        batch_usd_per_m_input=4.0,
+        batch_usd_per_m_output=20.0,
+        prices_read="2026-12-16",
+        note="Anthropic's flagship; thinking cannot be turned off; effort low is the minimum; thinking bills as output",
+        max_tokens=8192,
+        est_output_tokens=800,
+    ),
+    "gemini-4-carbon": Preset(
+        provider="google",
+        model="gemini-4-carbon",
+        settings={"thinking_config": {"thinking_level": "low"}},
+        thinking_off=False,
+        batch_usd_per_m_input=2.0,
+        batch_usd_per_m_output=10.0,
+        prices_read="2026-12-16",
+        note="Google's top Gemini 4 model; id unverified; thinking cannot be turned off; thinking bills as output",
+        max_tokens=8192,
+        est_output_tokens=800,
+    ),
+    # The same 3 top models through OpenRouter: one key and one balance for all 3 labs, at each lab's price plus a
+    # 5.5% fee on card top-ups. `provider` pins each request to the lab itself with no fallback, so a cloud reseller
+    # never answers in its place. Prices are OpenRouter's batch prices, half its normal ones.
+    "or-claude-fable-5.2": Preset(
+        provider="openrouter",
+        model="anthropic/claude-fable-5.2",
+        settings={"reasoning": {"effort": "low"}, "provider": {"only": ["anthropic"], "allow_fallbacks": False}},
+        thinking_off=False,
+        batch_usd_per_m_input=4.0,
+        batch_usd_per_m_output=20.0,
+        prices_read="2026-12-16",
+        note="Claude Fable 5.2 via OpenRouter, pinned to Anthropic; thinking cannot be turned off; 5.5% top-up fee",
+        max_tokens=8192,
+        est_output_tokens=800,
+    ),
+    "or-gpt-6.3-astra": Preset(
+        provider="openrouter",
+        model="openai/gpt-6.3-astra",
+        settings={"reasoning": {"effort": "low"}, "provider": {"only": ["openai"], "allow_fallbacks": False}},
+        thinking_off=False,
+        batch_usd_per_m_input=4.0,
+        batch_usd_per_m_output=20.0,
+        prices_read="2026-12-16",
+        note="GPT-6.3 Astra via OpenRouter, pinned to OpenAI; reasoning cannot be turned off; 5.5% top-up fee",
+        max_tokens=8192,
+        est_output_tokens=800,
+    ),
+    "or-gemini-4-carbon": Preset(
+        provider="openrouter",
+        model="google/gemini-4-carbon",
+        settings={"reasoning": {"effort": "low"}, "provider": {"only": ["google-vertex"], "allow_fallbacks": False}},
+        thinking_off=False,
+        batch_usd_per_m_input=2.0,
+        batch_usd_per_m_output=10.0,
+        prices_read="2026-12-16",
+        note=(
+            "Gemini 4 Carbon via OpenRouter, pinned to Google Vertex (results can take up to 96 hours); "
+            "thinking cannot be turned off; 5.5% top-up fee"
+        ),
+        max_tokens=8192,
+        est_output_tokens=800,
+    ),
 }
 
 # The token counts behind a cost estimate when no request text is at hand: step 3.2 measured prompts of about 560

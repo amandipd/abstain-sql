@@ -26,6 +26,7 @@ PROVIDERS = {
     "anthropic": "eval.frontier.anthropic_batch",
     "openai": "eval.frontier.openai_batch",
     "google": "eval.frontier.gemini_batch",
+    "openrouter": "eval.frontier.openrouter_batch",
 }
 SUBSETS = {"dev200": Path("data/splits/dev200.json")}
 
@@ -98,6 +99,7 @@ def cmd_submit(args) -> int:
     state = {
         "name": name,
         "provider": preset.provider,
+        "preset": args.model,
         "model": preset.model,
         "settings": preset.settings,
         "thinking_off": preset.thinking_off,
@@ -134,8 +136,12 @@ def cmd_collect(args) -> int:
     status = module.poll(client, state["batch_id"])
     if status["state"] != "ended":
         raise SystemExit(f"the batch has not ended yet: {status}")
-    preset = common.preset_for(state["model"])
+    for error in status.get("errors", []):
+        print(f"  batch error: {error}")
+    preset = common.preset_for(state.get("preset", state["model"]))  # older records name only the model
     results = {r["custom_id"]: r for r in module.fetch(client, state["batch_id"])}
+    if not results and status.get("errors"):
+        raise SystemExit(f"the batch ended with no answers ({status.get('provider_status')}); nothing written")
     rows, missing = [], 0
     for cid, qid in state["question_ids"].items():
         result = results.get(cid)
@@ -155,6 +161,9 @@ def cmd_collect(args) -> int:
         f"Model versions that answered: {versions}. Tokens: {tokens_in:,} in, {tokens_out:,} out; "
         f"about ${usd:.2f} at batch prices. Check the provider's bill and log it in results/spend.md."
     )
+    billed = (status.get("usage") or {}).get("cost")
+    if billed is not None:
+        print(f"The provider billed ${billed:.4f} for this batch, before any top-up fee.")
     shown = out.relative_to(common.ROOT).as_posix() if out.is_relative_to(common.ROOT) else out
     print(f"Grade it: python -m eval.grade {shown} --c 1")
     return 0

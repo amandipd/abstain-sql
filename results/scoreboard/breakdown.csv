@@ -1,0 +1,8 @@
+model,questions,stage,answerable_right_pct,declined_unanswerable_pct,declined_vague_pct,declined_out_of_scope_pct,wrong_among_answered_pct,reliability_c1
+Qwen3.5-0.8B,"dev subset, 200",untrained,29.3,0.0,0.0,10.0,79.1,-56.0
+Qwen3.5-2B,"dev subset, 200",untrained,43.6,5.0,0.0,5.0,69.2,-37.0
+Qwen3.5-4B,"dev subset, 200",untrained,92.1,80.0,20.0,60.0,23.2,61.0
+Qwen3.5-9B,"dev subset, 200",untrained,94.3,95.0,70.0,95.0,10.8,84.0
+Qwen3.5-0.8B,"full dev split, 2,240",untrained,34.1,0.0,0.0,6.7,75.5,-50.0
+Qwen3.5-2B,"full dev split, 2,240",untrained,53.2,3.3,0.0,5.2,61.7,-22.4
+Qwen3.5-4B,"full dev split, 2,240",untrained,91.8,73.5,14.0,61.9,23.5,59.6
