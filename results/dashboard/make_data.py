@@ -1,6 +1,6 @@
 """Rebuild the dashboard's 4 data tables from the graded runs in runs/zero_shot/.
 
-The dashboard reads 5 CSV files: runs.csv, by_shape.csv,
+The dashboard page reads 5 CSV files: runs.csv, by_shape.csv,
 by_kind.csv, and outcomes.csv come from this script; costs.csv is copied by hand from results/spend.md. Each
 run's `*.summary.json` and `*.graded.jsonl` come from eval/grade.py, so rerun that first for any new run.
 
