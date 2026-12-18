@@ -69,6 +69,14 @@ An answerable record is kept only if its gold query runs without error, inside t
 
 `prompt.py` renders the schema as `CREATE TABLE` statements, minus any `hidden_columns`, followed by the question and the output contract: the model may reason first, then must end with one JSON object, either `{"sql": "...", "abstain": false, "reason": ""}` or `{"sql": null, "abstain": true, "reason": "..."}`. The thinking switch is always set explicitly, through the chat template's `enable_thinking` argument. Every trained model runs with thinking off, so it writes the JSON object only: in the step 3.2 test drive, the 0.8B and 2B never finished their reasoning inside the token cap (`results/zero_shot_test_drive.md`).
 
+## Round 1: harder patterns aimed at the round-0 failures
+
+Built 2026-12-18. `hard_common.py` holds the shared checks and record format, `hard_answerable.py` the harder answerable patterns, `hard_declines.py` the questions to decline with their answerable twins, and `round1.py` runs both over every training and dev design:
+
+    uv run python -m data.generator.round1
+
+It writes `data/rounds/round_1/candidates.jsonl` (training topics, the input to the difficulty filter), `probe_dev.jsonl` (dev topics, never trained on) and `summary.json`. Every round-1 question passes every round-0 keep rule, plus 2 more: each answerable question's planted mistakes (the wrong queries a careless model is likely to write) must be judged wrong by the reward's checker, and a question declined for having 2 readings is kept only if the readings give different answers. Round-1 records add `round` and `twin_question_id` to the format above, and their ids read `<schema_id>__r1a001`, `__r1u001`, `__r1m001`, `__r1o001`. The patterns, counts and checks are in `results/rounds/round_1_questions.md`.
+
 ## Planned: harder patterns for the hill-climbing rounds
 
 None of this is built yet. The project trains in up to 3 hill-climbing rounds: train, break the dev failures down by `template` and `kind`, add harder question patterns aimed at them, train again. The 4B and 9B already answer 94% of the current answerable questions right, so the harder patterns are also what gives the larger sizes room to improve. Each new pattern must stay correct by construction, SQL first, and pass the keep rules above and the planted-mistake checks of the answer audit.

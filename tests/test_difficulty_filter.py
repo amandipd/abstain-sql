@@ -133,3 +133,32 @@ def test_main_refuses_questions_outside_the_train_split(tmp_path):
     out = tmp_path / "train.jsonl"
     assert df.main([str(samples_file), "--out", str(out), "--report", str(tmp_path / "r.md")]) == 1
     assert not out.exists()
+
+
+def test_main_on_a_candidate_file(tmp_path):
+    """--questions: the candidates come from a round file, not the train split, and keep that file's order."""
+    candidates = DATA_ROOT.parent / "rounds" / "round_1" / "candidates.jsonl"
+    if not candidates.exists():
+        pytest.skip("needs the round-1 candidates")
+    records = [json.loads(line) for line in candidates.read_text(encoding="utf-8").splitlines()]
+    answerable = [r for r in records if r["kind"] == "answerable"][:2]
+    decline = next(r for r in records if r["kind"] != "answerable")
+    wrong = _answer("SELECT 1 WHERE 0")
+    rows = []
+    for record, right in zip(answerable, (8, 4), strict=True):
+        for s in range(SAMPLES):
+            text = _answer(record["gold_sql"]) if s < right else wrong
+            rows.append({"question_id": record["question_id"], "thinking": False, "sample": s, "completion": text})
+    rows += [
+        {"question_id": decline["question_id"], "thinking": False, "sample": s, "completion": wrong} for s in range(8)
+    ]
+    samples_file = tmp_path / "samples.jsonl"
+    samples_file.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    out, report = tmp_path / "train.jsonl", tmp_path / "round_1.md"
+    args = [str(samples_file), "--questions", str(candidates), "--out", str(out), "--report", str(report)]
+    assert df.main([*args, "--title", "Round 1: the difficulty filter"]) == 0
+
+    kept = [json.loads(line)["question_id"] for line in out.read_text(encoding="utf-8").splitlines()]
+    order = [r["question_id"] for r in records]
+    assert kept == sorted([answerable[1]["question_id"], decline["question_id"]], key=order.index)
+    assert report.read_text(encoding="utf-8").startswith("# Round 1: the difficulty filter")

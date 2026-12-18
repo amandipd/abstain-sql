@@ -25,6 +25,16 @@ RUNS = [
     ("Qwen3.5-2B, round 0, penalty 0.5", "trained at c = 0.5", "Qwen3.5-2B+round0_2b_c0p5--final__{tag}__think-off"),
     ("Qwen3.5-2B, round 0, penalty 4", "trained at c = 4", "Qwen3.5-2B+round0_2b_c4--final__{tag}__think-off"),
     (
+        "Qwen3.5-2B, round 0, penalty 4, scaled",
+        "trained at c = 4, scores evened out per group",
+        "Qwen3.5-2B+round0_2b_c4_scaled--final__{tag}__think-off",
+    ),
+    (
+        "Qwen3.5-2B, round 0, cut-offs counted",
+        "trained at c = 1, cut-off answers kept in training",
+        "Qwen3.5-2B+round0_2b_c1_nomask--final__{tag}__think-off",
+    ),
+    (
         "Qwen3.5-2B, no-decline baseline",
         "trained for accuracy only",
         "Qwen3.5-2B+round0_2b_acc--final__{tag}__think-off",

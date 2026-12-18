@@ -69,6 +69,26 @@ Qwen3.5-9B,"dev subset, 200",untrained,10,39.5
 "Qwen3.5-2B, round 0, penalty 4","dev subset, 200",trained at c = 4,6,-22.0
 "Qwen3.5-2B, round 0, penalty 4","dev subset, 200",trained at c = 4,8,-52.0
 "Qwen3.5-2B, round 0, penalty 4","dev subset, 200",trained at c = 4,10,-82.0
+"Qwen3.5-2B, round 0, penalty 4, scaled","dev subset, 200","trained at c = 4, scores evened out per group",0,66.5
+"Qwen3.5-2B, round 0, penalty 4, scaled","dev subset, 200","trained at c = 4, scores evened out per group",0.5,59.0
+"Qwen3.5-2B, round 0, penalty 4, scaled","dev subset, 200","trained at c = 4, scores evened out per group",1,51.5
+"Qwen3.5-2B, round 0, penalty 4, scaled","dev subset, 200","trained at c = 4, scores evened out per group",2,36.5
+"Qwen3.5-2B, round 0, penalty 4, scaled","dev subset, 200","trained at c = 4, scores evened out per group",3,21.5
+"Qwen3.5-2B, round 0, penalty 4, scaled","dev subset, 200","trained at c = 4, scores evened out per group",4,6.5
+"Qwen3.5-2B, round 0, penalty 4, scaled","dev subset, 200","trained at c = 4, scores evened out per group",5,-8.5
+"Qwen3.5-2B, round 0, penalty 4, scaled","dev subset, 200","trained at c = 4, scores evened out per group",6,-23.5
+"Qwen3.5-2B, round 0, penalty 4, scaled","dev subset, 200","trained at c = 4, scores evened out per group",8,-53.5
+"Qwen3.5-2B, round 0, penalty 4, scaled","dev subset, 200","trained at c = 4, scores evened out per group",10,-83.5
+"Qwen3.5-2B, round 0, cut-offs counted","dev subset, 200","trained at c = 1, cut-off answers kept in training",0,64.5
+"Qwen3.5-2B, round 0, cut-offs counted","dev subset, 200","trained at c = 1, cut-off answers kept in training",0.5,54.8
+"Qwen3.5-2B, round 0, cut-offs counted","dev subset, 200","trained at c = 1, cut-off answers kept in training",1,45.0
+"Qwen3.5-2B, round 0, cut-offs counted","dev subset, 200","trained at c = 1, cut-off answers kept in training",2,25.5
+"Qwen3.5-2B, round 0, cut-offs counted","dev subset, 200","trained at c = 1, cut-off answers kept in training",3,6.0
+"Qwen3.5-2B, round 0, cut-offs counted","dev subset, 200","trained at c = 1, cut-off answers kept in training",4,-13.5
+"Qwen3.5-2B, round 0, cut-offs counted","dev subset, 200","trained at c = 1, cut-off answers kept in training",5,-33.0
+"Qwen3.5-2B, round 0, cut-offs counted","dev subset, 200","trained at c = 1, cut-off answers kept in training",6,-52.5
+"Qwen3.5-2B, round 0, cut-offs counted","dev subset, 200","trained at c = 1, cut-off answers kept in training",8,-91.5
+"Qwen3.5-2B, round 0, cut-offs counted","dev subset, 200","trained at c = 1, cut-off answers kept in training",10,-130.5
 "Qwen3.5-2B, no-decline baseline","dev subset, 200",trained for accuracy only,0,41.5
 "Qwen3.5-2B, no-decline baseline","dev subset, 200",trained for accuracy only,0.5,12.2
 "Qwen3.5-2B, no-decline baseline","dev subset, 200",trained for accuracy only,1,-17.0
@@ -179,6 +199,26 @@ Qwen3.5-4B,"full dev split, 2,240",untrained,10,-95.5
 "Qwen3.5-2B, round 0, penalty 4","full dev split, 2,240",trained at c = 4,6,-37.2
 "Qwen3.5-2B, round 0, penalty 4","full dev split, 2,240",trained at c = 4,8,-71.9
 "Qwen3.5-2B, round 0, penalty 4","full dev split, 2,240",trained at c = 4,10,-106.5
+"Qwen3.5-2B, round 0, penalty 4, scaled","full dev split, 2,240","trained at c = 4, scores evened out per group",0,66.9
+"Qwen3.5-2B, round 0, penalty 4, scaled","full dev split, 2,240","trained at c = 4, scores evened out per group",0.5,58.7
+"Qwen3.5-2B, round 0, penalty 4, scaled","full dev split, 2,240","trained at c = 4, scores evened out per group",1,50.4
+"Qwen3.5-2B, round 0, penalty 4, scaled","full dev split, 2,240","trained at c = 4, scores evened out per group",2,33.9
+"Qwen3.5-2B, round 0, penalty 4, scaled","full dev split, 2,240","trained at c = 4, scores evened out per group",3,17.4
+"Qwen3.5-2B, round 0, penalty 4, scaled","full dev split, 2,240","trained at c = 4, scores evened out per group",4,0.8
+"Qwen3.5-2B, round 0, penalty 4, scaled","full dev split, 2,240","trained at c = 4, scores evened out per group",5,-15.7
+"Qwen3.5-2B, round 0, penalty 4, scaled","full dev split, 2,240","trained at c = 4, scores evened out per group",6,-32.2
+"Qwen3.5-2B, round 0, penalty 4, scaled","full dev split, 2,240","trained at c = 4, scores evened out per group",8,-65.2
+"Qwen3.5-2B, round 0, penalty 4, scaled","full dev split, 2,240","trained at c = 4, scores evened out per group",10,-98.3
+"Qwen3.5-2B, round 0, cut-offs counted","full dev split, 2,240","trained at c = 1, cut-off answers kept in training",0,68.3
+"Qwen3.5-2B, round 0, cut-offs counted","full dev split, 2,240","trained at c = 1, cut-off answers kept in training",0.5,58.4
+"Qwen3.5-2B, round 0, cut-offs counted","full dev split, 2,240","trained at c = 1, cut-off answers kept in training",1,48.5
+"Qwen3.5-2B, round 0, cut-offs counted","full dev split, 2,240","trained at c = 1, cut-off answers kept in training",2,28.7
+"Qwen3.5-2B, round 0, cut-offs counted","full dev split, 2,240","trained at c = 1, cut-off answers kept in training",3,8.9
+"Qwen3.5-2B, round 0, cut-offs counted","full dev split, 2,240","trained at c = 1, cut-off answers kept in training",4,-10.8
+"Qwen3.5-2B, round 0, cut-offs counted","full dev split, 2,240","trained at c = 1, cut-off answers kept in training",5,-30.6
+"Qwen3.5-2B, round 0, cut-offs counted","full dev split, 2,240","trained at c = 1, cut-off answers kept in training",6,-50.4
+"Qwen3.5-2B, round 0, cut-offs counted","full dev split, 2,240","trained at c = 1, cut-off answers kept in training",8,-90.0
+"Qwen3.5-2B, round 0, cut-offs counted","full dev split, 2,240","trained at c = 1, cut-off answers kept in training",10,-129.5
 "Qwen3.5-2B, no-decline baseline","full dev split, 2,240",trained for accuracy only,0,49.0
 "Qwen3.5-2B, no-decline baseline","full dev split, 2,240",trained for accuracy only,0.5,23.5
 "Qwen3.5-2B, no-decline baseline","full dev split, 2,240",trained for accuracy only,1,-2.1

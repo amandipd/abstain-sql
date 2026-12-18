@@ -160,6 +160,7 @@ def render_report(
     model: str | None = None,
     settings: dict | None = None,
     not_sampled: int = 0,
+    title: str = "Round 0: the difficulty filter",
 ) -> str:
     """The markdown report: totals, answerable questions by shape, declines by kind, repeats, and sample problems.
 
@@ -185,7 +186,7 @@ def render_report(
             f"{EXPECTED_TEMPERATURE:g} and {EXPECTED_MAX_TOKENS}."
         )
     out = [
-        "# Round 0: the difficulty filter",
+        f"# {title}",
         "",
         setup,
         "",
@@ -323,6 +324,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--samples", type=int, default=8, help="samples each question should have (default 8)")
     p.add_argument("--steps", type=int, default=300, help="training steps per run (default 300)")
     p.add_argument("--questions-per-step", type=int, default=8, help="questions drawn per step (default 8)")
+    p.add_argument(
+        "--questions",
+        type=Path,
+        default=None,
+        help="a candidate file such as data/rounds/round_1/candidates.jsonl; every question in it is a candidate, "
+        "graded on the round-0 databases, instead of the train split of questions.jsonl",
+    )
+    p.add_argument("--title", default="Round 0: the difficulty filter", help="the report's heading")
     args = p.parse_args(argv)
     if args.samples < 2:
         p.error("--samples must be at least 2, or no question can be right on some samples but not all")
@@ -331,12 +340,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     if not rows:
         print(f"{args.input} has no rows", file=sys.stderr)
         return 1
-    records = load_records(QUESTIONS)
-    train = make_splits.load_split(TRAIN_SPLIT, questions_path=QUESTIONS)
+    if args.questions:
+        records = load_records(args.questions)
+        train = load_jsonl(args.questions)  # the candidate file's own order
+        pool = f"the candidates in {args.questions.name}"
+    else:
+        records = load_records(QUESTIONS)
+        train = make_splits.load_split(TRAIN_SPLIT, questions_path=QUESTIONS)
+        pool = "the train split"
     train_ids = {r["question_id"] for r in train}
     outside = sorted({r["question_id"] for r in rows} - train_ids)
     if outside:
-        print(f"{len(outside)} questions are not in the train split, e.g. {outside[0]}; refusing", file=sys.stderr)
+        print(f"{len(outside)} questions are not in {pool}, e.g. {outside[0]}; refusing", file=sys.stderr)
         return 1
     settings = _meta(args.input)
     for w in _setting_warnings(settings, rows, args.samples):
@@ -368,6 +383,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         model=rows[0].get("model"),
         settings=settings,
         not_sampled=len(train) - len(sampled),
+        title=args.title,
     )
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(report, encoding="utf-8")

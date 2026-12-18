@@ -113,8 +113,8 @@ Changes outside the data, each a decision for the project owner:
 - **Say that SQL must only read** in the system prompt; 12 answers wrote UPDATE or DELETE.
 - **Replace the prompt's examples** with neutral ones, or rotate them by domain: 53 needless declines and 10 failed queries borrow `customers`, `name`, `city` or "refund dates" from them. Both prompt changes break comparison with every score so far, so they mean re-scoring every model, frontier models included.
 - **Check decline reasons.** A decline that names a table or column that exists could score −1 instead of 0; a structured "missing" field in the answer would make that an exact lookup. It targets about 136 of the 266 needless declines.
-- **Keep cut-off answers in training** (`mask_truncated_completions` false). Run B tests this now.
-- **Drop the c = 4 runs** unless Run A, the scaled c = 4 check, changes the picture.
+- **Keep cut-off answers out of training** (`mask_truncated_completions` stays true). Run B kept them in and scored 48.5 at c = 1 against 51.8, a drop of 3.3 points (paired bootstrap interval −6.0 to −0.5), though it cut the share of capped answers from 3.6% to 2.0%.
+- **Drop the c = 4 runs.** Run A, the scaled c = 4 check, matched the unscaled c = 4 model (see `research/notes/reward_scaling.md`), so it does not change the picture.
 
 ## Sources
 

@@ -71,8 +71,24 @@ The penalties already act nearly alike without scaling, so the outcome that scal
 
 The scaled c = 4 run is still worth doing as the plan's check. A model that matches the unscaled c = 4 run would confirm that, in this setup, the size channel contributes little.
 
+## The scaled check (run 17 December)
+
+I trained the 2B at c = 4 with scaling on (`round0_2b_c4_scaled`), with every other setting the same as the unscaled c = 4 run, and graded it under the new column rule:
+
+| Trained at | Scored at c = 0.5 | Scored at c = 1 | Scored at c = 4 | Answerable questions declined |
+|---|---|---|---|---|
+| c = 1, unscaled | 60.9 | 51.8 | −2.7 | 16.6% |
+| c = 4, unscaled | 58.0 | 49.4 | −2.6 | 22.4% |
+| c = 4, scaled | 58.7 | 50.4 | 0.8 | 23.2% |
+
+The scaled model matches the unscaled one. Its score at c = 4 is 3.4 points higher, but a paired bootstrap over the 2,240 questions (re-drawing the question set 10,000 times and recomputing the gap each time) puts the gap anywhere from −2.4 to 9.3, so it is inside the noise. It declines 0.8 points more answerable questions than the unscaled c = 4 model (interval −0.6 to 2.2: also noise).
+
+The sign channel survives scaling. Both c = 4 models decline more answerable questions than the c = 1 model: 5.8 points more unscaled (interval 4.1 to 7.4) and 6.6 more scaled (4.9 to 8.1). Both intervals stay clear of 0. That is the part of the penalty's effect that comes from which answers rank below which, and scaling keeps it.
+
+So the check confirms what the note expected: in this setup the size channel contributes little, and scaling does not make every c act alike. The penalties already act nearly alike, and the small difference they do make, more declines at higher c, comes from the sign channel. Each setting was trained once, so seed-to-seed variation is not in these intervals.
+
 ## For the paper
 
 - **Method section:** the advantage definition, the example table without scaling, and one sentence on why scaling is off.
-- **Results or discussion:** the round-0 table above, with the finding that the penalties produced nearly the same models at this training length, and the scaled c = 4 check once it has run.
+- **Results or discussion:** the round-0 table above, with the finding that the penalties produced nearly the same models at this training length, and the scaled c = 4 check, which matched the unscaled c = 4 model.
 - **A figure:** the interactive version of this example (the 2 questions as nudge bars, toggled between scaled and unscaled) becomes a 2-panel static figure.

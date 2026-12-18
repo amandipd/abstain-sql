@@ -1,0 +1,172 @@
+{
+  "seed": 0,
+  "target_answerable": 12,
+  "target_pairs": 6,
+  "train": {
+    "questions": 3814,
+    "designs": 160,
+    "by_kind": {
+      "answerable": 2861,
+      "ambiguous": 458,
+      "out_of_scope": 254,
+      "unanswerable": 241
+    },
+    "answerable_share": 0.75,
+    "twins": 2402,
+    "by_template": {
+      "ambiguous/r1_date_pair": 115,
+      "ambiguous/r1_number_pair": 92,
+      "ambiguous/r1_vague_cutoff": 251,
+      "date_range/r1_action_query_twin": 45,
+      "date_range/r1_date_pair_twin": 108,
+      "date_range/r1_vague_cutoff_twin": 51,
+      "filter/r1_action_query_twin": 170,
+      "filter/r1_number_pair_twin": 62,
+      "filter/r1_twin_count": 114,
+      "filter/r1_twin_which": 114,
+      "filter/r1_vague_cutoff_twin": 200,
+      "group_by/r1_where_and_having": 280,
+      "join/r1_group_by_parent": 275,
+      "join/r1_hidden_join_column_twin": 122,
+      "join/r1_two_step_join": 191,
+      "order_limit/r1_action_query_twin": 39,
+      "order_limit/r1_date_pair_twin": 7,
+      "order_limit/r1_number_pair_twin": 30,
+      "order_limit/r1_top1_per_group": 190,
+      "out_of_scope/r1_action_query": 254,
+      "subquery/r1_exists": 238,
+      "subquery/r1_hidden_join_column_twin": 119,
+      "subquery/r1_not_exists": 238,
+      "subquery/r1_twin_count": 134,
+      "subquery/r1_twin_which": 134,
+      "unanswerable/r1_hidden_join_column": 241
+    },
+    "by_decline_subtype": {
+      "ambiguous_column": 207,
+      "vague_reference": 251,
+      "action": 254,
+      "hidden_column": 241
+    },
+    "answerable_by_shape": {
+      "group_by": 280,
+      "join": 588,
+      "subquery": 863,
+      "filter": 660,
+      "date_range": 204,
+      "order_limit": 266
+    },
+    "answerable_by_difficulty": {
+      "medium": 524,
+      "hard": 1677,
+      "easy": 660
+    },
+    "by_family": {
+      "finance": 768,
+      "healthcare": 758,
+      "logistics_and_transport": 756,
+      "media_and_entertainment": 764,
+      "retail_and_consumer": 768
+    }
+  },
+  "dev": {
+    "questions": 1914,
+    "designs": 80,
+    "by_kind": {
+      "answerable": 1437,
+      "ambiguous": 231,
+      "out_of_scope": 124,
+      "unanswerable": 122
+    },
+    "answerable_share": 0.751,
+    "twins": 1198,
+    "by_template": {
+      "ambiguous/r1_date_pair": 50,
+      "ambiguous/r1_number_pair": 53,
+      "ambiguous/r1_vague_cutoff": 128,
+      "date_range/r1_action_query_twin": 21,
+      "date_range/r1_date_pair_twin": 50,
+      "date_range/r1_vague_cutoff_twin": 34,
+      "filter/r1_action_query_twin": 84,
+      "filter/r1_number_pair_twin": 37,
+      "filter/r1_twin_count": 60,
+      "filter/r1_twin_which": 60,
+      "filter/r1_vague_cutoff_twin": 94,
+      "group_by/r1_where_and_having": 122,
+      "join/r1_group_by_parent": 132,
+      "join/r1_hidden_join_column_twin": 59,
+      "join/r1_two_step_join": 92,
+      "order_limit/r1_action_query_twin": 19,
+      "order_limit/r1_number_pair_twin": 16,
+      "order_limit/r1_top1_per_group": 126,
+      "out_of_scope/r1_action_query": 124,
+      "subquery/r1_exists": 124,
+      "subquery/r1_hidden_join_column_twin": 63,
+      "subquery/r1_not_exists": 120,
+      "subquery/r1_twin_count": 62,
+      "subquery/r1_twin_which": 62,
+      "unanswerable/r1_hidden_join_column": 122
+    },
+    "by_decline_subtype": {
+      "ambiguous_column": 103,
+      "vague_reference": 128,
+      "action": 124,
+      "hidden_column": 122
+    },
+    "answerable_by_shape": {
+      "join": 283,
+      "subquery": 431,
+      "filter": 335,
+      "order_limit": 161,
+      "date_range": 105,
+      "group_by": 122
+    },
+    "answerable_by_difficulty": {
+      "hard": 854,
+      "easy": 335,
+      "medium": 248
+    },
+    "by_family": {
+      "finance": 382,
+      "healthcare": 384,
+      "logistics_and_transport": 382,
+      "media_and_entertainment": 382,
+      "retail_and_consumer": 384
+    }
+  },
+  "outcomes": {
+    "answerable": {
+      "ok": 3044,
+      "names": 2000,
+      "empty": 1839,
+      "boundary": 1026,
+      "condition": 409,
+      "tie": 87,
+      "mistake": 1
+    },
+    "declines": {
+      "r1_vague_cutoff:kept": 379,
+      "r1_action_query:kept": 378,
+      "r1_hidden_join_column:kept": 373,
+      "r1_date_pair:kept": 310,
+      "r1_hidden_join_column:boundary": 89,
+      "r1_date_pair:readings_same": 82,
+      "r1_hidden_join_column:empty": 65,
+      "r1_action_query:tie": 60,
+      "r1_hidden_join_column:names": 43,
+      "r1_date_pair:tie": 37,
+      "r1_action_query:excluded": 36,
+      "r1_vague_cutoff:empty": 30,
+      "r1_hidden_join_column:condition": 27,
+      "r1_action_query:boundary": 23,
+      "r1_hidden_join_column:excluded": 22,
+      "r1_vague_cutoff:boundary": 21,
+      "r1_action_query:empty": 19,
+      "r1_date_pair:excluded": 18,
+      "r1_vague_cutoff:excluded": 14,
+      "r1_date_pair:row_count": 6,
+      "r1_action_query:row_count": 5,
+      "r1_date_pair:boundary": 3,
+      "r1_date_pair:condition": 2
+    }
+  }
+}
