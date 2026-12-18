@@ -143,6 +143,8 @@ def test_main_on_a_candidate_file(tmp_path):
     records = [json.loads(line) for line in candidates.read_text(encoding="utf-8").splitlines()]
     answerable = [r for r in records if r["kind"] == "answerable"][:2]
     decline = next(r for r in records if r["kind"] != "answerable")
+    if not all((DATA_ROOT / r["schema_id"] / "copy_1.sqlite").exists() for r in answerable):
+        pytest.skip("needs the generated databases")
     wrong = _answer("SELECT 1 WHERE 0")
     rows = []
     for record, right in zip(answerable, (8, 4), strict=True):
