@@ -62,7 +62,28 @@ python -m train.grpo_train --config train/configs/round0_2b_c1.yaml
 uv run python -m eval.grade runs/zero_shot/<answers>.jsonl
 ```
 
-Every dependency is pinned in `uv.lock`, so the laptop and the GPU machine run identical versions. Training a 2B for 300 steps takes about 2 hours on one A100 GPU, about $2.50 of rented time.
+Every dependency is pinned in `uv.lock`, so the laptop and the GPU machine run identical versions.
+
+## Training setup
+
+Each run trains on one rented GPU. I ran the round-0 2B runs on Thunder Compute; earlier smoke tests and the round-0 difficulty filters ran on Modal. `infra/ssh_runner.py` drives any Linux GPU machine over SSH, and `infra/modal_app.py` drives Modal.
+
+| Setting | Value |
+|---|---|
+| GPU | 1 NVIDIA A100 80 GB (SXM4), Ubuntu, CUDA 13.0 |
+| Cost | $1.09 an hour on Thunder Compute |
+| Time | about 2 hours 15 minutes for 300 steps of the 2B; about 2.5 hours with setup and scoring |
+| Peak GPU memory | about 28.5 GB for the 2B |
+| Libraries | TRL 1.19.0 (GRPO trainer), vLLM 0.32.0 (answer sampling, sharing the GPU with training), PEFT 0.22.0, transformers 5.19.0, torch 2.13.0 |
+| Model | Qwen3.5-2B in bfloat16, thinking off |
+| Adapter | LoRA rank 16, alpha 32, on every attention and MLP projection |
+| Steps | 300; each draws 8 questions and samples 8 answers per question, so 64 answers a step |
+| Loss | `dr_grpo`, no reward scaling, no KL penalty, clip 0.2 |
+| Learning rate | 1e-6, linear decay |
+| Sampling | temperature 1.0, answers capped at 512 tokens; answers cut off at the cap are left out of the loss |
+| Checkpoints | every 25 steps, so a lost machine costs at most 25 steps |
+
+Grading runs on a laptop CPU with the same code the training reward uses, so training and evaluation can never score an answer differently.
 
 The code is MIT licensed; see [LICENSE](LICENSE).
 
