@@ -31,7 +31,11 @@ All on 2,240 practice questions from topics the model never trained on, at c = 1
 
 One round of training took the 2B from worse than silence to well above it, and the 4B from 64.4 to 84.3, almost all by learning to decline. The 9B did not move: it already got 98% of answerable questions right, and most of its training questions were ones it never got wrong. On a 200-question subset the trained 4B and 9B both score 88; the frontier models (GPT-6.3 Astra, Claude Fable 5.2, Gemini 4 Carbon) score 94.5 to 100. Details: [round 1](results/rounds/round_1_results.md), [4B and 9B](results/rounds/round_0_4b_9b_results.md).
 
-Full scoreboard: [results/scoreboard/](results/scoreboard/).
+On the 200-question subset, every model side by side, including the frontier models:
+
+![Reliability score on the 200-question dev subset, penalty 1: frontier models 94.5 to 100, trained 4B and 9B 88, trained 2B 45 to 55.5, untrained 2B −35](results/scoreboard/reliability_dev200.svg)
+
+Full scoreboard: [results/scoreboard/](results/scoreboard/); `python -m results.scoreboard.plot` redraws the chart from it.
 
 ## How it works
 

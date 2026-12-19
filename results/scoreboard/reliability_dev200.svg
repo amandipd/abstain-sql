@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="644" viewBox="0 0 860 644" role="img" aria-labelledby="t d">
+<title id="t">Reliability score out of 100 on the 200-question dev subset, penalty 1</title>
+<desc id="d">GPT-6.3 Astra: 100; Claude Fable 5.2: 99; Gemini 4 Carbon: 94.5; Qwen 9B, untrained: 89; Qwen 4B, round 0: 88; Qwen 9B, round 0: 88; Qwen 4B, untrained: 66; Qwen 2B, round 1: 55.5; Qwen 2B, round 0 (penalty 4): 53; Qwen 2B, round 0 (penalty 4, scaled): 51.5; Qwen 2B, round 0: 49.5; Qwen 2B, round 0 (penalty 0.5): 47.5; Qwen 2B, round 0 (cut-offs counted): 45; Qwen 2B, trained without declining: −17; Qwen 2B, untrained: −35; Qwen 0.8B, untrained: −55; decline everything: 30</desc>
+<rect width="860" height="644" fill="#ffffff"/>
+<text x="24.0" y="32.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#191919" text-anchor="start" font-weight="600">Reliability score, out of 100</text>
+<text x="24.0" y="54.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#666666" text-anchor="start">200 dev questions. +1 for a right answer or a right decline, 0 for declining an answerable question, −1 for a wrong answer.</text>
+<rect x="24.0" y="70" width="12" height="12" rx="2" fill="#257de0"/>
+<text x="42.0" y="80.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#191919" text-anchor="start">My trained models</text>
+<rect x="186.4" y="70" width="12" height="12" rx="2" fill="#8c8c8c"/>
+<text x="204.4" y="80.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#191919" text-anchor="start">Untrained models</text>
+<rect x="341.6" y="70" width="12" height="12" rx="2" fill="#f47230"/>
+<text x="359.6" y="80.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#191919" text-anchor="start">Frontier models</text>
+<line x1="489.6" y1="76.0" x2="505.6" y2="76.0" stroke="#666666" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="511.6" y="80.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#191919" text-anchor="start">Decline everything</text>
+<line x1="270.0" y1="114.0" x2="270.0" y2="600.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="270.0" y="620.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#666666" text-anchor="middle">−100</text>
+<line x1="405.0" y1="114.0" x2="405.0" y2="600.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="405.0" y="620.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#666666" text-anchor="middle">−50</text>
+<line x1="540.0" y1="114.0" x2="540.0" y2="600.0" stroke="#bdbdbd" stroke-width="1"/>
+<text x="540.0" y="620.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#666666" text-anchor="middle">0</text>
+<line x1="675.0" y1="114.0" x2="675.0" y2="600.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="675.0" y="620.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#666666" text-anchor="middle">50</text>
+<line x1="810.0" y1="114.0" x2="810.0" y2="600.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="810.0" y="620.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#666666" text-anchor="middle">100</text>
+<text x="258.0" y="139.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#191919" text-anchor="end">GPT-6.3 Astra</text>
+<path d="M540.0,126.0 H806.0 Q810.0,126.0 810.0,130.0 V140.0 Q810.0,144.0 806.0,144.0 H540.0 Z" fill="#f47230"/>
+<text x="816.0" y="139.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="start">100</text>
+<text x="258.0" y="169.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#191919" text-anchor="end">Claude Fable 5.2</text>
+<path d="M540.0,156.0 H803.3 Q807.3,156.0 807.3,160.0 V170.0 Q807.3,174.0 803.3,174.0 H540.0 Z" fill="#f47230"/>
+<text x="813.3" y="169.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="start">99</text>
+<text x="258.0" y="199.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#191919" text-anchor="end">Gemini 4 Carbon</text>
+<path d="M540.0,186.0 H791.1 Q795.1,186.0 795.1,190.0 V200.0 Q795.1,204.0 791.1,204.0 H540.0 Z" fill="#f47230"/>
+<text x="801.1" y="199.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="start">94.5</text>
+<text x="258.0" y="229.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#191919" text-anchor="end">Qwen 9B, untrained</text>
+<path d="M540.0,216.0 H776.3 Q780.3,216.0 780.3,220.0 V230.0 Q780.3,234.0 776.3,234.0 H540.0 Z" fill="#8c8c8c"/>
+<text x="786.3" y="229.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="start">89</text>
+<text x="258.0" y="259.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#191919" text-anchor="end">Qwen 4B, round 0</text>
+<path d="M540.0,246.0 H773.6 Q777.6,246.0 777.6,250.0 V260.0 Q777.6,264.0 773.6,264.0 H540.0 Z" fill="#257de0"/>
+<text x="783.6" y="259.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="start">88</text>
+<text x="258.0" y="289.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#191919" text-anchor="end">Qwen 9B, round 0</text>
+<path d="M540.0,276.0 H773.6 Q777.6,276.0 777.6,280.0 V290.0 Q777.6,294.0 773.6,294.0 H540.0 Z" fill="#257de0"/>
+<text x="783.6" y="289.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="start">88</text>
+<text x="258.0" y="319.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#191919" text-anchor="end">Qwen 4B, untrained</text>
+<path d="M540.0,306.0 H714.2 Q718.2,306.0 718.2,310.0 V320.0 Q718.2,324.0 714.2,324.0 H540.0 Z" fill="#8c8c8c"/>
+<text x="724.2" y="319.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="start">66</text>
+<text x="258.0" y="349.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#191919" text-anchor="end">Qwen 2B, round 1</text>
+<path d="M540.0,336.0 H685.8 Q689.8,336.0 689.8,340.0 V350.0 Q689.8,354.0 685.8,354.0 H540.0 Z" fill="#257de0"/>
+<text x="695.8" y="349.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="start">55.5</text>
+<text x="258.0" y="379.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#191919" text-anchor="end">Qwen 2B, round 0 (penalty 4)</text>
+<path d="M540.0,366.0 H679.1 Q683.1,366.0 683.1,370.0 V380.0 Q683.1,384.0 679.1,384.0 H540.0 Z" fill="#257de0"/>
+<text x="689.1" y="379.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="start">53</text>
+<text x="258.0" y="409.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#191919" text-anchor="end">Qwen 2B, round 0 (penalty 4, scaled)</text>
+<path d="M540.0,396.0 H675.0 Q679.0,396.0 679.0,400.0 V410.0 Q679.0,414.0 675.0,414.0 H540.0 Z" fill="#257de0"/>
+<text x="685.0" y="409.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="start">51.5</text>
+<text x="258.0" y="439.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#191919" text-anchor="end">Qwen 2B, round 0</text>
+<path d="M540.0,426.0 H669.7 Q673.7,426.0 673.7,430.0 V440.0 Q673.7,444.0 669.7,444.0 H540.0 Z" fill="#257de0"/>
+<text x="679.7" y="439.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="start">49.5</text>
+<text x="258.0" y="469.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#191919" text-anchor="end">Qwen 2B, round 0 (penalty 0.5)</text>
+<path d="M540.0,456.0 H664.2 Q668.2,456.0 668.2,460.0 V470.0 Q668.2,474.0 664.2,474.0 H540.0 Z" fill="#257de0"/>
+<text x="674.2" y="469.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="start">47.5</text>
+<text x="258.0" y="499.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#191919" text-anchor="end">Qwen 2B, round 0 (cut-offs counted)</text>
+<path d="M540.0,486.0 H657.5 Q661.5,486.0 661.5,490.0 V500.0 Q661.5,504.0 657.5,504.0 H540.0 Z" fill="#257de0"/>
+<text x="667.5" y="499.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="start">45</text>
+<text x="258.0" y="529.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#191919" text-anchor="end">Qwen 2B, trained without declining</text>
+<path d="M540.0,516.0 H498.1 Q494.1,516.0 494.1,520.0 V530.0 Q494.1,534.0 498.1,534.0 H540.0 Z" fill="#257de0"/>
+<text x="488.1" y="529.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="end">−17</text>
+<text x="258.0" y="559.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#191919" text-anchor="end">Qwen 2B, untrained</text>
+<path d="M540.0,546.0 H449.5 Q445.5,546.0 445.5,550.0 V560.0 Q445.5,564.0 449.5,564.0 H540.0 Z" fill="#8c8c8c"/>
+<text x="439.5" y="559.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="end">−35</text>
+<text x="258.0" y="589.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#191919" text-anchor="end">Qwen 0.8B, untrained</text>
+<path d="M540.0,576.0 H395.5 Q391.5,576.0 391.5,580.0 V590.0 Q391.5,594.0 395.5,594.0 H540.0 Z" fill="#8c8c8c"/>
+<text x="385.5" y="589.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="end">−55</text>
+<line x1="621.0" y1="114.0" x2="621.0" y2="600.0" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="621.0" y="108.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#666666" text-anchor="middle">Decline everything: 30</text>
+</svg>
