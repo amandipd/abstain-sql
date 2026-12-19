@@ -189,6 +189,7 @@ def build_reward_funcs(
     allow_abstain: bool = True,
     timeout_s: float | None = None,
     completions_path: Path | None = None,
+    decline_penalty: float = 0.0,
 ) -> tuple[list[Callable], list[float]]:
     """The reward functions for GRPOTrainer(reward_funcs=...) and their weights for GRPOConfig(reward_weights=...).
 
@@ -196,6 +197,8 @@ def build_reward_funcs(
     data/instances/questions.jsonl. root: the folder of database copies, by default data/instances. allow_abstain:
     False for the accuracy-only baseline. timeout_s: seconds per query per copy, by default the checker's.
     completions_path: if given, every graded completion is appended there (CompletionsLog).
+    decline_penalty: subtracted from the reward for declining an answerable question, which otherwise earns 0
+    (plan step 7A.13, after Abstain-R1). Training only; evaluation keeps RS(c). 0 leaves plan.md's reward as it is.
     """
     records = load_records() if records is None else records
     log = CompletionsLog(completions_path, records) if completions_path is not None else None
@@ -218,7 +221,10 @@ def build_reward_funcs(
         log_extra = kwargs.get("log_extra")
         if callable(log_extra):  # TRL adds the outcome as a column of its completions table
             log_extra("outcome", [r["outcome"] for r in rows])
-        return [r["reward"] for r in rows]
+        return [
+            r["reward"] - decline_penalty if r["kind"] == ANSWERABLE and r["outcome"] == ABSTAINED else r["reward"]
+            for r in rows
+        ]
 
     def declined_answerable(prompts, completions, **kwargs) -> list[float | None]:
         """1 if an answerable question was declined, 0 if not; None on questions to decline."""

@@ -51,10 +51,11 @@ Struck-through steps are done. The full plan, with costs and the rules each resu
 8. Redo the 9B's round 0 with harder questions picked for it, including vague questions paired with clear twins
 9. Rerun the 2B's round 1 twice, and compare it with 300 more steps on the old questions and with random new questions
 10. Compare with methods that need no reward training: declining when 8 samples disagree, and plain fine-tuning on the right answers
-11. Test the trained models on TrustSQL's real databases
-12. Run rounds 2 and 3, only if round 1 beats the extra-training comparison
-13. Final test against the frontier models on the held-out test split
-14. Certify each final model's error rate, then write it up
+11. Charge the 2B for declining questions it could answer, to cut its 17% of needless declines
+12. Test the trained models on TrustSQL's real databases
+13. Run rounds 2 and 3, only if round 1 beats the extra-training comparison
+14. Final test against the frontier models on the held-out test split
+15. Certify each final model's error rate, then write it up
 
 ## How it works
 

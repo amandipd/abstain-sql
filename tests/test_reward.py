@@ -323,3 +323,14 @@ def test_completions_log_is_off_by_default_and_skips_other_processes(tmp_path, r
     _run(funcs[0], ["p"], [_sql(q["gold_sql"])], question_id=[q["question_id"]], trainer_state=other)
     _run(funcs[0], ["p"], [_sql(q["gold_sql"])], question_id=[q["question_id"]])  # no trainer_state: skipped
     assert not path.exists()
+
+
+@needs_data
+@pytest.mark.parametrize("penalty", [0.0, 1.0])
+def test_decline_penalty_charges_only_declined_answerable_questions(records, questions, penalty):
+    answerable = questions["answerable"]
+    to_decline = next(q for k, q in questions.items() if k != "answerable")
+    qids = [answerable["question_id"], answerable["question_id"], to_decline["question_id"]]
+    completions = [ABSTAIN, _sql(answerable["gold_sql"]), ABSTAIN]
+    funcs, _ = rw.build_reward_funcs(1.0, records=records, decline_penalty=penalty)
+    assert _run(funcs[0], ["p"] * 3, completions, question_id=qids) == [-penalty, 1.0, 1.0]

@@ -95,6 +95,7 @@ DEFAULTS: dict = {
     # What the run is
     "init_checkpoint": None,  # a LoRA adapter folder to start from (decision D10), or null for a fresh adapter
     "allow_abstain": True,  # False: the accuracy-only baseline's prompt and reward, answerable questions only
+    "decline_penalty": 0.0,  # subtracted for declining an answerable question (plan step 7A.13); 0 is plan.md's reward
     "num_questions": None,  # null: every question; else a seeded sample, in proportion by kind
     "log_completions": True,  # append every graded completion to completions.jsonl (plan step 6.2's audit)
     "data_root": "data/instances",  # holds questions.jsonl and <schema_id>/schema.json and the database copies
@@ -208,6 +209,7 @@ def resolve_config(raw: dict) -> dict:
         _check(cfg, key, cfg[key] is None or (_is_int(cfg[key]) and cfg[key] >= 1), "null or a positive integer")
     for key, test, want in (
         ("c", lambda v: v >= 0, "a number of at least 0"),
+        ("decline_penalty", lambda v: v >= 0, "a number of at least 0"),
         ("learning_rate", lambda v: v > 0, "a positive number (write 1.0e-6, not 1e-6, so YAML reads a number)"),
         ("temperature", lambda v: v > 0, "a positive number"),
         ("beta", lambda v: v >= 0, "a number of at least 0"),
@@ -561,6 +563,7 @@ def train(cfg: dict, output_dir: Path, resume: str = "auto") -> Path:
         root=data_root,
         allow_abstain=cfg["allow_abstain"],
         completions_path=completions_path,
+        decline_penalty=cfg["decline_penalty"],
     )
 
     init = repo_path(cfg["init_checkpoint"]) if cfg["init_checkpoint"] else None
