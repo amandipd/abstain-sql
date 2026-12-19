@@ -78,18 +78,30 @@ Every choice the write-up must justify goes here, dated, with the reason. The 13
 ### D13: A difficulty filter per size, or the 2B's filter for every size
 
 - **Default:** each size samples its own 8 answers per question and keeps the questions it solves some but not all of the time, because a question the 4B always solves teaches it nothing. About $1 of Modal credit per size (estimate).
-- **Settled at:** plan step 7.9.
-- **Status:** open.
+- **Settled at:** plan step 7A.
+- **Status:** settled 2026-12-19: each size filters for itself (see below).
 
 ### D14: The main c
 
 - **Default:** c = 1, the middle penalty, gets the 3 seeds and the 0.8B and 4B runs, unless round 0 shows it gives no learning signal.
 - **Settled at:** plan step 7.1.
-- **Status:** open.
+- **Status:** settled 2026-12-19: c = 1 (see below).
 
 ## Settled so far
 
 Newest entries sit near the top. A decision from the plan's table keeps its ID in the heading; the rest sit outside the table.
+
+### The conclusive experiment: one recipe on 3 sizes, the depth on the 2B (2026-12-19)
+
+Round 0 ran on the 2B, 4B and 9B, 1 seed each. On the 2,240 dev questions at c = 1 the 4B went from 64.4 to 84.3 and the 9B from 87.0 to 86.7; the 2B's round 1 added 4.1 points over its round 0. I chose the full plan in plan Phase 7A (about $63 of GPU time) over a $24 fallback. The main result runs on the 2B, 4B and 9B with one shared recipe, 3 seeds each where the budget allows; the controls and ablations run on the 2B; the 9B's round 0 is redone with harder questions and no always-right anchors, because 75% of its training groups had zero reward variance. The 0.8B drops out. This follows what published work does: SQL-R1, Reasoning-SQL and Arctic-Text2SQL-R1 train 3 sizes with one recipe, and Meta's RL scaling study and TruthRL run their ablations on one size. Sources and costs: `reports/Next experiment across model sizes.md`.
+
+### D13 (settled 2026-12-19): each size filters for itself
+
+Every published method measures difficulty on the model being trained (DAPO, Polaris, SwS). A fair size comparison shares the question generator, the 1-to-7-of-8 band and the step budget, and each model keeps its own subset; the kept counts are reported. Handing one size questions filtered for another, or padding a thin filter with always-right questions as round 0 did for the 9B, leaves most groups with no learning signal.
+
+### D14 (settled 2026-12-19): the main c is 1
+
+Round 0 gave signal at c = 1 for every size. The 2B trained at c = 0.5 scores within about 1 point of the c = 1 model at either evaluation penalty (60.4 against 60.9 at c = 0.5; 50.7 against 51.8 at c = 1), so c = 1 keeps the seeds and the larger sizes, and 2 seeds at c = 0.5 (plan step 7A.8) test whether the training penalty matters at all.
 
 ### An extra column the gold query computes no longer fails (2026-12-17)
 
