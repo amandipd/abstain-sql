@@ -23,9 +23,13 @@ All on 2,240 practice questions from topics the model never trained on, at c = 1
 | Qwen3.5-2B, untrained | −19.2 |
 | Decline everything | 28.6 |
 | Qwen3.5-2B, after round 0 of training | 51.8 |
+| Qwen3.5-2B, after round 1 | 55.9 |
 | Qwen3.5-4B, untrained | 64.4 |
+| Qwen3.5-4B, after round 0 | 84.3 |
+| Qwen3.5-9B, untrained | 87.0 |
+| Qwen3.5-9B, after round 0 | 86.7 |
 
-One round of training took the 2B from worse than silence to well above it. Frontier models (GPT-6.3 Astra, Claude Fable 5.2, Gemini 4 Carbon) score 94.5 to 100 on a 200-question subset, so the gap is still large. Round 1 is training now.
+One round of training took the 2B from worse than silence to well above it, and the 4B from 64.4 to 84.3, almost all by learning to decline. The 9B did not move: it already got 98% of answerable questions right, and most of its training questions were ones it never got wrong. On a 200-question subset the trained 4B and 9B both score 88; the frontier models (GPT-6.3 Astra, Claude Fable 5.2, Gemini 4 Carbon) score 94.5 to 100. Details: [round 1](results/rounds/round_1_results.md), [4B and 9B](results/rounds/round_0_4b_9b_results.md).
 
 Full scoreboard: [results/scoreboard/](results/scoreboard/).
 
@@ -72,10 +76,10 @@ Each run trains on one rented GPU. I ran the round-0 2B runs on Thunder Compute;
 |---|---|
 | GPU | 1 NVIDIA A100 80 GB (SXM4), Ubuntu, CUDA 13.0 |
 | Cost | $1.09 an hour on Thunder Compute |
-| Time | about 2 hours 15 minutes for 300 steps of the 2B; about 2.5 hours with setup and scoring |
-| Peak GPU memory | about 28.5 GB for the 2B |
+| Time | for 300 steps: about 2 hours 15 minutes for the 2B, 4 hours 40 minutes for the 4B, 5 hours 30 minutes for the 9B |
+| Peak GPU memory | about 28.5 GB for the 2B, about 46.4 GB for the 9B |
 | Libraries | TRL 1.19.0 (GRPO trainer), vLLM 0.32.0 (answer sampling, sharing the GPU with training), PEFT 0.22.0, transformers 5.19.0, torch 2.13.0 |
-| Model | Qwen3.5-2B in bfloat16, thinking off |
+| Model | Qwen3.5-2B, 4B or 9B in bfloat16, thinking off |
 | Adapter | LoRA rank 16, alpha 32, on every attention and MLP projection |
 | Steps | 300; each draws 8 questions and samples 8 answers per question, so 64 answers a step |
 | Loss | `dr_grpo`, no reward scaling, no KL penalty, clip 0.2 |

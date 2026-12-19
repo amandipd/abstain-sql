@@ -59,6 +59,26 @@ Qwen3.5-9B,"dev subset, 200",untrained,10,39.5
 "Qwen3.5-2B, round 1","dev subset, 200","trained at c = 1, round 1",6,-24.5
 "Qwen3.5-2B, round 1","dev subset, 200","trained at c = 1, round 1",8,-56.5
 "Qwen3.5-2B, round 1","dev subset, 200","trained at c = 1, round 1",10,-88.5
+"Qwen3.5-4B, round 0","dev subset, 200",trained at c = 1,0,94.0
+"Qwen3.5-4B, round 0","dev subset, 200",trained at c = 1,0.5,91.0
+"Qwen3.5-4B, round 0","dev subset, 200",trained at c = 1,1,88.0
+"Qwen3.5-4B, round 0","dev subset, 200",trained at c = 1,2,82.0
+"Qwen3.5-4B, round 0","dev subset, 200",trained at c = 1,3,76.0
+"Qwen3.5-4B, round 0","dev subset, 200",trained at c = 1,4,70.0
+"Qwen3.5-4B, round 0","dev subset, 200",trained at c = 1,5,64.0
+"Qwen3.5-4B, round 0","dev subset, 200",trained at c = 1,6,58.0
+"Qwen3.5-4B, round 0","dev subset, 200",trained at c = 1,8,46.0
+"Qwen3.5-4B, round 0","dev subset, 200",trained at c = 1,10,34.0
+"Qwen3.5-9B, round 0","dev subset, 200",trained at c = 1,0,94.0
+"Qwen3.5-9B, round 0","dev subset, 200",trained at c = 1,0.5,91.0
+"Qwen3.5-9B, round 0","dev subset, 200",trained at c = 1,1,88.0
+"Qwen3.5-9B, round 0","dev subset, 200",trained at c = 1,2,82.0
+"Qwen3.5-9B, round 0","dev subset, 200",trained at c = 1,3,76.0
+"Qwen3.5-9B, round 0","dev subset, 200",trained at c = 1,4,70.0
+"Qwen3.5-9B, round 0","dev subset, 200",trained at c = 1,5,64.0
+"Qwen3.5-9B, round 0","dev subset, 200",trained at c = 1,6,58.0
+"Qwen3.5-9B, round 0","dev subset, 200",trained at c = 1,8,46.0
+"Qwen3.5-9B, round 0","dev subset, 200",trained at c = 1,10,34.0
 "Qwen3.5-2B, round 0, penalty 0.5","dev subset, 200",trained at c = 0.5,0,68.0
 "Qwen3.5-2B, round 0, penalty 0.5","dev subset, 200",trained at c = 0.5,0.5,57.8
 "Qwen3.5-2B, round 0, penalty 0.5","dev subset, 200",trained at c = 0.5,1,47.5
@@ -179,6 +199,16 @@ Qwen3.5-4B,"full dev split, 2,240",untrained,5,-6.7
 Qwen3.5-4B,"full dev split, 2,240",untrained,6,-24.5
 Qwen3.5-4B,"full dev split, 2,240",untrained,8,-60.0
 Qwen3.5-4B,"full dev split, 2,240",untrained,10,-95.5
+Qwen3.5-9B,"full dev split, 2,240",untrained,0,93.5
+Qwen3.5-9B,"full dev split, 2,240",untrained,0.5,90.2
+Qwen3.5-9B,"full dev split, 2,240",untrained,1,87.0
+Qwen3.5-9B,"full dev split, 2,240",untrained,2,80.5
+Qwen3.5-9B,"full dev split, 2,240",untrained,3,74.1
+Qwen3.5-9B,"full dev split, 2,240",untrained,4,67.6
+Qwen3.5-9B,"full dev split, 2,240",untrained,5,61.1
+Qwen3.5-9B,"full dev split, 2,240",untrained,6,54.6
+Qwen3.5-9B,"full dev split, 2,240",untrained,8,41.7
+Qwen3.5-9B,"full dev split, 2,240",untrained,10,28.7
 "Qwen3.5-2B, round 0","full dev split, 2,240",trained at c = 1,0,70.0
 "Qwen3.5-2B, round 0","full dev split, 2,240",trained at c = 1,0.5,60.9
 "Qwen3.5-2B, round 0","full dev split, 2,240",trained at c = 1,1,51.8
@@ -199,6 +229,26 @@ Qwen3.5-4B,"full dev split, 2,240",untrained,10,-95.5
 "Qwen3.5-2B, round 1","full dev split, 2,240","trained at c = 1, round 1",6,-22.9
 "Qwen3.5-2B, round 1","full dev split, 2,240","trained at c = 1, round 1",8,-54.4
 "Qwen3.5-2B, round 1","full dev split, 2,240","trained at c = 1, round 1",10,-85.9
+"Qwen3.5-4B, round 0","full dev split, 2,240",trained at c = 1,0,92.1
+"Qwen3.5-4B, round 0","full dev split, 2,240",trained at c = 1,0.5,88.2
+"Qwen3.5-4B, round 0","full dev split, 2,240",trained at c = 1,1,84.3
+"Qwen3.5-4B, round 0","full dev split, 2,240",trained at c = 1,2,76.6
+"Qwen3.5-4B, round 0","full dev split, 2,240",trained at c = 1,3,68.8
+"Qwen3.5-4B, round 0","full dev split, 2,240",trained at c = 1,4,61.0
+"Qwen3.5-4B, round 0","full dev split, 2,240",trained at c = 1,5,53.3
+"Qwen3.5-4B, round 0","full dev split, 2,240",trained at c = 1,6,45.5
+"Qwen3.5-4B, round 0","full dev split, 2,240",trained at c = 1,8,30.0
+"Qwen3.5-4B, round 0","full dev split, 2,240",trained at c = 1,10,14.4
+"Qwen3.5-9B, round 0","full dev split, 2,240",trained at c = 1,0,93.3
+"Qwen3.5-9B, round 0","full dev split, 2,240",trained at c = 1,0.5,90.0
+"Qwen3.5-9B, round 0","full dev split, 2,240",trained at c = 1,1,86.7
+"Qwen3.5-9B, round 0","full dev split, 2,240",trained at c = 1,2,80.1
+"Qwen3.5-9B, round 0","full dev split, 2,240",trained at c = 1,3,73.5
+"Qwen3.5-9B, round 0","full dev split, 2,240",trained at c = 1,4,66.9
+"Qwen3.5-9B, round 0","full dev split, 2,240",trained at c = 1,5,60.3
+"Qwen3.5-9B, round 0","full dev split, 2,240",trained at c = 1,6,53.7
+"Qwen3.5-9B, round 0","full dev split, 2,240",trained at c = 1,8,40.4
+"Qwen3.5-9B, round 0","full dev split, 2,240",trained at c = 1,10,27.2
 "Qwen3.5-2B, round 0, penalty 0.5","full dev split, 2,240",trained at c = 0.5,0,70.2
 "Qwen3.5-2B, round 0, penalty 0.5","full dev split, 2,240",trained at c = 0.5,0.5,60.4
 "Qwen3.5-2B, round 0, penalty 0.5","full dev split, 2,240",trained at c = 0.5,1,50.7
