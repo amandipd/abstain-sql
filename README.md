@@ -37,6 +37,25 @@ On the 200-question subset, every model side by side, including the frontier mod
 
 Full scoreboard: [results/scoreboard/](results/scoreboard/); `python -m results.scoreboard.plot` redraws the chart from it.
 
+## The plan
+
+Struck-through steps are done. The full plan, with costs and the rules each result must pass, is in [plan.md](plan.md).
+
+1. ~~Build the question generator and the grader~~
+2. ~~Score the untrained models: Qwen3.5 0.8B, 2B, 4B and 9B~~
+3. ~~Round 0 on the 2B: penalties 0.5, 1 and 4, plus an accuracy-only baseline~~
+4. ~~Score 3 frontier models on the 200-question subset~~
+5. ~~Round 1 on the 2B: harder questions aimed at its round-0 mistakes~~
+6. ~~Round 0 on the 4B and 9B~~
+7. Rerun round 0 on the 2B and 4B, 2 more times each, to measure how much luck moves a score
+8. Redo the 9B's round 0 with harder questions picked for it, including vague questions paired with clear twins
+9. Rerun the 2B's round 1 twice, and compare it with 300 more steps on the old questions and with random new questions
+10. Compare with methods that need no reward training: declining when 8 samples disagree, and plain fine-tuning on the right answers
+11. Test the trained models on TrustSQL's real databases
+12. Run rounds 2 and 3, only if round 1 beats the extra-training comparison
+13. Final test against the frontier models on the held-out test split
+14. Certify each final model's error rate, then write it up
+
 ## How it works
 
 - **Synthetic data.** Code templates build 480 database designs across 60 topics, fill each with made-up rows, and write questions SQL first, so every answer is known. About 70% are answerable; the rest should be declined.
