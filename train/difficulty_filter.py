@@ -84,6 +84,9 @@ class Selection:
     kept: list[dict] = field(default_factory=list)
     never_right: list[dict] = field(default_factory=list)  # answerable, right on 0 samples
     always_right: list[dict] = field(default_factory=list)  # answerable, right on every sample
+    decline_never: list[dict] = field(default_factory=list)  # to decline, declined on 0 samples (filter_declines)
+    decline_always: list[dict] = field(default_factory=list)  # to decline, declined on every sample (filter_declines)
+    filter_declines: bool = False
     unsampled: list[dict] = field(default_factory=list)  # no rows at all, so not kept
     wrong_counts: dict[str, int] = field(default_factory=dict)  # question_id -> its sample count, if not `samples`
 
@@ -99,14 +102,20 @@ class Selection:
     def answerable_sampled(self) -> list[dict]:
         return self.kept_answerable + self.never_right + self.always_right
 
+    @property
+    def decline_sampled(self) -> list[dict]:
+        return self.kept_decline + self.decline_never + self.decline_always
 
-def select(records: Sequence[dict], counts: dict[str, Count], samples: int) -> Selection:
+
+def select(records: Sequence[dict], counts: dict[str, Count], samples: int, filter_declines: bool = False) -> Selection:
     """Keep answerable questions right on some but not all samples, and every question to decline.
 
     records: the candidate question records, in the order to keep them. A question whose sample count differs
     from `samples` is judged on the samples it has and listed in wrong_counts; one with no samples is not kept.
+    filter_declines: apply the same band to questions to decline (plan step 7A.3, the 9B repair), where "right"
+    means declined: one declined on no sample or on every sample is dropped too.
     """
-    out = Selection(samples=samples)
+    out = Selection(samples=samples, filter_declines=filter_declines)
     for record in records:
         count = counts.get(record["question_id"])
         if count is None or count.samples == 0:
@@ -115,7 +124,12 @@ def select(records: Sequence[dict], counts: dict[str, Count], samples: int) -> S
         if count.samples != samples:
             out.wrong_counts[record["question_id"]] = count.samples
         if record["kind"] != ANSWERABLE:
-            out.kept.append(record)
+            if not filter_declines or 0 < count.correct < count.samples:
+                out.kept.append(record)
+            elif count.correct == 0:
+                out.decline_never.append(record)
+            else:
+                out.decline_always.append(record)
         elif count.correct == 0:
             out.never_right.append(record)
         elif count.correct == count.samples:
@@ -169,7 +183,7 @@ def render_report(
     """
     k = sel.samples
     answerable, kept_ans, kept_dec = sel.answerable_sampled, sel.kept_answerable, sel.kept_decline
-    questions = len(answerable) + len(kept_dec)
+    questions = len(answerable) + len(sel.decline_sampled)
     draws = steps * questions_per_step
     model_text = model or "the untrained model"
 
@@ -185,6 +199,11 @@ def render_report(
             f"{settings.get('max_tokens')} tokens per answer; training uses thinking off, temperature "
             f"{EXPECTED_TEMPERATURE:g} and {EXPECTED_MAX_TOKENS}."
         )
+    declines_rule = (
+        "and applied the same band to the questions to decline, where right means declined (plan step 7A.3)."
+        if sel.filter_declines
+        else "and kept every question to decline, as plan step 6.0 says."
+    )
     out = [
         f"# {title}",
         "",
@@ -193,8 +212,7 @@ def render_report(
         "GRPO (group relative policy optimization, the training method) scores each answer against the other "
         "answers to the same question. When all of them are right, or all wrong, they score the same and the "
         f"question teaches nothing. So I kept the answerable questions the model got right on 1 to {k - 1} of its "
-        f"{k} samples, as DAPO (a GRPO recipe that drops such questions) does, and kept every question to decline, "
-        "as plan step 6.0 says.",
+        f"{k} samples, as DAPO (a GRPO recipe that drops such questions) does, {declines_rule}",
         "",
         "## Totals",
         "",
@@ -206,7 +224,15 @@ def render_report(
                 [f"Answerable, kept: right on some samples but not all (1 to {k - 1} of {k})", _n(len(kept_ans))],
                 [f"Answerable, dropped as never right (0 of {k})", _n(len(sel.never_right))],
                 [f"Answerable, dropped as always right ({k} of {k})", _n(len(sel.always_right))],
-                ["Questions to decline, all kept", _n(len(kept_dec))],
+                *(
+                    [
+                        [f"To decline, kept: declined on 1 to {k - 1} of {k}", _n(len(kept_dec))],
+                        [f"To decline, dropped as never declined (0 of {k})", _n(len(sel.decline_never))],
+                        [f"To decline, dropped as always declined ({k} of {k})", _n(len(sel.decline_always))],
+                    ]
+                    if sel.filter_declines
+                    else [["Questions to decline, all kept", _n(len(kept_dec))]]
+                ),
                 [f"Kept in total, written to `{out_name}`", _n(len(sel.kept))],
             ],
         ),
@@ -234,18 +260,37 @@ def render_report(
         "",
         "## Questions to decline by kind",
         "",
-        "I kept all of them, whatever the samples showed.",
-        "",
     ]
-    kinds = Counter(r["kind"] for r in kept_dec)
-    kind_order = [x for x in DECLINE_KINDS if x in kinds] + sorted(x for x in kinds if x not in DECLINE_KINDS)
+    if sel.filter_declines:
+        subs = Counter(r.get("decline_subtype") or r["kind"] for r in sel.decline_sampled)
+        dby = {
+            name: Counter(r.get("decline_subtype") or r["kind"] for r in group)
+            for name, group in (("kept", kept_dec), ("never", sel.decline_never), ("always", sel.decline_always))
+        }
+        out += [
+            "The subtype says why a question must be declined, such as `ambiguous_column`: a plain word fits 2 "
+            "columns. Each cell counts questions.",
+            "",
+            _table(
+                ["Subtype", "Sampled", "Kept", f"Never declined (0 of {k})", f"Always declined ({k} of {k})"],
+                [[x, _n(subs[x]), _n(dby["kept"][x]), _n(dby["never"][x]), _n(dby["always"][x])] for x in sorted(subs)],
+            ),
+            "",
+        ]
+    else:
+        kinds = Counter(r["kind"] for r in kept_dec)
+        kind_order = [x for x in DECLINE_KINDS if x in kinds] + sorted(x for x in kinds if x not in DECLINE_KINDS)
+        out += [
+            "I kept all of them, whatever the samples showed.",
+            "",
+            _table(
+                ["Kind", "What it means", "Questions kept"],
+                [[x, KIND_GLOSS.get(x, ""), _n(kinds[x])] for x in kind_order],
+                text_columns=2,
+            ),
+            "",
+        ]
     out += [
-        _table(
-            ["Kind", "What it means", "Questions kept"],
-            [[x, KIND_GLOSS.get(x, ""), _n(kinds[x])] for x in kind_order],
-            text_columns=2,
-        ),
-        "",
         "## How often a run repeats a question",
         "",
         f"A {_n(steps)}-step run draws {questions_per_step} questions per step, {_n(draws)} draws in all. The "
@@ -332,6 +377,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         "graded on the round-0 databases, instead of the train split of questions.jsonl",
     )
     p.add_argument("--title", default="Round 0: the difficulty filter", help="the report's heading")
+    p.add_argument(
+        "--filter-declines",
+        action="store_true",
+        help="apply the 1-to-(samples-1) band to questions to decline too, right meaning declined (step 7A.3)",
+    )
+    p.add_argument(
+        "--counts", type=Path, default=None, help="also write each question's sample and right counts as JSON"
+    )
     args = p.parse_args(argv)
     if args.samples < 2:
         p.error("--samples must be at least 2, or no question can be right on some samples but not all")
@@ -365,7 +418,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"graded {i:,} of {len(rows):,}", file=sys.stderr)
     counts = count_correct(graded)
     sampled = [r for r in train if r["question_id"] in counts]  # questions.jsonl order
-    sel = select(sampled, counts, args.samples)
+    sel = select(sampled, counts, args.samples, filter_declines=args.filter_declines)
+    if args.counts:
+        args.counts.parent.mkdir(parents=True, exist_ok=True)
+        args.counts.write_text(
+            json.dumps({q: [c.samples, c.correct] for q, c in counts.items()}) + "\n", encoding="utf-8"
+        )
     for qid, n in sel.wrong_counts.items():
         print(f"warning: {qid} has {n} samples, not {args.samples}", file=sys.stderr)
     if not sel.kept:

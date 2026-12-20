@@ -1,0 +1,157 @@
+{
+  "seed": 0,
+  "target_answerable": 16,
+  "target_pairs": 12,
+  "train_new": {
+    "questions": 5158,
+    "designs": 160,
+    "by_kind": {
+      "answerable": 3859,
+      "out_of_scope": 480,
+      "ambiguous": 819
+    },
+    "answerable_share": 0.748,
+    "twins": 2598,
+    "by_template": {
+      "aggregate/r9_column_pair_twin": 121,
+      "aggregate/r9_share": 139,
+      "ambiguous/r9_column_pair": 819,
+      "date_range/r9_action_pair_twin": 103,
+      "date_range/r9_by_month": 269,
+      "date_range/r9_by_year": 277,
+      "date_range/r9_column_pair_twin": 360,
+      "date_range/r9_days_between": 188,
+      "filter/r9_action_pair_twin": 337,
+      "filter/r9_column_pair_twin": 181,
+      "group_by/r9_avg_of_counts": 277,
+      "group_by/r9_column_pair_twin": 64,
+      "group_by/r9_share": 77,
+      "join/r9_count_distinct": 270,
+      "order_limit/r9_action_pair_twin": 40,
+      "order_limit/r9_column_pair_twin": 93,
+      "order_limit/r9_nth_highest": 239,
+      "out_of_scope/r9_action_pair": 480,
+      "subquery/r9_above_group_avg": 285,
+      "subquery/r9_both": 242,
+      "subquery/r9_neither": 228,
+      "subquery/r9_share": 69
+    },
+    "by_decline_subtype": {
+      "action": 480,
+      "ambiguous_column": 819
+    },
+    "answerable_by_shape": {
+      "join": 270,
+      "subquery": 824,
+      "date_range": 1197,
+      "group_by": 418,
+      "aggregate": 260,
+      "filter": 518,
+      "order_limit": 372
+    },
+    "answerable_by_difficulty": {
+      "medium": 1888,
+      "hard": 1332,
+      "easy": 639
+    },
+    "by_family": {
+      "finance": 956,
+      "healthcare": 1052,
+      "logistics_and_transport": 914,
+      "media_and_entertainment": 1044,
+      "retail_and_consumer": 1192
+    }
+  },
+  "train_from_round_1": 3814,
+  "candidates": 8972,
+  "probe_dev": {
+    "questions": 2700,
+    "designs": 80,
+    "by_kind": {
+      "answerable": 1990,
+      "ambiguous": 470,
+      "out_of_scope": 240
+    },
+    "answerable_share": 0.737,
+    "twins": 1420,
+    "by_template": {
+      "aggregate/r9_column_pair_twin": 81,
+      "aggregate/r9_share": 71,
+      "ambiguous/r9_column_pair": 470,
+      "date_range/r9_action_pair_twin": 43,
+      "date_range/r9_by_month": 136,
+      "date_range/r9_by_year": 126,
+      "date_range/r9_column_pair_twin": 180,
+      "date_range/r9_days_between": 90,
+      "filter/r9_action_pair_twin": 172,
+      "filter/r9_column_pair_twin": 102,
+      "group_by/r9_avg_of_counts": 140,
+      "group_by/r9_column_pair_twin": 48,
+      "group_by/r9_share": 32,
+      "join/r9_count_distinct": 140,
+      "order_limit/r9_action_pair_twin": 25,
+      "order_limit/r9_column_pair_twin": 59,
+      "order_limit/r9_nth_highest": 144,
+      "out_of_scope/r9_action_pair": 240,
+      "subquery/r9_above_group_avg": 133,
+      "subquery/r9_both": 124,
+      "subquery/r9_neither": 119,
+      "subquery/r9_share": 25
+    },
+    "by_decline_subtype": {
+      "ambiguous_column": 470,
+      "action": 240
+    },
+    "answerable_by_shape": {
+      "aggregate": 152,
+      "group_by": 220,
+      "date_range": 575,
+      "subquery": 401,
+      "join": 140,
+      "order_limit": 228,
+      "filter": 274
+    },
+    "answerable_by_difficulty": {
+      "hard": 687,
+      "medium": 948,
+      "easy": 355
+    },
+    "by_family": {
+      "finance": 600,
+      "healthcare": 526,
+      "logistics_and_transport": 542,
+      "media_and_entertainment": 524,
+      "retail_and_consumer": 508
+    }
+  },
+  "outcomes": {
+    "answerable": {
+      "ok": 3840,
+      "names": 2105,
+      "empty": 1371,
+      "boundary": 1034,
+      "condition": 910,
+      "tie": 232,
+      "mistake": 30,
+      "constant": 4
+    },
+    "declines": {
+      "r9_column_pair:kept": 1289,
+      "r9_action_pair:kept": 720,
+      "r9_column_pair:capped": 686,
+      "r9_column_pair:readings_same": 328,
+      "r9_column_pair:tie": 266,
+      "r9_column_pair:row_count": 136,
+      "r9_action_pair:tie": 135,
+      "r9_action_pair:empty": 130,
+      "r9_column_pair:union_reading": 129,
+      "r9_action_pair:excluded": 123,
+      "r9_column_pair:excluded": 78,
+      "r9_action_pair:boundary": 77,
+      "r9_column_pair:boundary": 32,
+      "r9_action_pair:row_count": 11,
+      "r9_column_pair:condition": 6,
+      "r9_action_pair:condition": 1
+    }
+  }
+}

@@ -46,6 +46,28 @@ def test_select_keeps_every_decline_kind_whatever_its_samples():
     assert not sel.never_right and not sel.always_right
 
 
+def test_select_with_filter_declines_applies_the_band_to_declines():
+    records = [_record(f"amb{n}", kind="ambiguous") for n in (0, 3, 8)] + [_record("ans3")]
+    rows = _rows("amb0", 0) + _rows("amb3", 3) + _rows("amb8", 8) + _rows("ans3", 3)
+    sel = df.select(records, df.count_correct(rows), SAMPLES, filter_declines=True)
+    assert _ids(sel.kept) == ["amb3", "ans3"]
+    assert _ids(sel.decline_never) == ["amb0"]
+    assert _ids(sel.decline_always) == ["amb8"]
+    assert _ids(sel.decline_sampled) == ["amb3", "amb0", "amb8"]
+
+
+def test_render_report_with_filter_declines_counts_by_subtype():
+    records = [{**_record(f"amb{n}", kind="ambiguous"), "decline_subtype": "ambiguous_column"} for n in (0, 3, 8)] + [
+        _record("ans3")
+    ]
+    rows = _rows("amb0", 0) + _rows("amb3", 3) + _rows("amb8", 8) + _rows("ans3", 3)
+    sel = df.select(records, df.count_correct(rows), SAMPLES, filter_declines=True)
+    text = df.render_report(sel, input_name="x.jsonl", rows=len(rows), steps=300, questions_per_step=8, out_name="o")
+    assert "| To decline, dropped as never declined (0 of 8) | 1 |" in text
+    assert "| ambiguous_column | 3 | 1 | 1 | 1 |" in text
+    assert "Questions in the input | 4 |" in text
+
+
 def test_select_reports_wrong_sample_counts_and_judges_on_what_is_there():
     records = [_record("short_all"), _record("short_some"), _record("long"), _record("none")]
     rows = _rows("short_all", 7, total=7) + _rows("short_some", 3, total=5) + _rows("long", 9, total=9)

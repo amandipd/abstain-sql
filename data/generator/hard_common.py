@@ -85,12 +85,21 @@ def readings_differ(sql_a: str, sql_b: str, paths: list[Path]) -> bool:
 
 
 def answerable_record(
-    schema: dict, number: int, c: qs._Cand, counts: list[int], twin_question_id: str | None = None
+    schema: dict,
+    number: int,
+    c: qs._Cand,
+    counts: list[int],
+    twin_question_id: str | None = None,
+    id_prefix: str = ID_PREFIX,
+    round_: int = ROUND,
 ) -> dict:
-    """A round-0 answerable record (questions._record) with a round-1 id and the 2 round-1 fields."""
+    """A round-0 answerable record (questions._record) with a round-1 id and the 2 round-1 fields.
+
+    `id_prefix` and `round_` let a later pile (the 9B repair's `r9`) reuse the builder with its own ids.
+    """
     rec = qs._record(schema, number, c, counts)
-    rec["question_id"] = f"{schema['schema_id']}__{ID_PREFIX}a{number:03d}"
-    rec["round"] = ROUND
+    rec["question_id"] = f"{schema['schema_id']}__{id_prefix}a{number:03d}"
+    rec["round"] = round_
     rec["twin_question_id"] = twin_question_id
     return rec
 
@@ -106,15 +115,18 @@ def decline_record(
     hidden: tuple[tuple[str, str], ...] = (),
     source: dict | None = None,
     twin_question_id: str | None = None,
+    id_prefix: str = ID_PREFIX,
+    round_: int = ROUND,
 ) -> dict:
     """A record to decline in the README's format, with a round-1 id, template `<kind>/<pattern>`, and the 2 fields.
 
-    `pattern` must start with "r1_". `source` is the answerable record a hidden-column question came from.
+    `pattern` must start with `id_prefix` and "_" ("r1_" by default). `source` is the answerable record a
+    hidden-column question came from.
     """
-    if not pattern.startswith(TEMPLATE_PREFIX):
-        raise ValueError(f"round-1 pattern {pattern!r} must start with {TEMPLATE_PREFIX!r}")
+    if not pattern.startswith(f"{id_prefix}_"):
+        raise ValueError(f"pattern {pattern!r} must start with {id_prefix + '_'!r}")
     return {
-        "question_id": f"{schema['schema_id']}__{ID_PREFIX}{DECLINE_PREFIX[kind]}{number:03d}",
+        "question_id": f"{schema['schema_id']}__{id_prefix}{DECLINE_PREFIX[kind]}{number:03d}",
         "schema_id": schema["schema_id"],
         "family": schema["family"],
         "topic": schema["topic"],
@@ -130,6 +142,6 @@ def decline_record(
         "decline_reason": reason,
         "source_question_id": source["question_id"] if source else None,
         "gold_row_counts": [],
-        "round": ROUND,
+        "round": round_,
         "twin_question_id": twin_question_id,
     }

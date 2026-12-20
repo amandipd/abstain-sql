@@ -29,7 +29,7 @@ All on 2,240 practice questions from topics the model never trained on, at c = 1
 | Qwen3.5-9B, untrained | 87.0 |
 | Qwen3.5-9B, after round 0 | 86.7 |
 
-One round of training took the 2B from worse than silence to well above it, and the 4B from 64.4 to 84.3, almost all by learning to decline. The 9B did not move: it already got 98% of answerable questions right, and most of its training questions were ones it never got wrong. On a 200-question subset the trained 4B and 9B both score 88; the frontier models (GPT-6.3 Astra, Claude Fable 5.2, Gemini 4 Carbon) score 94.5 to 100. Details: [round 1](results/rounds/round_1_results.md), [4B and 9B](results/rounds/round_0_4b_9b_results.md).
+One round of training took the 2B from worse than silence to well above it, and the 4B from 64.4 to 84.3, almost all by learning to decline. The 9B did not move: it already got 98% of answerable questions right, and most of its training questions were ones it never got wrong. On a 200-question subset the trained 4B and 9B both score 88; the frontier models (GPT-6.3 Astra, Claude Fable 5.2, Gemini 4 Carbon) score 94.5 to 100. Rerunning round 0 with 2 new seeds moved the 2B by at most 1.8 points and the 4B by at most 0.9 (84.3, 84.7, 85.2), so these gaps are not luck. Details: [round 1](results/rounds/round_1_results.md), [4B and 9B](results/rounds/round_0_4b_9b_results.md), [2B seeds](results/rounds/round_0_2b_seeds.md), [4B seeds](results/rounds/round_0_4b_seeds.md).
 
 On the 200-question subset, every model side by side, including the frontier models:
 
@@ -47,7 +47,7 @@ Struck-through steps are done. The full plan, with costs and the rules each resu
 4. ~~Score 3 frontier models on the 200-question subset~~
 5. ~~Round 1 on the 2B: harder questions aimed at its round-0 mistakes~~
 6. ~~Round 0 on the 4B and 9B~~
-7. Rerun round 0 on the 2B and 4B, 2 more times each, to measure how much luck moves a score
+7. ~~Rerun round 0 on the 2B and 4B, 2 more times each, to measure how much luck moves a score~~
 8. Redo the 9B's round 0 with harder questions picked for it, including vague questions paired with clear twins
 9. Rerun the 2B's round 1 twice, and compare it with 300 more steps on the old questions and with random new questions
 10. Compare with methods that need no reward training: declining when 8 samples disagree, and plain fine-tuning on the right answers
