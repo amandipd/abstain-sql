@@ -115,7 +115,9 @@ def test_real_bundle_is_small_and_complete():
     n_schemas = sum(1 for p in posix if p.endswith("/schema.json"))
     assert n_schemas == len(list(m.REPO_ROOT.glob(m.SCHEMA_GLOB)))
     total = sum((m.REPO_ROOT / p).stat().st_size for p in files)
-    assert total < 50e6  # tens of MB at most; the .sqlite copies alone are hundreds
+    # Tens of MB at most; the .sqlite copies alone are hundreds. The round question files under data/rounds
+    # ride along as code and add about 7 MB a round (about 54 MB after the 9B repair), hence 75 MB.
+    assert total < 75e6
 
 
 def test_thinking_modes():
