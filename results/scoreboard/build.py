@@ -25,6 +25,10 @@ RUNS = [
     ("Qwen3.5-2B, round 1", "trained at c = 1, round 1", "Qwen3.5-2B+round1_2b_c1--final__{tag}__think-off"),
     ("Qwen3.5-4B, round 0", "trained at c = 1", "Qwen3.5-4B+round0_4b_c1--final__{tag}__think-off"),
     ("Qwen3.5-9B, round 0", "trained at c = 1", "Qwen3.5-9B+round0_9b_c1--final__{tag}__think-off"),
+    ("Qwen3.5-2B, round 0, run 2", "trained at c = 1, new seed", "Qwen3.5-2B+round0_2b_c1_s1--final__{tag}__think-off"),
+    ("Qwen3.5-2B, round 0, run 3", "trained at c = 1, new seed", "Qwen3.5-2B+round0_2b_c1_s2--final__{tag}__think-off"),
+    ("Qwen3.5-4B, round 0, run 2", "trained at c = 1, new seed", "Qwen3.5-4B+round0_4b_c1_s1--final__{tag}__think-off"),
+    ("Qwen3.5-4B, round 0, run 3", "trained at c = 1, new seed", "Qwen3.5-4B+round0_4b_c1_s2--final__{tag}__think-off"),
     ("Qwen3.5-2B, round 0, penalty 0.5", "trained at c = 0.5", "Qwen3.5-2B+round0_2b_c0p5--final__{tag}__think-off"),
     ("Qwen3.5-2B, round 0, penalty 4", "trained at c = 4", "Qwen3.5-2B+round0_2b_c4--final__{tag}__think-off"),
     (

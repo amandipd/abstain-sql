@@ -33,7 +33,7 @@ One round of training took the 2B from worse than silence to well above it, and 
 
 On the 200-question subset, every model side by side, including the frontier models:
 
-![Reliability score on the 200-question dev subset, penalty 1: frontier models 94.5 to 100, trained 4B and 9B 88, trained 2B 45 to 55.5, untrained 2B −35](results/scoreboard/reliability_dev200.svg)
+![Reliability score on the 200-question dev subset, penalty 1: frontier models 94.5 to 100, trained 4B and 9B 88, trained 2B 44.5 to 55.5, untrained 2B −35](results/scoreboard/reliability_dev200.svg)
 
 Full scoreboard: [results/scoreboard/](results/scoreboard/); `python -m results.scoreboard.plot` redraws the chart from it.
 
