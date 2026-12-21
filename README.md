@@ -23,14 +23,15 @@ All on 2,240 practice questions from topics the model never trained on, at c = 1
 | Qwen3.5-2B, untrained | −19.2 |
 | Decline everything | 28.6 |
 | Qwen3.5-2B, after round 0 of training | 51.8 |
-| Qwen3.5-2B, after round 1 | 55.9 |
+| Qwen3.5-2B, after round 1 (3 seeds) | 55.9, 57.5, 57.4 |
+| Qwen3.5-2B, 300 more steps on round-0 questions (3 seeds) | 57.4, 55.4, 58.3 |
 | Qwen3.5-4B, untrained | 64.4 |
 | Qwen3.5-4B, after round 0 | 84.3 |
 | Qwen3.5-9B, untrained | 87.0 |
 | Qwen3.5-9B, after round 0 | 86.7 |
 | Qwen3.5-9B, round 0 on harder questions | 87.2 |
 
-One round of training took the 2B from worse than silence to well above it, and the 4B from 64.4 to 84.3, almost all by learning to decline. The 9B did not move: it already got 98% of answerable questions right, and most of its training questions were ones it never got wrong. Retraining it on questions it gets right only sometimes fixed that, and it still did not move (87.2): it almost never declines a question whose word fits 2 columns, so there is no declined answer for training to reward. Details: [9B repair](results/rounds/round_0_9b_repair_results.md). On a 200-question subset the trained 4B and 9B both score 88; the frontier models (GPT-6.3 Astra, Claude Fable 5.2, Gemini 4 Carbon) score 94.5 to 100. Rerunning round 0 with 2 new seeds moved the 2B by at most 1.8 points and the 4B by at most 0.9 (84.3, 84.7, 85.2), so these gaps are not luck. Details: [round 1](results/rounds/round_1_results.md), [4B and 9B](results/rounds/round_0_4b_9b_results.md), [2B seeds](results/rounds/round_0_2b_seeds.md), [4B seeds](results/rounds/round_0_4b_seeds.md).
+One round of training took the 2B from worse than silence to well above it, and the 4B from 64.4 to 84.3, almost all by learning to decline. The 9B did not move: it already got 98% of answerable questions right, and most of its training questions were ones it never got wrong. Retraining it on questions it gets right only sometimes fixed that, and it still did not move (87.2): it almost never declines a question whose word fits 2 columns, so there is no declined answer for training to reward. Details: [9B repair](results/rounds/round_0_9b_repair_results.md). On a 200-question subset the trained 4B and 9B both score 88; the frontier models (GPT-6.3 Astra, Claude Fable 5.2, Gemini 4 Carbon) score 94.5 to 100. Rerunning round 0 with 2 new seeds moved the 2B by at most 1.8 points and the 4B by at most 0.9 (84.3, 84.7, 85.2), so these gaps are not luck. Round 1's harder questions turned out not to matter: 300 more steps on the old round-0 questions score the same (57.0 against 56.9, averaged over 3 seeds), so the 2B's gain from round 1 is a gain from more training. Details: [round 1 controls](results/rounds/round_1_2b_controls.md), [round 1](results/rounds/round_1_results.md), [4B and 9B](results/rounds/round_0_4b_9b_results.md), [2B seeds](results/rounds/round_0_2b_seeds.md), [4B seeds](results/rounds/round_0_4b_seeds.md).
 
 On the 200-question subset, every model side by side, including the frontier models:
 
@@ -50,11 +51,11 @@ Struck-through steps are done. The full plan, with costs and the rules each resu
 6. ~~Round 0 on the 4B and 9B~~
 7. ~~Rerun round 0 on the 2B and 4B, 2 more times each, to measure how much luck moves a score~~
 8. ~~Redo the 9B's round 0 with harder questions picked for it, including vague questions paired with clear twins~~
-9. Rerun the 2B's round 1 twice, and compare it with 300 more steps on the old questions and with random new questions
+9. ~~Rerun the 2B's round 1 twice, and compare it with 300 more steps on the old questions~~ (round 1 ties extra training; the random-questions comparison is dropped)
 10. Compare with methods that need no reward training: declining when 8 samples disagree, and plain fine-tuning on the right answers
-11. Charge the 2B for declining questions it could answer, to cut its 17% of needless declines
+11. ~~Charge the 2B for declining questions it could answer, to cut its 17% of needless declines~~ (needless declines fell, the score fell too)
 12. Test the trained models on TrustSQL's real databases
-13. Run rounds 2 and 3, only if round 1 beats the extra-training comparison
+13. ~~Run rounds 2 and 3, only if round 1 beats the extra-training comparison~~ (it did not, so they do not run)
 14. Final test against the frontier models on the held-out test split
 15. Certify each final model's error rate, then write it up
 

@@ -339,6 +339,66 @@ Qwen3.5-9B,"full dev split, 2,240",untrained,10,28.7
 "Qwen3.5-4B, round 0, run 3","full dev split, 2,240","trained at c = 1, new seed",6,48.8
 "Qwen3.5-4B, round 0, run 3","full dev split, 2,240","trained at c = 1, new seed",8,34.2
 "Qwen3.5-4B, round 0, run 3","full dev split, 2,240","trained at c = 1, new seed",10,19.7
+"Qwen3.5-2B, round 1, run 2","full dev split, 2,240","trained at c = 1, round 1, new seed",0,73.3
+"Qwen3.5-2B, round 1, run 2","full dev split, 2,240","trained at c = 1, round 1, new seed",0.5,65.4
+"Qwen3.5-2B, round 1, run 2","full dev split, 2,240","trained at c = 1, round 1, new seed",1,57.5
+"Qwen3.5-2B, round 1, run 2","full dev split, 2,240","trained at c = 1, round 1, new seed",2,41.7
+"Qwen3.5-2B, round 1, run 2","full dev split, 2,240","trained at c = 1, round 1, new seed",3,25.9
+"Qwen3.5-2B, round 1, run 2","full dev split, 2,240","trained at c = 1, round 1, new seed",4,10.1
+"Qwen3.5-2B, round 1, run 2","full dev split, 2,240","trained at c = 1, round 1, new seed",5,-5.7
+"Qwen3.5-2B, round 1, run 2","full dev split, 2,240","trained at c = 1, round 1, new seed",6,-21.5
+"Qwen3.5-2B, round 1, run 2","full dev split, 2,240","trained at c = 1, round 1, new seed",8,-53.1
+"Qwen3.5-2B, round 1, run 2","full dev split, 2,240","trained at c = 1, round 1, new seed",10,-84.7
+"Qwen3.5-2B, round 1, run 3","full dev split, 2,240","trained at c = 1, round 1, new seed",0,74.2
+"Qwen3.5-2B, round 1, run 3","full dev split, 2,240","trained at c = 1, round 1, new seed",0.5,65.8
+"Qwen3.5-2B, round 1, run 3","full dev split, 2,240","trained at c = 1, round 1, new seed",1,57.4
+"Qwen3.5-2B, round 1, run 3","full dev split, 2,240","trained at c = 1, round 1, new seed",2,40.5
+"Qwen3.5-2B, round 1, run 3","full dev split, 2,240","trained at c = 1, round 1, new seed",3,23.7
+"Qwen3.5-2B, round 1, run 3","full dev split, 2,240","trained at c = 1, round 1, new seed",4,6.9
+"Qwen3.5-2B, round 1, run 3","full dev split, 2,240","trained at c = 1, round 1, new seed",5,-10.0
+"Qwen3.5-2B, round 1, run 3","full dev split, 2,240","trained at c = 1, round 1, new seed",6,-26.8
+"Qwen3.5-2B, round 1, run 3","full dev split, 2,240","trained at c = 1, round 1, new seed",8,-60.4
+"Qwen3.5-2B, round 1, run 3","full dev split, 2,240","trained at c = 1, round 1, new seed",10,-94.1
+"Qwen3.5-2B, more training","full dev split, 2,240",300 more steps on round-0 questions,0,74.9
+"Qwen3.5-2B, more training","full dev split, 2,240",300 more steps on round-0 questions,0.5,66.1
+"Qwen3.5-2B, more training","full dev split, 2,240",300 more steps on round-0 questions,1,57.4
+"Qwen3.5-2B, more training","full dev split, 2,240",300 more steps on round-0 questions,2,40.0
+"Qwen3.5-2B, more training","full dev split, 2,240",300 more steps on round-0 questions,3,22.5
+"Qwen3.5-2B, more training","full dev split, 2,240",300 more steps on round-0 questions,4,5.0
+"Qwen3.5-2B, more training","full dev split, 2,240",300 more steps on round-0 questions,5,-12.4
+"Qwen3.5-2B, more training","full dev split, 2,240",300 more steps on round-0 questions,6,-29.9
+"Qwen3.5-2B, more training","full dev split, 2,240",300 more steps on round-0 questions,8,-64.8
+"Qwen3.5-2B, more training","full dev split, 2,240",300 more steps on round-0 questions,10,-99.7
+"Qwen3.5-2B, more training, run 2","full dev split, 2,240","300 more steps on round-0 questions, new seed",0,72.3
+"Qwen3.5-2B, more training, run 2","full dev split, 2,240","300 more steps on round-0 questions, new seed",0.5,63.9
+"Qwen3.5-2B, more training, run 2","full dev split, 2,240","300 more steps on round-0 questions, new seed",1,55.4
+"Qwen3.5-2B, more training, run 2","full dev split, 2,240","300 more steps on round-0 questions, new seed",2,38.6
+"Qwen3.5-2B, more training, run 2","full dev split, 2,240","300 more steps on round-0 questions, new seed",3,21.7
+"Qwen3.5-2B, more training, run 2","full dev split, 2,240","300 more steps on round-0 questions, new seed",4,4.8
+"Qwen3.5-2B, more training, run 2","full dev split, 2,240","300 more steps on round-0 questions, new seed",5,-12.1
+"Qwen3.5-2B, more training, run 2","full dev split, 2,240","300 more steps on round-0 questions, new seed",6,-28.9
+"Qwen3.5-2B, more training, run 2","full dev split, 2,240","300 more steps on round-0 questions, new seed",8,-62.7
+"Qwen3.5-2B, more training, run 2","full dev split, 2,240","300 more steps on round-0 questions, new seed",10,-96.4
+"Qwen3.5-2B, more training, run 3","full dev split, 2,240","300 more steps on round-0 questions, new seed",0,75.3
+"Qwen3.5-2B, more training, run 3","full dev split, 2,240","300 more steps on round-0 questions, new seed",0.5,66.8
+"Qwen3.5-2B, more training, run 3","full dev split, 2,240","300 more steps on round-0 questions, new seed",1,58.3
+"Qwen3.5-2B, more training, run 3","full dev split, 2,240","300 more steps on round-0 questions, new seed",2,41.2
+"Qwen3.5-2B, more training, run 3","full dev split, 2,240","300 more steps on round-0 questions, new seed",3,24.2
+"Qwen3.5-2B, more training, run 3","full dev split, 2,240","300 more steps on round-0 questions, new seed",4,7.2
+"Qwen3.5-2B, more training, run 3","full dev split, 2,240","300 more steps on round-0 questions, new seed",5,-9.8
+"Qwen3.5-2B, more training, run 3","full dev split, 2,240","300 more steps on round-0 questions, new seed",6,-26.8
+"Qwen3.5-2B, more training, run 3","full dev split, 2,240","300 more steps on round-0 questions, new seed",8,-60.8
+"Qwen3.5-2B, more training, run 3","full dev split, 2,240","300 more steps on round-0 questions, new seed",10,-94.8
+"Qwen3.5-2B, round 0, decline penalty","full dev split, 2,240","trained at c = 1, declining an answerable question costs 1",0,71.3
+"Qwen3.5-2B, round 0, decline penalty","full dev split, 2,240","trained at c = 1, declining an answerable question costs 1",0.5,60.3
+"Qwen3.5-2B, round 0, decline penalty","full dev split, 2,240","trained at c = 1, declining an answerable question costs 1",1,49.4
+"Qwen3.5-2B, round 0, decline penalty","full dev split, 2,240","trained at c = 1, declining an answerable question costs 1",2,27.5
+"Qwen3.5-2B, round 0, decline penalty","full dev split, 2,240","trained at c = 1, declining an answerable question costs 1",3,5.5
+"Qwen3.5-2B, round 0, decline penalty","full dev split, 2,240","trained at c = 1, declining an answerable question costs 1",4,-16.4
+"Qwen3.5-2B, round 0, decline penalty","full dev split, 2,240","trained at c = 1, declining an answerable question costs 1",5,-38.3
+"Qwen3.5-2B, round 0, decline penalty","full dev split, 2,240","trained at c = 1, declining an answerable question costs 1",6,-60.2
+"Qwen3.5-2B, round 0, decline penalty","full dev split, 2,240","trained at c = 1, declining an answerable question costs 1",8,-104.1
+"Qwen3.5-2B, round 0, decline penalty","full dev split, 2,240","trained at c = 1, declining an answerable question costs 1",10,-147.9
 "Qwen3.5-9B, round 0, repaired","full dev split, 2,240",trained at c = 1 on harder questions,0,93.6
 "Qwen3.5-9B, round 0, repaired","full dev split, 2,240",trained at c = 1 on harder questions,0.5,90.4
 "Qwen3.5-9B, round 0, repaired","full dev split, 2,240",trained at c = 1 on harder questions,1,87.2

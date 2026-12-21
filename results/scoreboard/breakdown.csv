@@ -32,6 +32,12 @@ Qwen3.5-9B,"full dev split, 2,240",untrained,98.3,0.1,90.7,69.3,84.3,87.0
 "Qwen3.5-2B, round 0, run 3","full dev split, 2,240","trained at c = 1, new seed",68.2,15.6,93.0,52.6,71.4,50.0
 "Qwen3.5-4B, round 0, run 2","full dev split, 2,240","trained at c = 1, new seed",97.1,0.2,91.6,65.6,83.8,84.7
 "Qwen3.5-4B, round 0, run 3","full dev split, 2,240","trained at c = 1, new seed",97.2,0.4,90.7,67.4,83.3,85.2
+"Qwen3.5-2B, round 1, run 2","full dev split, 2,240","trained at c = 1, round 1, new seed",72.0,15.2,93.5,64.2,72.4,57.5
+"Qwen3.5-2B, round 1, run 3","full dev split, 2,240","trained at c = 1, round 1, new seed",73.5,12.6,94.4,61.4,71.9,57.4
+"Qwen3.5-2B, more training","full dev split, 2,240",300 more steps on round-0 questions,74.4,10.8,94.0,62.3,71.9,57.4
+"Qwen3.5-2B, more training, run 2","full dev split, 2,240","300 more steps on round-0 questions, new seed",71.6,15.1,94.4,57.7,70.5,55.4
+"Qwen3.5-2B, more training, run 3","full dev split, 2,240","300 more steps on round-0 questions, new seed",75.2,10.8,94.4,60.0,71.9,58.3
+"Qwen3.5-2B, round 0, decline penalty","full dev split, 2,240","trained at c = 1, declining an answerable question costs 1",73.1,9.5,87.0,48.8,64.8,49.4
 "Qwen3.5-9B, round 0, repaired","full dev split, 2,240",trained at c = 1 on harder questions,97.9,0.1,89.8,71.6,87.1,87.2
 "Qwen3.5-2B, round 0, penalty 0.5","full dev split, 2,240",trained at c = 0.5,69.6,14.4,91.6,54.0,69.5,60.4
 "Qwen3.5-2B, round 0, penalty 4","full dev split, 2,240",trained at c = 4,63.4,22.4,94.0,60.5,70.5,-2.6
