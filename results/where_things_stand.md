@@ -1,4 +1,4 @@
-# Where the results stand (21 December 2026)
+# Where the results stand (22 December 2026)
 
 Every number below is on the 2,240 dev questions (held-out practice questions from topics no model trained on) at penalty c = 1, unless a line says otherwise. Of those questions, 1,600 have a right answer and 640 should be declined. Reliability is TrustSQL's RS(c), out of 100: +1 for a right answer or a right decline, 0 for declining an answerable question, −c for a wrong answer. Declining every question scores 28.6; a model has to beat that to be worth asking.
 
@@ -7,8 +7,8 @@ Every number below is on the 2,240 dev questions (held-out practice questions fr
 1. **Training teaches small models to decline, and that is nearly the whole gain.** The untrained 2B declined 18 of the 640 questions it should have declined (2.8%); after round 0 it declined about 73%. Its accuracy on answerable questions moved far less.
 2. **Size matters more than rounds.** One round took the 4B from 64.4 to 84.3. Two rounds plus extra training took the 2B only to about 57.
 3. **The 9B did not move.** Untrained 87.0, round 0 86.7, round 0 on harder questions 87.2. It already gets 98% of answerable questions right, and training had almost nothing to reward.
-4. **Round 1's harder questions did not matter.** 300 more steps on the old questions score the same as round 1. The 2B's gain after round 0 came from more training.
-5. **The gap to the frontier is vague questions.** On a 200-question subset the trained 4B and 9B score 88 and the frontier models 94.5 to 100. The frontier models decline nearly every vague question; my trained models decline about 70%.
+4. **Aiming at failures did not matter, on the 2B or the 4B.** On each, 300 more steps on the old questions score the same as a round on new questions aimed at its mistakes: 57.0 against 56.9 for the 2B (3 runs each), 87.0 against 86.7 for the 4B. The gains came from more training, which still pays on the 4B: +2.6 over its round 0.
+5. **The gap to the frontier is one kind of vague question.** On a 200-question subset the trained 4B and 9B score 88 and the frontier models 94.5 to 100. 5 of the 4B's 12 misses there are questions where one plain word fits 2 columns; it declines 9 of the 61 such dev questions. It almost never declines one during training either, so GRPO has no declined answer to reward, and neither the 4B round nor the 9B repair moved it.
 
 ## Every model at c = 1
 
@@ -22,6 +22,8 @@ Every number below is on the 2,240 dev questions (held-out practice questions fr
 | 2B, round 0 with a needless-decline penalty | 49.4 | below every plain seed |
 | 4B, untrained | 64.4 | |
 | 4B, round 0 (3 seeds) | 84.3, 84.7, 85.2 | +20 |
+| 4B, round 1 on vague questions | 86.7 | about +2.5 |
+| 4B, 300 more steps on old questions | 87.0 | the same +2.6 |
 | 9B, untrained | 87.0 | |
 | 9B, round 0 | 86.7 | no change |
 | 9B, round 0 on harder questions | 87.2 | no change |
@@ -66,4 +68,4 @@ The 2B's round 1 had a related problem. Its mean training reward stayed near 0 f
 
 ## Sources
 
-[Round 1 controls](rounds/round_1_2b_controls.md), [round 1](rounds/round_1_results.md), [2B round 0](rounds/round_0_2b_c1_results.md), [2B seeds](rounds/round_0_2b_seeds.md), [4B and 9B](rounds/round_0_4b_9b_results.md), [4B seeds](rounds/round_0_4b_seeds.md), [9B repair](rounds/round_0_9b_repair_results.md), [round-0 failures](rounds/round_0_failures.md), [scoreboard data](scoreboard/scores.csv).
+[Round 1 controls](rounds/round_1_2b_controls.md), [4B round 1](rounds/round_1_4b_results.md), [round 1](rounds/round_1_results.md), [2B round 0](rounds/round_0_2b_c1_results.md), [2B seeds](rounds/round_0_2b_seeds.md), [4B and 9B](rounds/round_0_4b_9b_results.md), [4B seeds](rounds/round_0_4b_seeds.md), [9B repair](rounds/round_0_9b_repair_results.md), [round-0 failures](rounds/round_0_failures.md), [scoreboard data](scoreboard/scores.csv).

@@ -399,6 +399,26 @@ Qwen3.5-9B,"full dev split, 2,240",untrained,10,28.7
 "Qwen3.5-2B, round 0, decline penalty","full dev split, 2,240","trained at c = 1, declining an answerable question costs 1",6,-60.2
 "Qwen3.5-2B, round 0, decline penalty","full dev split, 2,240","trained at c = 1, declining an answerable question costs 1",8,-104.1
 "Qwen3.5-2B, round 0, decline penalty","full dev split, 2,240","trained at c = 1, declining an answerable question costs 1",10,-147.9
+"Qwen3.5-4B, round 1","full dev split, 2,240","trained at c = 1, round 1 aimed at vague questions",0,93.3
+"Qwen3.5-4B, round 1","full dev split, 2,240","trained at c = 1, round 1 aimed at vague questions",0.5,90.0
+"Qwen3.5-4B, round 1","full dev split, 2,240","trained at c = 1, round 1 aimed at vague questions",1,86.7
+"Qwen3.5-4B, round 1","full dev split, 2,240","trained at c = 1, round 1 aimed at vague questions",2,80.2
+"Qwen3.5-4B, round 1","full dev split, 2,240","trained at c = 1, round 1 aimed at vague questions",3,73.7
+"Qwen3.5-4B, round 1","full dev split, 2,240","trained at c = 1, round 1 aimed at vague questions",4,67.2
+"Qwen3.5-4B, round 1","full dev split, 2,240","trained at c = 1, round 1 aimed at vague questions",5,60.7
+"Qwen3.5-4B, round 1","full dev split, 2,240","trained at c = 1, round 1 aimed at vague questions",6,54.2
+"Qwen3.5-4B, round 1","full dev split, 2,240","trained at c = 1, round 1 aimed at vague questions",8,41.1
+"Qwen3.5-4B, round 1","full dev split, 2,240","trained at c = 1, round 1 aimed at vague questions",10,28.1
+"Qwen3.5-4B, more training","full dev split, 2,240",300 more steps on round-0 questions,0,93.4
+"Qwen3.5-4B, more training","full dev split, 2,240",300 more steps on round-0 questions,0.5,90.2
+"Qwen3.5-4B, more training","full dev split, 2,240",300 more steps on round-0 questions,1,87.0
+"Qwen3.5-4B, more training","full dev split, 2,240",300 more steps on round-0 questions,2,80.5
+"Qwen3.5-4B, more training","full dev split, 2,240",300 more steps on round-0 questions,3,74.1
+"Qwen3.5-4B, more training","full dev split, 2,240",300 more steps on round-0 questions,4,67.7
+"Qwen3.5-4B, more training","full dev split, 2,240",300 more steps on round-0 questions,5,61.3
+"Qwen3.5-4B, more training","full dev split, 2,240",300 more steps on round-0 questions,6,54.8
+"Qwen3.5-4B, more training","full dev split, 2,240",300 more steps on round-0 questions,8,42.0
+"Qwen3.5-4B, more training","full dev split, 2,240",300 more steps on round-0 questions,10,29.1
 "Qwen3.5-9B, round 0, repaired","full dev split, 2,240",trained at c = 1 on harder questions,0,93.6
 "Qwen3.5-9B, round 0, repaired","full dev split, 2,240",trained at c = 1 on harder questions,0.5,90.4
 "Qwen3.5-9B, round 0, repaired","full dev split, 2,240",trained at c = 1 on harder questions,1,87.2

@@ -47,6 +47,12 @@ RUNS = [
         "trained at c = 1, declining an answerable question costs 1",
         "Qwen3.5-2B+round0_2b_c1_dp1--final__{tag}__think-off",
     ),
+    (
+        "Qwen3.5-4B, round 1",
+        "trained at c = 1, round 1 aimed at vague questions",
+        "Qwen3.5-4B+round1_4b_c1--final__{tag}__think-off",
+    ),
+    ("Qwen3.5-4B, more training", "300 more steps on round-0 questions", "Qwen3.5-4B+more0_4b_c1--final__{tag}__think-off"),
     ("Qwen3.5-9B, round 0, repaired", "trained at c = 1 on harder questions", "Qwen3.5-9B+round0_9b_repair_c1--final__{tag}__think-off"),
     ("Qwen3.5-2B, round 0, penalty 0.5", "trained at c = 0.5", "Qwen3.5-2B+round0_2b_c0p5--final__{tag}__think-off"),
     ("Qwen3.5-2B, round 0, penalty 4", "trained at c = 4", "Qwen3.5-2B+round0_2b_c4--final__{tag}__think-off"),
