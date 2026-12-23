@@ -4,6 +4,19 @@ I asked Qwen3.5-2B, a small open model, 50 questions about databases it had neve
 
 This project trains small open models to do better: answer when they can, and decline when they should.
 
+## Where this stands (22 December 2026)
+
+**I changed route.** I spent the first plan training the 2B, 4B and 9B on questions I generated, and the scores went up: the 4B went from 64.4 to 87.0 out of 100. Then I checked my own test and found that the wording of my questions gives the right reply away. A word-spotter, a simple program that never looks at the database, lifts the untrained 4B to 85.0. That is a tie, so my old scores cannot show that the 4B learned the skill I wanted.
+
+So I stopped training and built a test out of other people's questions.
+
+- **Goal now:** get the 4B as reliable as the frontier models, on questions I did not write.
+- **Done:** step 1, the new test: 9,241 questions from TrustSQL and ABISS on 35 databases, and a grader that gave the right verdict on every reply I fed it. I also checked TrustSQL itself: 1 of 100 labels is debatable, and about 2 of 51 official queries look wrong. [The results in plain words](results/step_1_explained.md), or [in full](results/outside_test.md).
+- **Next:** step 2, giving that test to the trained and untrained 2B and 4B. No model of mine has taken it yet, so whether the training taught a real skill is still an open question.
+- **After that:** new training only if the trained 4B beats the untrained one there, by a mark I set in advance. If it does not, I try 1 round on new questions, and stop if that fails too.
+
+The steps are in [plan.md](plan.md). The first plan and everything it produced are in [archive/](archive/).
+
 ## The score
 
 I use TrustSQL's reliability score, RS(c), which turns that trade-off into one number:
@@ -14,7 +27,7 @@ I use TrustSQL's reliability score, RS(c), which turns that trade-off into one n
 
 c is the penalty: how many right answers one wrong answer cancels. A model that declines everything scores about 29 out of 100; a model has to beat that to be worth trusting.
 
-## Results so far
+## Results from the first plan, on my own questions
 
 **Read this first.** A word-spotter that reads only the question's wording, never the database, scores 85.0 when I put it in front of the untrained 4B on these same questions. The best trained 4B scores 87.0: a tie. With the untrained 9B it scores 94.9, above every model I trained. The 2B's gain holds up (57.4 against 28.3), and both the 2B and 4B learned to notice a missing column, where wording gives nothing away. So the table below shows what training did on my questions, not how a model would do on yours, and the comparison with the frontier models is not a fair one. Details: [Is the method sound](<reports/Is the method sound.md>).
 
@@ -45,18 +58,19 @@ Full scoreboard: [archive/results/scoreboard/](archive/results/scoreboard/); `py
 
 ## The plan
 
-On 22 December I found that my own test questions give the right reply away in their wording, so I stopped training and wrote a new plan: [plan.md](plan.md). In short:
-
-1. Build a test from questions other people wrote, TrustSQL and ABISS, and check the test itself
-2. Score the models I already have on it
-3. Go on only if training helped there, against a pass mark set in advance
+1. **Done:** build a test from questions other people wrote, and check the test itself
+2. **Next:** score the models I already have on it
+3. Decide, against a pass mark set in advance, whether the training worked
 4. Build new training questions on BIRD's real databases, where wording gives nothing away
 5. Train the 4B on them, up to 2 rounds, each beside plain extra training
 6. Final exam against the frontier models on 10 databases kept sealed until then
+7. Write it up, including what failed
 
-The first plan and everything it produced are in [archive/](archive/).
+Details: [plan.md](plan.md).
 
 ## How it works
+
+This is how the first plan's data and training work. The grader and the training code carry over to the new plan; the questions do not.
 
 - **Synthetic data.** Code templates build 480 database designs across 60 topics, fill each with made-up rows, and write questions SQL first, so every answer is known. About 70% are answerable; the rest should be declined.
 - **Checked automatically and by hand.** Every question passes automatic checks: its gold query returns a real answer on every database copy, every condition in it changes the answer, and planted wrong queries get caught. On top of that, I read samples of the questions myself, and independent reviewers (Claude agents that wrote their own SQL from the schema and question before seeing the gold) checked about 400 sampled questions across rounds 0 and 1, including 73 the model never got right. They found 0 wrong gold answers; the template wording they flagged is fixed or listed. Details: [results/answer_audit.md](archive/results/answer_audit.md) and [results/rounds/](archive/results/rounds/).
@@ -67,13 +81,13 @@ The first plan and everything it produced are in [archive/](archive/).
 ## Layout
 
 ```
-data/        question and database generator, splits, outside benchmarks
+data/        question and database generator, splits; data/outside/ builds the new test
 checker/     sandboxed SQL runner and the grader
 train/       reward, GRPO training, difficulty filter, run configs
 eval/        answer generation, grading, metrics, frontier-model runs
 infra/       runners for rented GPUs (Modal, or any machine over SSH)
 results/     spending, decisions, and checks on the outside benchmarks
-tests/       about 1,200 tests
+tests/       about 1,400 tests
 plan.md      the current plan
 archive/     the first plan and everything it produced: reports, scores, run settings
 ```
