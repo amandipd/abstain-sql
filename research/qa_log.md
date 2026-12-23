@@ -721,3 +721,13 @@ Yes, and it helps, because I have not seen the official replies. I answer 30 of 
 ### The critiques seem endless. Should I switch from text-to-SQL to another task? (2026-12-22)
 
 No. Every study has endless critiques; the ones to fix are those that could flip the conclusion, and those are fixed in the plan. The rest get written down as limits. Switching would not remove them: giveaway wording, wrong labels and questions the model saw before exist in every field. Text-to-SQL has one rare advantage: a program can check an answer by running it, with no AI judge. Math has that too, and "missing information" math questions exist, but the wording shortcut has already been studied there and the field is more crowded. Question answering over documents mostly needs an AI or a person to judge answers, which I ruled out. I would also throw away a working grader, trainer and about $102 of results. What would change my mind: the trained models fail the pass mark in step 3, and the 1 round on new BIRD data fails it too. Then the method, not the dataset, is the problem, and a different task would be worth a look.
+
+### Based on my 30 question responses, what are we concluding?
+
+TrustSQL's "answer or I don't know" labels hold up, so I keep it as the test and drop no questions. My 30 answers agreed with TrustSQL on 20. In the other 10 the evidence favors TrustSQL: on 6 that I called unanswerable, an agent that had not seen the official query reached the official result; on 4 that I called answerable, the layout holds no such data. Across all 100 checked questions, the agents and TrustSQL disagree on 1 decision, a debatable billing question.
+
+What the 30 do not show: whether the official queries are right, since I skipped the SQL and that check rests on the agents alone; or how well people do in general, since 1 person on 30 questions is too few. The ruling on the 10 disagreements was Claude's, and the agents are Claude too, so they could share a blind spot.
+
+### Do we need to do the 2 checks left over from step 1? (2026-12-22)
+
+Yes to both, but neither holds anything up. The order check asks the same questions in a different order and compares the answers. The model has no memory between questions, so I expect no real change; the check guards against a bug in how my code runs questions in batches. About 300 questions are enough, for a few cents on a machine I am already renting. The 100-question check on the sealed Spider part matters more, because "within 3 points of a big model" means little if I do not know how many official answers are wrong. It is free, and it is needed only if the project reaches the final exam: if the 4B fails the pass mark in step 3 and again after 1 round on new data, I skip it.
