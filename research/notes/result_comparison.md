@@ -72,7 +72,7 @@ A formal checker reasons about every possible database, not just the ones on dis
 
 **Test suites are the practical middle.** Zhong et al.'s distilled test suites ([2020](https://arxiv.org/abs/2010.02840)) write about 94 "neighbor" queries per gold query (one constant, comparison, or clause changed), fuzz 1,000 databases, and keep the few that tell the neighbors apart. On Spider, single-database execution accuracy had a worst-case false-positive rate of 8%; the suite's verdicts were all correct in a 100-pair hand check. How the databases are chosen matters more than how many there are. A November 2026 study ([Rai et al.](https://arxiv.org/abs/2611.34363)) built exactly our design for GRPO: running each answer on a few hidden code-generated database copies and paying only if all match cut reward hacks from 54.1% to 1.9% of 1,302 audit questions, and rejected 0 of 2,847 correct queries. In its training comparison on a 3.35B model the 2 rewards disagreed on only 5 to 7% of rollouts, and one seed reversed the sign of the difference.
 
-Our Phase 1 already does the neighbor-query step at build time: every gold query must change its answer when any condition is dropped or any boundary moves by one step, and the 5 copies catch 3,797 of 3,797 such planted mistakes ([results/answer_audit.md](../../results/answer_audit.md)).
+Our Phase 1 already does the neighbor-query step at build time: every gold query must change its answer when any condition is dropped or any boundary moves by one step, and the 5 copies catch 3,797 of 3,797 such planted mistakes ([results/answer_audit.md](../../archive/results/answer_audit.md)).
 
 
 ## Proposal for step 2.2

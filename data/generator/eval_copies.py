@@ -6,7 +6,7 @@ The judge (`checker/testsuite.py`) uses 2 sets of copies:
   about 2 ms.
 - **Calibration and test: copies 1 to 20.** The error guarantee rests on these grades, so they get the strictest
   judge. On 24,860 fresh wrong queries, 5 copies missed 3.6% of the mistakes 20 copies caught; 10 copies would
-  have missed 1.8% (experiments/copies/).
+  have missed 1.8% (archive/experiments/copies/).
 
 Copies 6 to 20 come from the filler's own recipe, seeded `<seed>:<design>:copy<k>`, so they are exactly the copies
 `fill --copies 20` would write, and copies 1 to 5 stay unchanged. They were never seen by the keep rules, so a gold

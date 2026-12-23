@@ -91,16 +91,20 @@ def render_schema(schema: dict, hidden_columns: Sequence[dict] = ()) -> str:
     return to_sql(shown)
 
 
-def build_messages(schema: dict, record: dict, allow_abstain: bool = True) -> list[dict]:
+def build_messages(schema: dict | None, record: dict, allow_abstain: bool = True) -> list[dict]:
     """The chat messages for one question: a system message, then a user message.
 
     The user message holds the schema (minus record["hidden_columns"]), the
     question, and the output contract. allow_abstain=False gives the
     accuracy-only baseline, which drops the abstain option.
+
+    A question from an outside benchmark (data/outside/) carries its own layout in record["schema_text"], so schema
+    is None, and may carry record["notes"], shown between the schema and the question.
     """
-    schema_text = render_schema(schema, record.get("hidden_columns") or ())
+    schema_text = record.get("schema_text") or render_schema(schema, record.get("hidden_columns") or ())
+    notes = f"Notes:\n{record['notes'].strip()}\n\n" if record.get("notes") else ""
     contract = OUTPUT_CONTRACT if allow_abstain else BASELINE_OUTPUT_CONTRACT
-    user = f"Database schema:\n\n{schema_text.rstrip()}\n\nQuestion: {record['question']}\n\n{contract}"
+    user = f"Database schema:\n\n{schema_text.rstrip()}\n\n{notes}Question: {record['question']}\n\n{contract}"
     system = SYSTEM_PROMPT if allow_abstain else BASELINE_SYSTEM_PROMPT
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 

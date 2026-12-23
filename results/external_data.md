@@ -79,7 +79,7 @@ The train and validation files hold answerable questions only. The test set matc
 | Spider (mixed topics) | 527 | 527 | 1,054 |
 | All 4 | 2,470 | 2,470 | 4,940 |
 
-The research found 2 TrustSQL totals that disagreed: 21,356 in the paper and about 23,318 from the GitHub table. The standard files sum to 21,358 (13,958 train, 2,460 validation, 4,940 test), within 2 of the paper. The standard train and validation files hold answerable questions only; declines appear only in test. The validation declines that the README's table lists may live in the `*_valid_combined_subset.json` files, which I did not check, since the plan uses only the test set.
+The research found 2 TrustSQL totals that disagreed: 21,356 in the paper and about 23,318 from the GitHub table. The standard files sum to 21,358 (13,958 train, 2,460 validation, 4,940 test), within 2 of the paper. The standard train and validation files hold answerable questions only; declines appear only in test. The validation declines that the README's table lists live in the `*_valid_combined_subset.json` files (checked 2026-12-22): 2,460 of them, 489 ATIS, 533 Advising, 931 EHRSQL and 507 Spider, beside as many answerable questions. They are chat lines and web searches labelled "small talk", such as "I have nothing against it, I just don't enjoy.", and the same lines repeat across the 4 sources. They are nothing like the test declines, so TrustSQL has no training or practice data for declining. TrustSQL also ships its own smaller test set, `*_test_subset.json`: 1,524 questions, 793 of them to decline.
 
 TrustSQL labels each answerable test question easy, medium, or hard. EHRSQL uses only easy and hard.
 

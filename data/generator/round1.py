@@ -5,10 +5,10 @@ hard_answerable.py writes the harder answerable patterns; hard_declines.py write
 paired with an answerable twin that states the missing piece. This module runs both over every design and
 writes 2 files:
 
-- `data/rounds/round_1/candidates.jsonl`: every new question on a training topic. These go to the difficulty
+- `archive/data/rounds/round_1/candidates.jsonl`: every new question on a training topic. These go to the difficulty
   filter (train/difficulty_filter.py, plan step 6.0's rule), which keeps the answerable ones the trained
   round-0 2B gets right on 1 to 7 of 8 samples.
-- `data/rounds/round_1/probe_dev.jsonl`: the same patterns on the dev topics. It is never trained on. It shows
+- `archive/data/rounds/round_1/probe_dev.jsonl`: the same patterns on the dev topics. It is never trained on. It shows
   whether round 1 fixed the failures it aimed at, family by family; the 2,240 dev questions stay the main score
   and stay unchanged, so every round compares with round 0.
 
@@ -40,7 +40,7 @@ from data.generator import eval_copies, hard_answerable, hard_declines
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 INSTANCES = ROOT / "data" / "instances"
-OUT = ROOT / "data" / "rounds" / "round_1"
+OUT = ROOT / "archive" / "data" / "rounds" / "round_1"
 CANDIDATES = "candidates.jsonl"
 PROBE = "probe_dev.jsonl"
 SUMMARY = "summary.json"

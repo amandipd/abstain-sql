@@ -86,8 +86,8 @@ ORDINALS = {2: "second", 3: "third"}
 ROOT = Path(__file__).resolve().parent.parent.parent
 PRIOR_ROUNDS = (
     ROOT / "data" / "instances" / "questions.jsonl",
-    ROOT / "data" / "rounds" / "round_1" / "candidates.jsonl",
-    ROOT / "data" / "rounds" / "round_1" / "probe_dev.jsonl",
+    ROOT / "archive" / "data" / "rounds" / "round_1" / "candidates.jsonl",
+    ROOT / "archive" / "data" / "rounds" / "round_1" / "probe_dev.jsonl",
 )
 
 

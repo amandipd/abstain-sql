@@ -1,6 +1,6 @@
 # Decision log
 
-Every choice the write-up must justify goes here, dated, with the reason. The 13 open decisions are D1 and D3 to D9, from the table in [plan.md](../plan.md#open-decisions), and D10 to D14, added 2026-12-13. Each has a default, so no step waits on one; when a decision is settled, its entry moves to "Settled so far" with the date, the choice, and why, and keeps its ID in the heading. D2 is settled.
+Every choice the write-up must justify goes here, dated, with the reason. The 13 open decisions are D1 and D3 to D9, from the table in [plan.md](../archive/plan.md#open-decisions), and D10 to D14, added 2026-12-13. Each has a default, so no step waits on one; when a decision is settled, its entry moves to "Settled so far" with the date, the choice, and why, and keeps its ID in the heading. D2 is settled.
 
 ## Open decisions
 
@@ -90,6 +90,22 @@ Every choice the write-up must justify goes here, dated, with the reason. The 13
 ## Settled so far
 
 Newest entries sit near the top. A decision from the plan's table keeps its ID in the heading; the rest sit outside the table.
+
+### The outside test: what counts, and what I leave alone (2026-12-22)
+
+Set before any model of mine answered an outside question. The evidence is in [outside_test.md](outside_test.md), the steps in [plan.md](../plan.md), which replaces the plan in the next entry.
+
+- **Pass mark:** all 3 repeats of the trained 4B beat the untrained 4B on TrustSQL's early test by more than luck, and none does worse on ABISS by more than luck, at c = 1, with sample values and house rules shown, under my strict score.
+- **No question is dropped.** 100 checked questions gave 1 debatable label and about 2 wrong official queries in 51. I report those rates beside the scores.
+- **Lucky passes stay in.** On the extra copies, 10% to 15% of planted mistakes on TrustSQL still pass. Deleting rows cannot expose the rest, and every model faces the same grader.
+- **Copies where the official query returns nothing, 0 or a missing value do not count.** Counting them would catch more, but it could fail a right query that says "none" another way.
+
+### Cut the plan down to one claim (2026-12-22)
+
+- **Choice:** build the paper on one claim: rewarding "I don't know" teaches small models to decline, the gain comes from more training rather than aimed questions, and it stops at questions whose plain word fits 2 columns. The runs left are the 2 baselines, TrustSQL's real databases, a reworded-prompt check and the final frontier test: about $45, down from $51.
+- **Why:** about $23 of the $97 of GPU time went to side questions that mostly came back "no difference", while the tests a skeptical reader asks for first had not run.
+- **Cut:** the 2B penalty seeds (7A.8) and longer 2B training. **On hold:** the 4B supervised warm-up, about $8, until the baselines are in.
+- **Order:** the baselines run first, because a tie with reward training would change the claim. Costs and the rule for reading them: `results/remaining_plan.md`.
 
 ### The conclusive experiment: one recipe on 3 sizes, the depth on the 2B (2026-12-19)
 
@@ -228,7 +244,7 @@ Round 0 gave signal at c = 1 for every size. The 2B trained at c = 0.5 scores wi
 ### 5 copies for the reward, 20 for grading (2026-12-11)
 
 - **Choice:** the training reward judges answers on copies 1 to 5; calibration, test, and every reported number are judged on copies 1 to 20. Each answerable record's `eval_copies` lists the copies it is graded on: copies 1 to 5, plus each of copies 6 to 20 where the gold's answer is as well defined as on the first 5 (`data/generator/eval_copies.py`). `copies.question_paths(root, record, "train" or "eval")` returns the right files.
-- **Why:** on 24,860 fresh wrong queries ([experiments/copies/](../experiments/copies/)), 5 copies missed about 0.1% of the mistakes 20 copies caught for errors that change what a query computes, and 3.6% across every kind tried; the curve had not flattened at 5. The guarantee rests on the calibration and test grades, so they get the strictest judge; the reward tolerates a little noise and runs inside every training step, where 5 copies keep a judgement at about 2 ms.
+- **Why:** on 24,860 fresh wrong queries ([experiments/copies/](../archive/experiments/copies/)), 5 copies missed about 0.1% of the mistakes 20 copies caught for errors that change what a query computes, and 3.6% across every kind tried; the curve had not flattened at 5. The guarantee rests on the calibration and test grades, so they get the strictest judge; the reward tolerates a little noise and runs inside every training step, where 5 copies keep a judgement at about 2 ms.
 - **Rejected:** 5 copies everywhere, which would certify reliability against a judge known to miss about 3.6% of mistakes; 10 or 20 everywhere, which would rerun Phase 1's keep rules on more copies and change the question set, for a reward that does not need it.
 - **Cost:** 7,200 more SQLite files, about 4 times the disk of the training copies, rebuilt by the same command. Copies 6 to 20 carry none of Phase 1's other keep rules, such as the boundary check, so they add strength without being tuned to any planted mistake.
 - **Revisit:** after the zero-shot run (step 3.2), rerun experiments/copies/twenty.py on the model's own answers; and consider the filler's blind spots the experiment found: parents with no children, values beside each round cutoff, and repeated rows.

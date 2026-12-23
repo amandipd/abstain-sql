@@ -74,7 +74,8 @@ def cmd_submit(args) -> int:
     records, source = select_records(args)
     schemas: dict[str, dict] = {}
     for r in records:
-        load_schema(DATA_ROOT, r["schema_id"], schemas)
+        if not r.get("schema_text"):  # an outside question carries its own layout
+            load_schema(DATA_ROOT, r["schema_id"], schemas)
     items = common.build_items(records, schemas, variant=args.variant)
     max_tokens = args.max_tokens or preset.max_tokens
     requests = [module.build_request(it, preset, max_tokens) for it in items]

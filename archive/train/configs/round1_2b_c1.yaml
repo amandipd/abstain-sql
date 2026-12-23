@@ -1,0 +1,24 @@
+# Plan step 7.5, round 1: the 2B at c = 1, continuing from the round-0 c = 1 adapter (decision D10: start each
+# round from the last round's checkpoint). Every key not named here takes its default in train/grpo_train.py
+# DEFAULTS; run_config.json in the output folder records every resolved value.
+run_name: round1_2b_c1
+model: Qwen/Qwen3.5-2B
+enable_thinking: false        # decision D2: set explicitly in every config
+c: 1.0
+allow_abstain: true
+seed: 0
+round: 1
+# The round-0 c = 1 adapter, copied to the machine from runs/train/round0_2b_c1/final.
+init_checkpoint: /outputs/train/round0_2b_c1/final
+# The round-1 questions that pass the difficulty filter (answerable ones the round-0 2B gets right on 1 to 7 of 8
+# samples, plus every question to decline), mixed with round-0 questions so the model keeps what it learned.
+train_questions: archive/data/rounds/round_1/train.jsonl
+num_questions: null
+max_steps: 300
+# 64 completions per step = 8 questions x 8 answers; 300 steps draw 2,400 questions.
+num_generations: 8
+per_device_train_batch_size: 8
+gradient_accumulation_steps: 8
+learning_rate: 1.0e-6         # written with a dot: YAML reads a bare 1e-6 as a string
+max_completion_length: 512
+save_steps: 25                # step 4.5: every 25 to 50 steps, so a reclaimed machine loses at most 25

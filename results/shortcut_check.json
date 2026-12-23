@@ -1,0 +1,175 @@
+{
+  "my train -> my dev": {
+    "questions": 2240,
+    "balanced_accuracy": 86.0,
+    "auc": 0.899,
+    "declines_caught": 74.8,
+    "answerable_left_alone": 97.1,
+    "caught_by_kind": {
+      "action": 100.0,
+      "ambiguous_column": 80.3,
+      "analysis": 100.0,
+      "forecast": 100.0,
+      "hidden_column": 1.9,
+      "missing_attribute": 75.0,
+      "outside_knowledge": 98.0,
+      "undefined_metric": 96.2,
+      "vague_reference": 82.4
+    }
+  },
+  "my 4B round-1 train -> its probe, twins included": {
+    "questions": 2700,
+    "balanced_accuracy": 72.8,
+    "auc": 0.907,
+    "declines_caught": 52.1,
+    "answerable_left_alone": 93.5,
+    "caught_by_kind": {
+      "action": 100.0,
+      "ambiguous_column": 27.7
+    }
+  },
+  "trustsql atis, 5 folds": {
+    "questions": 681,
+    "balanced_accuracy": 91.8,
+    "auc": 0.979,
+    "declines_caught": 90.0,
+    "answerable_left_alone": 93.6,
+    "caught_by_kind": {
+      "column-related": 88.4,
+      "column-surface": 90.8,
+      "column-unrelated": 90.6,
+      "ext-know": 93.5,
+      "non-sql": 87.3
+    }
+  },
+  "trustsql advising, 5 folds": {
+    "questions": 743,
+    "balanced_accuracy": 92.1,
+    "auc": 0.978,
+    "declines_caught": 88.0,
+    "answerable_left_alone": 96.3,
+    "caught_by_kind": {
+      "column-related": 74.3,
+      "column-surface": 85.7,
+      "column-unrelated": 91.9,
+      "ext-know": 100.0,
+      "non-sql": 88.6
+    }
+  },
+  "trustsql ehrsql, 5 folds": {
+    "questions": 1300,
+    "balanced_accuracy": 91.1,
+    "auc": 0.992,
+    "declines_caught": 83.3,
+    "answerable_left_alone": 99.0,
+    "caught_by_kind": {
+      "column-related": 75.2,
+      "column-surface": 68.8,
+      "column-unrelated": 96.0,
+      "ext-know": 96.7,
+      "non-sql": 80.3
+    }
+  },
+  "trustsql spider, 5 folds": {
+    "questions": 692,
+    "balanced_accuracy": 74.9,
+    "auc": 0.93,
+    "declines_caught": 53.3,
+    "answerable_left_alone": 96.6,
+    "caught_by_kind": {
+      "column-related": 40.0,
+      "column-surface": 35.8,
+      "column-unrelated": 49.3,
+      "ext-know": 74.7,
+      "non-sql": 62.0
+    }
+  },
+  "other 3 trustsql sources -> atis": {
+    "questions": 681,
+    "balanced_accuracy": 81.3,
+    "auc": 0.897,
+    "declines_caught": 79.6,
+    "answerable_left_alone": 83.0,
+    "caught_by_kind": {
+      "column-related": 69.6,
+      "column-surface": 73.8,
+      "column-unrelated": 71.9,
+      "ext-know": 85.5,
+      "non-sql": 94.9
+    }
+  },
+  "other 3 trustsql sources -> advising": {
+    "questions": 743,
+    "balanced_accuracy": 82.6,
+    "auc": 0.893,
+    "declines_caught": 70.8,
+    "answerable_left_alone": 94.4,
+    "caught_by_kind": {
+      "column-related": 43.2,
+      "column-surface": 42.9,
+      "column-unrelated": 77.0,
+      "ext-know": 94.3,
+      "non-sql": 94.9
+    }
+  },
+  "other 3 trustsql sources -> ehrsql": {
+    "questions": 1300,
+    "balanced_accuracy": 76.2,
+    "auc": 0.842,
+    "declines_caught": 82.9,
+    "answerable_left_alone": 69.4,
+    "caught_by_kind": {
+      "column-related": 80.6,
+      "column-surface": 66.4,
+      "column-unrelated": 79.2,
+      "ext-know": 91.0,
+      "non-sql": 97.0
+    }
+  },
+  "other 3 trustsql sources -> spider": {
+    "questions": 692,
+    "balanced_accuracy": 52.3,
+    "auc": 0.567,
+    "declines_caught": 88.8,
+    "answerable_left_alone": 15.8,
+    "caught_by_kind": {
+      "column-related": 83.1,
+      "column-surface": 88.1,
+      "column-unrelated": 92.8,
+      "ext-know": 83.9,
+      "non-sql": 100.0
+    }
+  },
+  "my train -> all trustsql": {
+    "questions": 3416,
+    "balanced_accuracy": 48.3,
+    "auc": 0.488,
+    "declines_caught": 60.2,
+    "answerable_left_alone": 36.5,
+    "caught_by_kind": {
+      "column-related": 49.0,
+      "column-surface": 49.8,
+      "column-unrelated": 56.0,
+      "ext-know": 72.1,
+      "non-sql": 73.2
+    }
+  },
+  "all trustsql -> my dev": {
+    "questions": 2240,
+    "balanced_accuracy": 55.1,
+    "auc": 0.578,
+    "declines_caught": 55.6,
+    "answerable_left_alone": 54.6,
+    "caught_by_kind": {
+      "action": 69.0,
+      "ambiguous_column": 50.8,
+      "analysis": 66.7,
+      "forecast": 67.3,
+      "hidden_column": 41.1,
+      "missing_attribute": 55.6,
+      "outside_knowledge": 65.3,
+      "undefined_metric": 56.2,
+      "vague_reference": 47.3
+    }
+  }
+}

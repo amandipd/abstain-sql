@@ -76,7 +76,7 @@ from data.generator.hard_common import HardCand, answerable_record, caught, chec
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 INSTANCES = ROOT / "data" / "instances"
-ROUND1 = ROOT / "data" / "rounds" / "round_1"
+ROUND1 = ROOT / "archive" / "data" / "rounds" / "round_1"
 ROUND1_FILES = ("candidates.jsonl", "probe_dev.jsonl")
 
 FAMILIES = ("r9_column_pair", "r9_action_pair")

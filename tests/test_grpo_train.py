@@ -14,7 +14,8 @@ import yaml
 from eval import generate
 from train import grpo_train as gt
 
-CONFIGS = sorted((gt.ROOT / "train" / "configs").glob("*.yaml"))
+CONFIG_DIRS = (gt.ROOT / "train" / "configs", gt.ROOT / "archive" / "train" / "configs")  # finished runs moved
+CONFIGS = sorted(p for folder in CONFIG_DIRS for p in folder.glob("*.yaml"))
 SITE = gt.ROOT / ".venv" / "Lib" / "site-packages"
 QUESTIONS = generate.DATA_ROOT / "questions.jsonl"
 SPLITS_FILE = gt.ROOT / "data" / "splits" / "splits.json"

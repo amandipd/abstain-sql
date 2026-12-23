@@ -230,7 +230,7 @@ def build_items(
     """
     items = []
     for i, record in enumerate(records):
-        messages = prompt.build_messages(schemas[record["schema_id"]], record, allow_abstain=allow_abstain)
+        messages = prompt.build_messages(schemas.get(record["schema_id"]), record, allow_abstain=allow_abstain)
         roles = [m["role"] for m in messages]
         if roles != ["system", "user"]:
             raise ValueError(f"expected a system and a user message, got {roles}")

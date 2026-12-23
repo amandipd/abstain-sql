@@ -159,7 +159,7 @@ def test_main_refuses_questions_outside_the_train_split(tmp_path):
 
 def test_main_on_a_candidate_file(tmp_path):
     """--questions: the candidates come from a round file, not the train split, and keep that file's order."""
-    candidates = DATA_ROOT.parent / "rounds" / "round_1" / "candidates.jsonl"
+    candidates = DATA_ROOT.parents[1] / "archive" / "data" / "rounds" / "round_1" / "candidates.jsonl"
     if not candidates.exists():
         pytest.skip("needs the round-1 candidates")
     records = [json.loads(line) for line in candidates.read_text(encoding="utf-8").splitlines()]

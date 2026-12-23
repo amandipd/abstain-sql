@@ -136,7 +136,7 @@ def load_schema(data_root: Path, schema_id: str, cache: dict | None = None) -> d
     return schema
 
 
-def build_prompt(tokenizer, schema: dict, record: dict, thinking: bool, allow_abstain: bool = True) -> str:
+def build_prompt(tokenizer, schema: dict | None, record: dict, thinking: bool, allow_abstain: bool = True) -> str:
     """The prompt text for one question: the frozen messages through the chat template, thinking set explicitly."""
     return tokenizer.apply_chat_template(
         prompt.build_messages(schema, record, allow_abstain=allow_abstain),
@@ -281,10 +281,11 @@ def run(args: argparse.Namespace) -> dict:
     # add_special_tokens=False: the chat template already holds every special token it wants.
     tokenizer = AutoTokenizer.from_pretrained(args.model)
     schemas: dict = {}
-    prompt_texts = [
-        build_prompt(tokenizer, load_schema(args.data_root, r["schema_id"], schemas), r, thinking, allow_abstain)
-        for r in records
-    ]
+    prompt_texts = []
+    for r in records:
+        # A question from an outside benchmark (data/outside/) carries its own layout.
+        schema = None if r.get("schema_text") else load_schema(args.data_root, r["schema_id"], schemas)
+        prompt_texts.append(build_prompt(tokenizer, schema, r, thinking, allow_abstain))
     prompt_ids = [tokenizer(t, add_special_tokens=False)["input_ids"] for t in prompt_texts]
     opens = {r["question_id"]: opens_thinking(t) for r, t in zip(records, prompt_texts, strict=True)}
 

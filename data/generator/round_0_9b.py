@@ -7,8 +7,8 @@ gets right on 1 to 7 of 8 samples, answerable and decline alike, from 3 sources:
 
 1. Round 0's own training questions that already sit in that band for the 9B. These need no new sampling: the
    first filter run's samples are re-graded with `train.difficulty_filter --filter-declines`, which writes
-   `data/rounds/round_0_9b/from_round0.jsonl`.
-2. Round 1's 3,814 harder training candidates (`data/rounds/round_1/candidates.jsonl`), built for the 2B and
+   `archive/data/rounds/round_0_9b/from_round0.jsonl`.
+2. Round 1's 3,814 harder training candidates (`archive/data/rounds/round_1/candidates.jsonl`), built for the 2B and
    never sampled from the 9B.
 3. New questions for the 9B: r9_answerable.py (harder answerable families) and r9_declines.py (more questions
    where a word fits 2 columns, in frames round 1 did not use, and more action requests), each decline paired
@@ -30,7 +30,7 @@ candidates, `--mix` joins them with source 1 into the training file. Every kept 
 answerable share falls outside 65% to 70% does it drop questions of the larger side, at random with a fixed seed,
 questions without a twin first, so that pairs stay whole where it can:
 
-    uv run python -m data.generator.round_0_9b --mix data/rounds/round_0_9b/filtered.jsonl
+    uv run python -m data.generator.round_0_9b --mix archive/data/rounds/round_0_9b/filtered.jsonl
 """
 
 from __future__ import annotations
@@ -50,8 +50,8 @@ from data.generator import eval_copies, r9_answerable, r9_declines, round1
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 INSTANCES = ROOT / "data" / "instances"
-ROUND_1 = ROOT / "data" / "rounds" / "round_1"
-OUT = ROOT / "data" / "rounds" / "round_0_9b"
+ROUND_1 = ROOT / "archive" / "data" / "rounds" / "round_1"
+OUT = ROOT / "archive" / "data" / "rounds" / "round_0_9b"
 CANDIDATES = "candidates.jsonl"
 PROBE = "probe_dev.jsonl"
 SUMMARY = "summary.json"
